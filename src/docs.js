@@ -11,8 +11,9 @@ const DOC_DIRS = new Set(['docs', 'doc', 'documentation', 'spec', 'specs', 'mark
 const IGNORED = new Set(['claude.md', 'agents.md', '.reprise.md', 'changelog.md', 'license.md', 'code_of_conduct.md', 'contributing.md']);
 const MAX_DEPTH = 3, MAX_DOCS = 100, MAX_SIZE = 2 * 1024 * 1024;
 
-export const DOC_TYPES = ['Cahier des charges', 'Marketing', 'Commercial', 'Design', 'Technique', 'Autres'];
+export const DOC_TYPES = ['Présentation', 'Cahier des charges', 'Marketing', 'Commercial', 'Design', 'Technique', 'Autres'];
 const TYPE_WORDS = [
+  ['Présentation', /\bpresentation\b/],
   ['Cahier des charges', /cahier|\bcdc\b|spec|exigence|besoin|fonctionnel|requirement|brief/],
   ['Marketing', /marketing|persona|pitch|positionnement|communication|seo|landing|reseaux|social/],
   ['Commercial', /commercial|vente|devis|tarif|pricing|prix|offre|sales|prospect|client/],
@@ -68,6 +69,36 @@ export async function listDocs(dir) {
   }));
   const rank = t => (DOC_TYPES.includes(t) ? DOC_TYPES.indexOf(t) : DOC_TYPES.length - 1.5);
   return docs.filter(Boolean).sort((a, b) => rank(a.type) - rank(b.type) || a.title.localeCompare(b.title, 'fr'));
+}
+
+const SNIPPET = 70; // characters kept on each side of a match
+
+function snippets(text, q) {
+  const out = [];
+  for (const line of text.split('\n')) {
+    const i = plain(line).indexOf(q);
+    if (i < 0) continue;
+    const start = Math.max(0, i - SNIPPET);
+    out.push(`${start ? '…' : ''}${line.slice(start, i + q.length + SNIPPET).replace(/[#*_`>|]/g, '').trim()}${i + q.length + SNIPPET < line.length ? '…' : ''}`);
+    if (out.length === 2) break;
+  }
+  return out;
+}
+
+// Documents of these projects whose title or text contains the query (accents and case ignored).
+export async function searchDocs(projects, query, limit = 60) {
+  const q = plain(String(query ?? '').trim());
+  if (q.length < 2) return [];
+  const results = [];
+  for (const p of projects) {
+    for (const d of await listDocs(p.dir)) {
+      if (results.length >= limit) return results;
+      const text = await readFile(path.join(p.dir, d.path), 'utf8').catch(() => '');
+      const found = snippets(text, q);
+      if (found.length || plain(d.title).includes(q)) results.push({ projectId: p.id, ...d, snippets: found });
+    }
+  }
+  return results;
 }
 
 // The document, if it is in the listing; null otherwise.

@@ -1,104 +1,106 @@
-// Docs page of a project: documents grouped by type, rendered Markdown, PDF / Markdown / print export.
+// Docs page: home (every project), project sheet (?p=), document (?p=&f=), search and type filter.
 
-import { $, esc, ago, toast, apiError } from './util.js';
+import { $, esc, ago, toast } from './util.js';
+import { loadAll, project, docsOf, fetchDoc, searchDocs } from './docs-data.js';
+import { navHtml } from './docs-nav.js';
+import { homeHtml } from './docs-home.js';
+import { renderFiche } from './docs-fiche.js';
 import { renderInto, drawDiagrams } from './markdown.js';
+import { exportPdf, downloadMarkdown } from './docs-export.js';
 
-const params = new URLSearchParams(location.search);
-const projectId = params.get('p') ?? '';
-const printMode = params.get('print') === '1';
+const printMode = new URLSearchParams(location.search).get('print') === '1';
 const dark = () => !printMode && matchMedia('(prefers-color-scheme: dark)').matches;
-let docs = [], project = null, current = null;
+const view = { current: { p: null, f: null }, type: '', query: '', results: null, doc: null };
 
-const EMPTY = `<h2>Aucun document</h2>
-  <p>Le dashboard lit les fichiers <code>.md</code> à la racine du projet, les <code>README.md</code> des sous-dossiers,
-  et tout ce qui se trouve dans <code>docs/</code>, <code>spec/</code>, <code>marketing/</code>, <code>commercial/</code> ou <code>design/</code>.</p>
-  <p>Le type (cahier des charges, marketing, commercial…) est deviné d’après le nom ; pour le fixer, commencez le fichier par :</p>
-  <pre><code>---\ntype: Cahier des charges\n---</code></pre>
-  <p>Les schémas s’écrivent dans un bloc <code>\`\`\`mermaid</code>.</p>`;
+const drawNav = () => { $('#dnav').innerHTML = navHtml(view); };
 
-function navHtml() {
-  const groups = Map.groupBy(docs, d => d.type);
-  return [...groups].map(([type, list]) => `<div class="dgroup"><h2>${esc(type)} <span class="n">${list.length}</span></h2>
-    ${list.map(d => `<a href="?p=${projectId}&f=${encodeURIComponent(d.path)}" data-doc="${esc(d.path)}" aria-current="${d.path === current?.path}">
-      <span class="t">${esc(d.title)}</span><span class="p mono">${esc(d.path)}</span></a>`).join('')}</div>`).join('');
+function tools(kind) {
+  $('#dtools').hidden = kind === 'home';
+  $('#dmd').hidden = kind !== 'doc';
 }
 
-function pickHtml() {
-  const groups = Map.groupBy(docs, d => d.type);
-  return [...groups].map(([type, list]) => `<optgroup label="${esc(type)}">${list.map(d =>
-    `<option value="${esc(d.path)}" ${d.path === current?.path ? 'selected' : ''}>${esc(d.title)}</option>`).join('')}</optgroup>`).join('');
-}
-
-function drawNav() {
-  $('#dnav').innerHTML = navHtml();
-  $('#dpick').innerHTML = pickHtml();
-}
-
-async function show(path, push) {
-  const r = await fetch(`/api/projects/${projectId}/doc?f=${encodeURIComponent(path)}`);
-  if (!r.ok) throw new Error(await apiError(r));
-  current = await r.json();
-  if (push) history.pushState(null, '', `?p=${projectId}&f=${encodeURIComponent(path)}`);
-  document.title = `${current.title} · ${project.name}`;
-  $('#dmeta').innerHTML = `<span class="dtype">${esc(current.type)}</span><span class="mono">${esc(current.path)}</span><span>modifié ${ago(current.at)}</span>`;
-  renderInto($('#doc'), current.text, { projectId, docPath: current.path, known: new Set(docs.map(d => d.path)) });
-  drawNav();
-  $('#dtools').hidden = false;
-  if (!printMode) scrollTo(0, 0);
+async function showDoc(p, path) {
+  const doc = view.doc = await fetchDoc(p.id, path);
+  document.title = `${doc.title} · ${p.name}`;
+  $('#dmain').innerHTML = `<div class="dmeta"><a href="?p=${p.id}" data-go="${p.id}">${esc(p.name)}</a><span class="dtype">${esc(doc.type)}</span>
+    <span class="mono">${esc(doc.path)}</span><span>modifié ${ago(doc.at)}</span></div><article class="prose" id="doc"></article>`;
+  renderInto($('#doc'), doc.text, { projectId: p.id, docPath: doc.path, known: new Set(docsOf(p.id).map(d => d.path)) });
   await drawDiagrams($('#doc'), { dark: dark() });
 }
 
-async function load() {
-  const r = await fetch(`/api/projects/${projectId}/docs`);
-  if (!r.ok) throw new Error(await apiError(r));
-  ({ docs, project } = await r.json());
-  $('#dproject').innerHTML = `${esc(project.name)} <small>Docs · ${docs.length}</small>`;
-  $('#dpick-wrap').hidden = !docs.length;
-  if (!docs.length) { document.title = `Docs · ${project.name}`; $('#doc').innerHTML = EMPTY; drawNav(); return; }
-  const wanted = params.get('f');
-  await show(docs.some(d => d.path === wanted) ? wanted : docs[0].path, false);
+async function render() {
+  const { p: pid, f } = view.current;
+  const p = pid && project(pid);
+  drawNav();
+  if (!printMode) scrollTo(0, 0);
+  if (!p) {
+    document.title = 'Docs · Mes projets';
+    tools('home');
+    $('#dmain').innerHTML = `<div class="dhome">${homeHtml(view.type)}</div>`;
+    return;
+  }
+  tools(f ? 'doc' : 'fiche');
+  if (f) return showDoc(p, f);
+  view.doc = null;
+  document.title = `Fiche · ${p.name}`;
+  $('#dmain').innerHTML = '<div class="fiche" id="fiche"></div>';
+  await renderFiche($('#fiche'), p, { dark: dark() });
 }
 
-function download(blob, name) {
-  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: name });
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+function go(p, f, push = true) {
+  view.current = { p: p || null, f: f || null };
+  if (push) history.pushState(null, '', p ? `?p=${p}${f ? `&f=${encodeURIComponent(f)}` : ''}` : location.pathname);
+  closeNavOnPhone();
+  render().catch(err => toast(err.message));
 }
 
-const fileName = (cd, fallback) => decodeURIComponent(cd?.match(/filename\*=UTF-8''([^;]+)/)?.[1] ?? '') || fallback;
+function readUrl() {
+  const q = new URLSearchParams(location.search);
+  view.current = { p: q.get('p'), f: q.get('f') };
+}
 
-async function exportPdf() {
-  const b = $('#dpdf');
-  b.disabled = true; b.textContent = 'Export en cours…';
-  try {
-    const r = await fetch(`/api/projects/${projectId}/doc.pdf?f=${encodeURIComponent(current.path)}`, { headers: { 'X-Dashboard': '1' } });
-    if (!r.ok) return toast(await apiError(r));
-    download(await r.blob(), fileName(r.headers.get('content-disposition'), `${current.title}.pdf`));
-  } catch { toast('Serveur injoignable'); } finally { b.disabled = false; b.textContent = '⬇ PDF'; }
+let searchTimer = null;
+function onSearch(value) {
+  view.query = value.trim();
+  clearTimeout(searchTimer);
+  if (view.query.length < 2) { view.results = null; drawNav(); return; }
+  searchTimer = setTimeout(async () => {
+    try { view.results = (await searchDocs(view.query)).results; drawNav(); } catch (err) { toast(err.message); }
+  }, 200);
+}
+
+const closeNavOnPhone = () => { if (matchMedia('(max-width: 820px)').matches) $('#dside').open = false; };
+
+function onClick(e) {
+  const t = e.target.closest('[data-type]');
+  if (t) { view.type = t.dataset.type; if (!view.current.f) go(view.type ? null : view.current.p, null); else drawNav(); return; }
+  const a = e.target.closest('a[data-go], a[data-doc]');
+  if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  e.preventDefault();
+  if ('go' in a.dataset) go(a.dataset.go, a.dataset.f);
+  else go(view.current.p, a.dataset.doc); // link between documents of the same project
 }
 
 function initEvents() {
-  document.addEventListener('click', e => {
-    const a = e.target.closest('a[data-doc]');
-    if (!a || e.metaKey || e.ctrlKey) return;
-    e.preventDefault();
-    show(a.dataset.doc, true).catch(err => toast(err.message));
+  document.addEventListener('click', onClick);
+  $('#dq').addEventListener('input', e => onSearch(e.target.value));
+  $('#dpdf').addEventListener('click', () => {
+    const p = project(view.current.p);
+    exportPdf(p.id, view.current.f, view.doc ? view.doc.title : `${p.name} - Fiche projet`);
   });
-  $('#dpick').addEventListener('change', e => show(e.target.value, true).catch(err => toast(err.message)));
-  $('#dpdf').addEventListener('click', exportPdf);
-  $('#dmd').addEventListener('click', () => download(new Blob([current.text], { type: 'text/markdown' }), current.path.split('/').pop()));
+  $('#dmd').addEventListener('click', () => view.doc && downloadMarkdown(view.doc));
   $('#dprint').addEventListener('click', () => print());
-  addEventListener('popstate', () => {
-    const f = new URLSearchParams(location.search).get('f');
-    if (f) show(f, false).catch(err => toast(err.message));
-  });
+  addEventListener('popstate', () => { readUrl(); render().catch(err => toast(err.message)); });
 }
 
 if (printMode) document.body.classList.add('print');
+if (matchMedia('(max-width: 820px)').matches) $('#dside').open = false;
+readUrl();
 initEvents();
-load()
+loadAll()
+  .then(render)
   .then(() => { document.body.dataset.ready = '1'; })
   .catch(err => {
     document.body.dataset.ready = 'error';
-    $('#doc').innerHTML = `<p class="error">${esc(err.message || 'Erreur')}</p><p><a href="/">← Retour aux projets</a></p>`;
+    $('#dmain').innerHTML = `<p class="error">${esc(err.message || 'Erreur')}</p><p><a href="/">← Retour aux projets</a></p>`;
   });

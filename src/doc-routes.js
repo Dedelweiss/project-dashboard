@@ -3,7 +3,7 @@
 import path from 'node:path';
 import { readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
-import { listDocs, readDoc, DOC_TYPES } from './docs.js';
+import { listDocs, readDoc, searchDocs, DOC_TYPES } from './docs.js';
 import { findChrome, printPdf } from './chrome.js';
 import { send } from './http.js';
 
@@ -12,6 +12,16 @@ const param = (req, name) => new URL(req.url, 'http://localhost').searchParams.g
 
 export async function docList(res, p) {
   send(res, 200, { project: { id: p.id, name: p.name }, types: DOC_TYPES, docs: await listDocs(p.dir) });
+}
+
+// Every project's documents, for the docs page: { types, projects: { id: docs } }.
+export async function allDocs(res, projects) {
+  const lists = await Promise.all(projects.map(async p => [p.id, await listDocs(p.dir)]));
+  send(res, 200, { types: DOC_TYPES, projects: Object.fromEntries(lists) });
+}
+
+export async function docSearch(req, res, projects) {
+  send(res, 200, { results: await searchDocs(projects, param(req, 'q')) });
 }
 
 export async function docRead(req, res, p) {
@@ -30,11 +40,11 @@ function attachment(name) {
 export async function docPdf(ctx, req, res, p) {
   if (req.headers['x-dashboard'] !== '1') return send(res, 403, { error: 'En-tête manquant' });
   const rel = param(req, 'f');
-  const doc = await readDoc(p.dir, rel);
+  const doc = rel ? await readDoc(p.dir, rel) : { title: 'Fiche projet' }; // no file: the project sheet
   if (!doc) return send(res, 404, { error: 'Document introuvable' });
   const chrome = typeof WebSocket !== 'undefined' && findChrome(ctx.config);
   if (!chrome) return send(res, 409, { error: 'Aucun Chrome trouvé pour l’export PDF (voir chromePath dans la config).' });
-  const url = `http://localhost:${ctx.config.port}/docs.html?p=${p.id}&f=${encodeURIComponent(rel)}&print=1`;
+  const url = `http://localhost:${ctx.config.port}/docs.html?p=${p.id}${rel ? `&f=${encodeURIComponent(rel)}` : ''}&print=1`;
   const pdf = await printPdf(chrome, url);
   const name = `${p.name} - ${doc.title}.pdf`.replace(/[/\\:*?"<>|]/g, '-');
   res.writeHead(200, { 'content-type': 'application/pdf', 'content-disposition': attachment(name), 'cache-control': 'no-store' });

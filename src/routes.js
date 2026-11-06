@@ -17,7 +17,7 @@ import { PREVIEW_DIR, chromeFound, previewSource, retryCapture, autoPreview, pre
 import { send, readBody, serveStatic } from './http.js';
 import { openClaude } from './terminal.js';
 import { listDocs } from './docs.js';
-import { docList, docRead, docPdf, docFile } from './doc-routes.js';
+import { docList, docRead, docPdf, docFile, allDocs, docSearch } from './doc-routes.js';
 
 const ID = '([a-f0-9]{10})';
 const IMAGE_TYPES = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif' };
@@ -46,6 +46,8 @@ const ROUTES = [
   ['GET', /^\/api\/stats$/, (ctx, req, res) => stats(ctx, res)],
   ['GET', /^\/api\/status$/, (ctx, req, res) => status(ctx, res)],
   [null, /^\/api\/categories$/, categories],
+  ['GET', /^\/api\/docs$/, async (ctx, req, res) => allDocs(res, await knownProjects(ctx))],
+  ['GET', /^\/api\/docs\/search$/, async (ctx, req, res) => docSearch(req, res, await knownProjects(ctx))],
   ['POST', new RegExp(`^/api/projects/${ID}/category$`), projectCategory],
   [null, new RegExp(`^/api/projects/${ID}/notes$`), notes],
   ['GET', new RegExp(`^/api/projects/${ID}/preview\\.png$`), (ctx, req, res, id) => previewImage(ctx, res, id)],
@@ -69,6 +71,11 @@ async function route(ctx, req, res, pathname) {
 
 async function findProject(ctx, id) {
   return ctx.known.find(p => p.id === id) ?? (ctx.known = await discover(await loadConfig())).find(p => p.id === id);
+}
+
+async function knownProjects(ctx) {
+  if (!ctx.known.length) ctx.known = await discover(await loadConfig());
+  return ctx.known;
 }
 
 async function withProject(ctx, res, id, fn) {

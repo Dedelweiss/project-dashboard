@@ -53,3 +53,14 @@ test('links and images are resolved from the document, never above the project',
   assert.equal(resolvePath('docs/a.md', 'img/schéma%20v2.png'), 'docs/img/schéma v2.png');
   assert.equal(resolvePath('a.md', '../../etc/passwd'), 'etc/passwd'); // clamped at the project root by URL rules
 });
+
+test('search finds words in titles and text, accents and case ignored, with snippets', async () => {
+  const dir = await fixture({ 'README.md': '# Projet\n\nLe paiement passe par Stripe.', 'docs/offre.md': '# Paiement et tarifs\n\nRien.' });
+  const { searchDocs } = await import('../src/docs.js');
+  const r = await searchDocs([{ id: 'p1', dir }], 'PAIEMENT');
+  assert.deepEqual(r.map(x => x.path).sort(), ['README.md', 'docs/offre.md']);
+  assert.match(r.find(x => x.path === 'README.md').snippets[0], /paiement passe par Stripe/);
+  assert.deepEqual(await searchDocs([{ id: 'p1', dir }], 'é'), []); // too short
+  assert.equal((await searchDocs([{ id: 'p1', dir }], 'stripé')).length, 1);
+  await rm(dir, { recursive: true });
+});

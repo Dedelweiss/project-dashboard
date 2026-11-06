@@ -179,9 +179,13 @@ Chaque carte affiche sa catégorie à côté des tags. Le bouton **▤ Par caté
 - **Choisie** : un clic sur la catégorie d'une carte permet d'en prendre une existante, d'en créer une (« Créer et choisir »), de supprimer une catégorie à vous (✕) ou de revenir à la catégorie devinée.
 - Vos choix sont enregistrés dans `categories.json`, à côté de `dashboard.config.json` (hors du dépôt), sans toucher aux projets. Une clé `category:` dans `project.yaml` marche aussi ; le choix fait sur la carte passe avant.
 
-## Docs du projet
+## Docs et fiches projet
 
-« Docs · N » sur une carte ouvre la page des documents Markdown du projet, rangés par type : **Cahier des charges, Marketing, Commercial, Design, Technique, Autres**.
+Le bouton **Docs** de l'en-tête ouvre la page de toutes les docs : chaque projet actif en tuile (rangé par catégorie), une recherche dans le texte de tous les documents (accents ignorés), et des filtres par type. « Fiche & docs » sur une carte ouvre directement la **fiche** du projet.
+
+La **fiche projet** explique le projet en une page : stade, catégorie, stack, langages, taille, activité, dernier commit, suite prévue, dernière note de reprise, puis le texte de son `PRESENTATION.md` (le problème, pour qui, ce que fait l'application, comment elle marche avec un schéma, où elle en est), et la liste de ses documents. **⬇ PDF** sur la fiche donne un one-pager à envoyer. Sans `PRESENTATION.md`, la fiche indique quoi y écrire.
+
+Les documents sont rangés par type : **Présentation, Cahier des charges, Marketing, Commercial, Design, Technique, Autres**.
 
 - **Fichiers lus** : les `.md` à la racine, les `README.md` des sous-dossiers directs, et tout ce qui se trouve dans `docs/`, `doc/`, `documentation/`, `spec/`, `specs/`, `marketing/`, `commercial/`, `business/` ou `design/` (3 niveaux). `CLAUDE.md`, `AGENTS.md`, `CHANGELOG.md`, `LICENSE.md`, `CONTRIBUTING.md` et `.reprise.md` sont ignorés.
 - **Type** : deviné d'après le nom du fichier et son titre. Pour le fixer (ou créer votre propre type), commencez le fichier par :
