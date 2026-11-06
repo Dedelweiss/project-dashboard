@@ -1,0 +1,895 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mes projets</title>
+<link rel="icon" id="favicon" type="image/svg+xml" href="">
+<style>
+:root {
+  --bg: #f5f4f0; --surface: #fcfcfb; --text: #1c1c1a; --muted: #6d6c66; --line: #e3e1da;
+  --chip: #edebe5; --accent: #2b59c3; --ok: #1d8f4e; --warn: #b86e00; --bad: #c3352b;
+  --s-idee: #8b8a84; --s-proto: #8e4fc2; --s-mvp: #c27a12; --s-online: #1d8f4e; --s-pause: #9aa0a6;
+  /* Palette catégorielle (langages) — validée CVD, ordre fixe */
+  --series-1: #2a78d6; --series-2: #eb6834; --series-3: #1baf7a; --series-4: #eda100;
+  --series-5: #e87ba4; --series-6: #008300; --series-7: #6250d6; --series-other: #b3b1aa;
+  /* Statuts (activité) */
+  --st-good: #0ca30c; --st-warning: #fab219; --st-serious: #ec835a;
+  --radius: 12px;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121211; --surface: #1a1a19; --text: #ecebe6; --muted: #9b9a93; --line: #2c2c2a;
+    --chip: #252523; --accent: #7ea3ff; --ok: #3cc47a; --warn: #e3a13a; --bad: #f0675c;
+    --s-idee: #9b9a93; --s-proto: #b98ae6; --s-mvp: #e3a13a; --s-online: #3cc47a; --s-pause: #7d8288;
+    --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --series-4: #c98500;
+    --series-5: #d55181; --series-6: #008300; --series-7: #9085e9; --series-other: #5c5b57;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.45; }
+.mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 12px; }
+.muted { color: var(--muted); }
+a { color: inherit; }
+
+header { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 90%, transparent);
+  backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.bar { max-width: 1320px; margin: 0 auto; padding: 14px 20px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+h1 { font-size: 17px; margin: 0 auto 0 0; font-weight: 650; letter-spacing: -.01em; }
+h1 small { color: var(--muted); font-weight: 450; margin-left: 6px; }
+.search { border: 1px solid var(--line); background: var(--surface); color: var(--text); border-radius: 8px;
+  padding: 7px 10px; min-width: 200px; font: inherit; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; padding: 6px 11px; }
+.seg button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
+.chips { max-width: 1320px; margin: 0 auto; padding: 0 20px 12px; display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { border: 1px solid var(--line); background: var(--surface); color: var(--text); border-radius: 999px;
+  padding: 4px 11px; font: inherit; font-size: 13px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+.chip[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+.chip .n { opacity: .6; font-variant-numeric: tabular-nums; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c, var(--muted)); flex: none; }
+
+main { max-width: 1320px; margin: 0 auto; padding: 20px; display: flex; flex-direction: column; gap: 20px; }
+#overview { display: grid; gap: 12px; }
+#overview:empty { display: none; }
+
+/* ---------- Vue d'ensemble ---------- */
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+.kpi .label { font-size: 12px; color: var(--muted); }
+.kpi .value { font-size: 28px; font-weight: 650; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1.2; margin-top: 2px; }
+.kpi .sub { font-size: 12px; color: var(--muted); }
+.panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; min-width: 0; }
+.panel h3 { font-size: 13px; margin: 0 0 12px; font-weight: 600; display: flex; justify-content: space-between; gap: 8px; }
+.panel h3 span { color: var(--muted); font-weight: 450; }
+
+.bars { position: relative; height: 120px; margin-top: 18px; display: flex; gap: 2px; align-items: stretch; border-bottom: 1px solid var(--line); }
+.bars .col { flex: 1; display: flex; align-items: flex-end; cursor: default; }
+.bars .col .b { width: 100%; background: var(--series-1); border-radius: 4px 4px 0 0; min-height: 0; }
+.bars .col:hover .b { filter: brightness(1.12); }
+.bars .col.nil .b { background: transparent; }
+.bars .max { position: absolute; top: 0; left: 0; right: 0; border-top: 1px dashed var(--line); font-size: 11px; color: var(--muted); }
+.bars .max span { position: absolute; top: -15px; right: 0; line-height: 1; }
+.xlabels { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 6px; }
+
+.lbar { display: flex; gap: 2px; border-radius: 4px; overflow: hidden; height: 8px; }
+.lbar span { min-width: 2px; }
+.lbar.big { height: 14px; margin-bottom: 12px; }
+.legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+.legend li { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.legend li .name { flex: 1; }
+.legend li .v { font-variant-numeric: tabular-nums; color: var(--muted); }
+.legend .dot { border-radius: 2px; }
+
+.stacks { display: flex; flex-wrap: wrap; gap: 6px; }
+.schip { font: inherit; font-size: 12px; border: 1px solid var(--line); background: transparent; color: var(--text);
+  border-radius: 6px; padding: 2px 8px; cursor: pointer; display: inline-flex; gap: 5px; align-items: center; }
+.schip:hover { border-color: var(--muted); }
+.schip[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+.schip .n { opacity: .6; }
+
+/* ---------- Cartes ---------- */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 16px; display: flex; flex-direction: column; gap: 10px; border-top: 3px solid var(--c); }
+.top { display: flex; align-items: baseline; gap: 10px; }
+.top h2 { font-size: 16px; margin: 0; font-weight: 650; letter-spacing: -.01em; flex: 1; min-width: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stage { font-size: 12px; font-weight: 600; color: var(--c); display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; }
+.desc { margin: 0; color: var(--muted); }
+.tags { display: flex; gap: 5px; flex-wrap: wrap; }
+.tag { background: var(--chip); border-radius: 5px; padding: 1px 7px; font-size: 12px; color: var(--muted); }
+.next { background: var(--chip); border-radius: 8px; padding: 8px 10px; }
+.next .label { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; margin-bottom: 3px; }
+.next ul { margin: 0; padding-left: 18px; }
+.next li { margin: 1px 0; }
+.meta { color: var(--muted); display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.meta .warn { color: var(--warn); }
+.error { color: var(--bad); font-size: 13px; }
+.stats { display: flex; flex-direction: column; gap: 6px; }
+.srow { display: flex; align-items: center; gap: 10px; justify-content: space-between; color: var(--muted); }
+.srow .langs { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+
+.spark { display: flex; gap: 2px; height: 22px; width: 84px; flex: none; align-items: stretch; }
+.spark .col { flex: 1; display: flex; align-items: flex-end; }
+.spark .col .b { width: 100%; background: var(--series-1); border-radius: 1.5px 1.5px 0 0; }
+.spark .col.nil .b { background: var(--line); height: 1px !important; }
+.act { display: inline-flex; align-items: center; gap: 8px; }
+
+.heat { display: inline-flex; align-items: center; gap: 5px; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 12px; color: var(--text); }
+.heat .dot { background: var(--h); }
+.heat.good { --h: var(--st-good); } .heat.warning { --h: var(--st-warning); } .heat.serious { --h: var(--st-serious); }
+
+.status-zone { margin-top: auto; display: flex; flex-direction: column; gap: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.badges { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; }
+.badge { display: inline-flex; align-items: center; gap: 6px; }
+.badge.ok { --c: var(--ok); } .badge.bad { --c: var(--bad); } .badge.off { --c: var(--line); color: var(--muted); }
+.badge.wait { --c: var(--warn); color: var(--muted); }
+.badge.ok .dot { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 22%, transparent); }
+.actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.btn, button { font: inherit; font-size: 13px; border: 1px solid var(--line); background: var(--surface); color: var(--text);
+  border-radius: 7px; padding: 5px 10px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
+.btn:hover, button:hover:not(:disabled) { border-color: var(--muted); }
+.primary { background: var(--text); color: var(--bg); border-color: var(--text); }
+.primary:hover:not(:disabled) { opacity: .88; }
+.danger { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, var(--line)); }
+.ghost { border-color: transparent; color: var(--muted); }
+button:disabled, .btn.disabled { opacity: .4; cursor: not-allowed; pointer-events: none; }
+
+/* ---------- Aperçus ---------- */
+.thumb-zone:empty { display: none; }
+.thumb { display: block; width: calc(100% + 32px); margin: -16px -16px 2px; padding: 0; border: 0; border-bottom: 1px solid var(--line);
+  border-radius: 9px 9px 0 0; overflow: hidden; background: var(--chip); height: 150px; cursor: zoom-in; position: relative; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+.thumb.mobile img { object-fit: contain; object-position: center; padding: 8px 0; }
+.thumb .cap { position: absolute; right: 8px; bottom: 8px; font-size: 11px; padding: 2px 7px; border-radius: 5px;
+  background: color-mix(in srgb, var(--surface) 88%, transparent); color: var(--muted); }
+.thumb-empty { margin: -16px -16px 2px; min-height: 150px; border-radius: 9px 9px 0 0; border-bottom: 1px dashed var(--line);
+  background: color-mix(in srgb, var(--chip) 55%, transparent); display: flex; flex-direction: column; gap: 8px;
+  align-items: center; justify-content: center; color: var(--muted); font-size: 13px; text-align: center; padding: 12px; }
+.thumb-empty.slim { min-height: 0; padding: 8px 12px; font-size: 12px; flex-direction: row; }
+.thumb-empty .err { color: var(--bad); font-size: 12px; }
+.spin { width: 14px; height: 14px; border: 2px solid var(--line); border-top-color: var(--muted); border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+#zoom img { display: block; max-width: 100%; max-height: 75vh; margin: 0 auto; }
+#zoom .zbody { padding: 12px; background: var(--bg); }
+
+/* ---------- Sauvegarde, notes, palette ---------- */
+.sync-ok { color: var(--muted); }
+.note { border-left: 3px solid var(--line); padding: 2px 0 2px 10px; cursor: pointer; }
+.note:hover { border-left-color: var(--muted); }
+.note .label { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; margin-bottom: 2px; }
+.note p { margin: 0; white-space: pre-line; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+#note textarea { width: 100%; min-height: 140px; resize: vertical; font: inherit; color: var(--text); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
+#note .nbody { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+#note .nfoot { display: flex; justify-content: space-between; align-items: center; gap: 10px; color: var(--muted); font-size: 12px; }
+#note .hist { max-height: 34vh; overflow: auto; display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--line); padding-top: 10px; }
+#note .hist .h { font-size: 13px; } #note .hist .h b { font-size: 11px; color: var(--muted); font-weight: 600; display: block; }
+#note .hist .h div { white-space: pre-line; }
+.banner { background: color-mix(in srgb, var(--bad) 10%, var(--surface)); border: 1px solid color-mix(in srgb, var(--bad) 40%, var(--line));
+  border-radius: var(--radius); padding: 12px 16px; font-size: 13px; }
+.banner b { color: var(--bad); }
+.kbd { font-family: ui-monospace, Menlo, monospace; font-size: 11px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; color: var(--muted); }
+#palette { width: min(620px, 94vw); margin-top: 12vh; }
+#palette input { width: 100%; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--text);
+  font: inherit; font-size: 16px; padding: 14px 16px; outline: none; }
+#palette ul { list-style: none; margin: 0; padding: 6px; max-height: 52vh; overflow: auto; }
+#palette li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 7px; cursor: pointer; }
+#palette li[aria-selected="true"] { background: var(--chip); }
+#palette li .nm { flex: 1; font-weight: 550; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#palette li .st { font-size: 12px; color: var(--muted); }
+#palette li .go { font-size: 12px; color: var(--muted); white-space: nowrap; }
+#palette .foot { border-top: 1px solid var(--line); padding: 8px 14px; font-size: 12px; color: var(--muted); display: flex; gap: 14px; flex-wrap: wrap; }
+
+/* ---------- Tableau ---------- */
+.tablewrap { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; white-space: nowrap; }
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr:hover { background: color-mix(in srgb, var(--chip) 60%, transparent); }
+th { font-size: 12px; font-weight: 600; color: var(--muted); background: var(--surface); position: sticky; top: 0; }
+th[data-sort] { cursor: pointer; user-select: none; }
+th[data-sort]:hover { color: var(--text); }
+th .arrow { opacity: .8; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+td .lbar { width: 120px; }
+td .stackcell { display: flex; gap: 4px; }
+td .stackcell .tag { white-space: nowrap; }
+
+.empty { text-align: center; color: var(--muted); padding: 60px 20px; border: 1px dashed var(--line); border-radius: var(--radius); }
+.empty code { background: var(--chip); padding: 1px 6px; border-radius: 4px; }
+.loading { color: var(--muted); font-size: 13px; }
+
+dialog { border: 1px solid var(--line); border-radius: var(--radius); padding: 0; width: min(900px, 94vw);
+  background: var(--surface); color: var(--text); }
+dialog::backdrop { background: rgb(0 0 0 / .45); }
+.dlg-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.dlg-head strong { flex: 1; }
+#logs-body { margin: 0; padding: 14px 16px; height: min(60vh, 520px); overflow: auto; white-space: pre-wrap; word-break: break-word; background: var(--bg); }
+
+#tip { position: fixed; z-index: 20; pointer-events: none; background: var(--text); color: var(--bg); font-size: 12px;
+  padding: 6px 9px; border-radius: 6px; max-width: 260px; line-height: 1.35; }
+#toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg);
+  padding: 9px 14px; border-radius: 8px; font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; max-width: 90vw; }
+#toast.show { opacity: 1; }
+
+@media (max-width: 520px) {
+  .grid { grid-template-columns: 1fr; }
+  .search { min-width: 0; order: 3; flex-basis: 100%; }
+  .bar, .chips, main { padding-left: 16px; padding-right: 16px; }
+  .kpis { grid-template-columns: 1fr 1fr; }
+  .kpi .value { font-size: 22px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <h1>Mes projets <small id="count"></small></h1>
+    <input id="search" class="search" type="search" placeholder="Rechercher…" autocomplete="off">
+    <div class="seg" role="group" aria-label="Affichage">
+      <button data-view="cards" aria-pressed="true">Cartes</button>
+      <button data-view="table" aria-pressed="false">Tableau</button>
+    </div>
+    <button id="open-palette" title="Lancer ou ouvrir un projet au clavier">Aller à… <span class="kbd">⌘K</span></button>
+    <button id="rescan" title="Relire les project.yaml et recalculer les stats">↻ Rescanner</button>
+  </div>
+  <div class="chips" id="chips"></div>
+</header>
+<main>
+  <div id="health"></div>
+  <section id="overview" aria-label="Vue d'ensemble"></section>
+  <section id="list"></section>
+</main>
+
+<dialog id="logs">
+  <div class="dlg-head"><strong id="logs-title"></strong><button id="logs-close">Fermer</button></div>
+  <pre id="logs-body" class="mono"></pre>
+</dialog>
+<dialog id="zoom">
+  <div class="dlg-head"><strong id="zoom-title"></strong><button id="zoom-refresh">↻ Recapturer</button><button id="zoom-close">Fermer</button></div>
+  <div class="zbody"><img id="zoom-img" alt=""></div>
+</dialog>
+<dialog id="note">
+  <div class="dlg-head"><strong id="note-title"></strong><button id="note-close">Fermer</button></div>
+  <div class="nbody">
+    <textarea id="note-text" placeholder="Où j'en suis, la prochaine étape, le piège à ne pas oublier…"></textarea>
+    <div class="nfoot"><span>Enregistré dans <code>.reprise.md</code> du projet · l'historique est conservé</span><button id="note-save" class="primary">Enregistrer <span class="kbd" style="color:inherit;border-color:currentColor">⌘↵</span></button></div>
+    <div class="hist" id="note-hist"></div>
+  </div>
+</dialog>
+<dialog id="palette" aria-label="Aller à un projet">
+  <input id="pal-input" placeholder="Projet à lancer ou ouvrir…" autocomplete="off" spellcheck="false">
+  <ul id="pal-list" role="listbox"></ul>
+  <div class="foot"><span><span class="kbd">↵</span> action principale</span><span><span class="kbd">⇧↵</span> en ligne</span><span><span class="kbd">⌥↵</span> éditeur</span><span><span class="kbd">⌘↵</span> note</span><span><span class="kbd">esc</span> fermer</span></div>
+</dialog>
+<div id="tip" hidden></div>
+<div id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const tipAttr = html => `data-tip="${esc(html)}"`;
+const norm = s => String(s ?? '').normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
+const safeUrl = u => (/^https?:\/\//i.test(u ?? '') ? u : null);
+const compact = new Intl.NumberFormat('fr-FR', { notation: 'compact', maximumFractionDigits: 1 });
+const whole = new Intl.NumberFormat('fr-FR');
+const DAY = 864e5;
+
+const STAGES = {
+  'en ligne': { label: 'En ligne', c: 'var(--s-online)', o: 1 },
+  'mvp': { label: 'MVP', c: 'var(--s-mvp)', o: 2 },
+  'prototype': { label: 'Prototype', c: 'var(--s-proto)', o: 3 },
+  'idee': { label: 'Idée', c: 'var(--s-idee)', o: 4 },
+  'en pause': { label: 'En pause', c: 'var(--s-pause)', o: 5 },
+  'abandonne': { label: 'Abandonné', c: 'var(--s-pause)', o: 6 },
+  'archive': { label: 'Archivé', c: 'var(--s-pause)', o: 7 },
+};
+const ARCHIVED = new Set(['archive', 'abandonne']);
+const isArchived = p => ARCHIVED.has(norm(p.stage));
+const IN_PROGRESS = new Set(['idee', 'prototype', 'mvp']);
+const stageOf = s => STAGES[norm(s)] ?? { label: s || '—', c: 'var(--muted)', o: 9, custom: true };
+
+let projects = [], status = {}, stats = {}, statsLoaded = false;
+let filter = 'all', stackFilter = null, query = '', view = 'cards', sort = { key: 'last', dir: -1 };
+
+// ---------- Icône d'onglet ----------
+// Quatre tuiles (le tableau de bord) ; un point vert quand au moins un projet tourne.
+function faviconSvg(running) {
+  const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+  const ink = dark ? '#ecebe6' : '#1c1c1a';
+  const dot = running
+    ? `<circle cx="25" cy="25" r="7.5" fill="${dark ? '#121211' : '#ffffff'}"/><circle cx="25" cy="25" r="5.5" fill="#1d8f4e"/>`
+    : '';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+    <rect x="2" y="2" width="12.5" height="12.5" rx="3.5" fill="${ink}"/>
+    <rect x="17.5" y="2" width="12.5" height="12.5" rx="3.5" fill="#2a78d6"/>
+    <rect x="2" y="17.5" width="12.5" height="12.5" rx="3.5" fill="${ink}" opacity=".55"/>
+    <rect x="17.5" y="17.5" width="12.5" height="12.5" rx="3.5" fill="${ink}" opacity="${running ? 0 : 0.25}"/>${dot}</svg>`;
+}
+let lastIcon = null;
+function updateTabIcon() {
+  const n = projects.filter(isRunning).length;
+  const key = `${n > 0}|${matchMedia('(prefers-color-scheme: dark)').matches}`;
+  document.title = n ? `(${n}) Mes projets` : 'Mes projets';
+  if (key === lastIcon) return;
+  lastIcon = key;
+  $('#favicon').href = `data:image/svg+xml,${encodeURIComponent(faviconSvg(n > 0))}`;
+}
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', updateTabIcon);
+
+// ---------- Utilitaires ----------
+function ago(iso) {
+  if (!iso) return '';
+  const d = (Date.now() - new Date(iso)) / 1000;
+  const units = [[31536000, 'an'], [2592000, 'mois'], [604800, 'sem.'], [86400, 'j'], [3600, 'h'], [60, 'min']];
+  for (const [s, n] of units) if (d >= s) { const v = Math.floor(d / s); return `il y a ${v} ${n === 'an' && v > 1 ? 'ans' : n}`; }
+  return "à l'instant";
+}
+const portTaken = p => !!(status[p.id]?.portOpen && status[p.id]?.portOwner === 'other');
+const isRunning = p => !!(status[p.id]?.managed || (status[p.id]?.portOpen && !portTaken(p)));
+const lastCommitTime = p => (p.git?.lastCommit ? new Date(p.git.lastCommit.date).getTime() : 0);
+const daysSince = p => (lastCommitTime(p) ? (Date.now() - lastCommitTime(p)) / DAY : null);
+const weekStart = i => new Date(Date.now() - (12 - i) * 7 * DAY);
+const shortDate = d => d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+const weekLabel = i => (i === 11 ? '7 derniers jours' : `Semaine du ${shortDate(weekStart(i))}`);
+
+function heat(p) {
+  const d = daysSince(p);
+  if (d == null || norm(p.stage) === 'en pause' || isArchived(p)) return null;
+  if (d < 7) return { k: 'good', l: 'Actif' };
+  if (d < 30) return { k: 'warning', l: 'Ralenti' };
+  return { k: 'serious', l: `Dormant · ${Math.floor(d)} j` };
+}
+function syncState(p) {
+  if (!p.dir || isArchived(p)) return null;
+  const g = p.git;
+  if (!g) return { k: 'serious', l: 'Pas de git', tip: 'Rien n\u2019est versionné : aucun historique, aucune sauvegarde.' };
+  if (!g.sync?.hasRemote) return { k: 'serious', l: 'Aucun remote', tip: 'Les commits n\u2019existent que sur ce Mac. Si le disque lâche, ils sont perdus.<br>Ex. : <b>gh repo create --private --source . --push</b>' };
+  if (g.sync.unpushed > 0) return { k: 'warning', l: `${g.sync.unpushed} commit${g.sync.unpushed > 1 ? 's' : ''} non poussé${g.sync.unpushed > 1 ? 's' : ''}`, tip: 'Présents sur aucune branche distante (état au dernier fetch).' };
+  const days = g.dirty && g.sync.dirtySince ? (Date.now() - new Date(g.sync.dirtySince)) / DAY : 0;
+  if (days >= 7) return { k: 'warning', l: `Modifs non commitées depuis ${Math.floor(days)} j`, tip: `${g.dirty} fichier${g.dirty > 1 ? 's' : ''} modifié${g.dirty > 1 ? 's' : ''} hors de tout commit.` };
+  return { k: 'ok' };
+}
+const needsBackup = p => ['serious', 'warning'].includes(syncState(p)?.k);
+const syncHtml = st => !st ? '' : st.k === 'ok'
+  ? `<span class="sync-ok" ${tipAttr('Tout est commité et poussé (état au dernier fetch).')}>☁ à jour</span>`
+  : `<span class="heat ${st.k}" ${tipAttr(st.tip)}><span class="dot"></span>${esc(st.l)}</span>`;
+const heatHtml = h => (h ? `<span class="heat ${h.k}"><span class="dot"></span>${esc(h.l)}</span>` : '');
+
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// ---------- Couleurs des langages ----------
+// Les 7 langages les plus présents (tous projets confondus) reçoivent un slot fixe ;
+// la couleur suit le langage, pas son rang dans un projet. Le reste = « Autre ».
+function langPalette() {
+  const tot = {};
+  const ids = new Set(projects.filter(p => !isArchived(p)).map(p => p.id));
+  for (const [id, s] of Object.entries(stats)) if (ids.has(id)) for (const [l, n] of Object.entries(s.languages ?? {})) tot[l] = (tot[l] ?? 0) + n;
+  const ranked = Object.entries(tot).sort((a, b) => b[1] - a[1]);
+  const map = {};
+  ranked.slice(0, 7).forEach(([l], i) => { map[l] = { c: `var(--series-${i + 1})`, o: i }; });
+  return { map, ranked, total: ranked.reduce((a, [, n]) => a + n, 0) };
+}
+const langColor = (l, pal) => pal.map[l]?.c ?? 'var(--series-other)';
+
+function langGroups(langs, pal) {
+  const total = Object.values(langs ?? {}).reduce((a, b) => a + b, 0);
+  if (!total) return { total: 0, segs: [] };
+  const groups = {};
+  for (const [l, n] of Object.entries(langs)) {
+    const k = pal.map[l] && n / total >= 0.005 ? l : 'Autre';
+    groups[k] = (groups[k] ?? 0) + n;
+  }
+  const segs = Object.entries(groups).sort((a, b) => (pal.map[a[0]]?.o ?? 99) - (pal.map[b[0]]?.o ?? 99));
+  return { total, segs };
+}
+
+function langBar(langs, pal, cls = '') {
+  const { total, segs } = langGroups(langs, pal);
+  if (!total) return '';
+  return `<div class="lbar ${cls}" role="img" aria-label="Langages">${segs.map(([l, n]) =>
+    `<span style="flex:${n};background:${langColor(l, pal)}" ${tipAttr(`<b>${esc(l)}</b><br>${Math.round(n / total * 100)} % · ${whole.format(n)} lignes`)}></span>`).join('')}</div>`;
+}
+
+function langText(langs, pal, max = 3) {
+  const { total, segs } = langGroups(langs, pal);
+  return [...segs].sort((a, b) => b[1] - a[1]).slice(0, max)
+    .map(([l, n]) => `${esc(l)} ${Math.round(n / total * 100)} %`).join(' · ');
+}
+
+function spark(weeks) {
+  if (!weeks) return '';
+  const max = Math.max(1, ...weeks);
+  return `<div class="spark" role="img" aria-label="Commits sur 12 semaines">${weeks.map((v, i) =>
+    `<div class="col ${v ? '' : 'nil'}" ${tipAttr(`${weekLabel(i)}<br><b>${v} commit${v > 1 ? 's' : ''}</b>`)}><div class="b" style="height:${v ? Math.max(8, v / max * 100) : 0}%"></div></div>`).join('')}</div>`;
+}
+
+// ---------- Filtres ----------
+function visible() {
+  const q = norm(query);
+  const list = projects
+    .filter(p => (filter === 'all' ? !isArchived(p) : filter === 'running' ? isRunning(p) : norm(p.stage) === filter))
+    .filter(p => !stackFilter || (stats[p.id]?.stack ?? p.stack).includes(stackFilter))
+    .filter(p => !q || norm([p.name, p.description, ...p.tags, ...(stats[p.id]?.stack ?? [])].join(' ')).includes(q));
+  const key = {
+    name: p => norm(p.name),
+    stage: p => stageOf(p.stage).o,
+    loc: p => stats[p.id]?.loc ?? -1,
+    last30: p => stats[p.id]?.activity?.last30 ?? -1,
+    last: p => lastCommitTime(p),
+  }[sort.key];
+  return list.sort((a, b) => {
+    const x = key(a), y = key(b);
+    return (x < y ? -1 : x > y ? 1 : 0) * sort.dir || a.name.localeCompare(b.name);
+  });
+}
+
+function renderChips() {
+  const counts = {};
+  for (const p of projects) counts[norm(p.stage)] = (counts[norm(p.stage)] ?? 0) + 1;
+  const keys = Object.keys(counts).sort((a, b) => stageOf(a).o - stageOf(b).o);
+  const running = projects.filter(isRunning).length;
+  const chip = (key, label, n, c) =>
+    `<button class="chip" data-filter="${esc(key)}" aria-pressed="${filter === key}">${c ? `<span class="dot" style="--c:${c}"></span>` : ''}${esc(label)} <span class="n">${n}</span></button>`;
+  const current = projects.filter(p => !isArchived(p));
+  $('#chips').innerHTML = chip('all', 'Tous', current.length)
+    + chip('running', 'En cours d’exécution', running, 'var(--ok)')
+    + keys.map(k => { const s = stageOf(k); return chip(k, s.custom ? projects.find(p => norm(p.stage) === k).stage : s.label, counts[k], s.c); }).join('')
+    + (stackFilter ? `<button class="chip" data-clear-stack aria-pressed="true">Stack : ${esc(stackFilter)} ✕</button>` : '');
+  updateTabIcon();
+  const archived = projects.length - current.length;
+  $('#count').textContent = projects.length
+    ? `${current.length} projet${current.length > 1 ? 's' : ''}${archived ? ` · ${archived} archivé${archived > 1 ? 's' : ''}` : ''}` : '';
+}
+
+// ---------- Vue d'ensemble ----------
+function renderOverview() {
+  if (!projects.length) { $('#overview').innerHTML = ''; return; }
+  if (!statsLoaded) { $('#overview').innerHTML = '<div class="loading">Analyse des projets (stacks, langages, activité)…</div>'; return; }
+
+  const pal = langPalette();
+  const current = projects.filter(p => !isArchived(p));
+  const all = current.map(p => ({ p, s: stats[p.id] ?? {} }));
+  const weeks = Array(12).fill(0);
+  for (const { s } of all) s.activity?.weeks.forEach((v, i) => { weeks[i] += v; });
+  const commits30 = all.reduce((a, { s }) => a + (s.activity?.last30 ?? 0), 0);
+  const active7 = current.filter(p => daysSince(p) != null && daysSince(p) < 7);
+  const dormant = current.filter(p => IN_PROGRESS.has(norm(p.stage)) && daysSince(p) != null && daysSince(p) >= 30);
+  const loc = all.reduce((a, { s }) => a + (s.loc ?? 0), 0);
+  const backup = current.filter(needsBackup);
+
+  const kpi = (label, value, sub, tip) =>
+    `<div class="kpi" ${tip ? tipAttr(tip) : ''}><div class="label">${label}</div><div class="value">${value}</div><div class="sub">${sub}</div></div>`;
+  const names = list => list.map(p => esc(p.name)).join('<br>') || '—';
+
+  // Activité globale
+  const max = Math.max(...weeks);
+  const bars = `<div class="bars" role="img" aria-label="Commits par semaine, tous projets">
+      ${max ? `<div class="max"><span>${max}</span></div>` : ''}
+      ${weeks.map((v, i) => {
+        const per = all.filter(({ s }) => s.activity?.weeks[i]).sort((a, b) => b.s.activity.weeks[i] - a.s.activity.weeks[i])
+          .slice(0, 4).map(({ p, s }) => `${esc(p.name)} : ${s.activity.weeks[i]}`).join('<br>');
+        return `<div class="col ${v ? '' : 'nil'}" ${tipAttr(`${weekLabel(i)}<br><b>${v} commit${v > 1 ? 's' : ''}</b>${per ? `<br>${per}` : ''}`)}><div class="b" style="height:${max ? v / max * 100 : 0}%"></div></div>`;
+      }).join('')}
+    </div>
+    <div class="xlabels"><span>${shortDate(weekStart(0))}</span><span>${shortDate(weekStart(4))}</span><span>${shortDate(weekStart(8))}</span><span>aujourd’hui</span></div>`;
+
+  // Langages globaux
+  const langTotals = Object.fromEntries(pal.ranked);
+  const { total, segs } = langGroups(langTotals, pal);
+  const legend = segs.length ? `${langBar(langTotals, pal, 'big')}<ul class="legend">${[...segs].sort((a, b) => b[1] - a[1]).map(([l, n]) =>
+    `<li><span class="dot" style="--c:${langColor(l, pal)}"></span><span class="name">${esc(l)}</span><span class="v">${Math.round(n / total * 100)} %</span><span class="v mono">${compact.format(n)}</span></li>`).join('')}</ul>`
+    : '<div class="loading">Aucun code local analysé.</div>';
+
+  // Stacks
+  const stackCount = {};
+  for (const { s } of all) for (const t of s.stack ?? []) stackCount[t] = (stackCount[t] ?? 0) + 1;
+  const stackList = Object.entries(stackCount).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  const stacks = stackList.length
+    ? `<div class="stacks">${stackList.map(([t, n]) => `<button class="schip" data-stack="${esc(t)}" aria-pressed="${stackFilter === t}">${esc(t)} <span class="n">${n}</span></button>`).join('')}</div>`
+    : '<div class="loading">Aucune stack détectée.</div>';
+
+  $('#overview').innerHTML = `
+    <div class="kpis">
+      ${kpi('Actifs cette semaine', active7.length, `sur ${current.length} projets`, active7.length ? names(active7) : '')}
+      ${kpi('Commits · 30 jours', whole.format(commits30), 'tous projets confondus')}
+      ${kpi('En cours mais dormants', dormant.length, 'idée, proto ou MVP sans commit depuis 30 j', dormant.length ? names(dormant) : '')}
+      ${kpi('À sauvegarder', backup.length, 'sans remote, non poussés ou modifs anciennes', backup.length ? backup.map(p => `${esc(p.name)} — ${esc(syncState(p).l)}`).join('<br>') : '')}
+      ${kpi('Lignes de code', compact.format(loc), `${Object.keys(langTotals).length} langages`)}
+    </div>
+    <div class="panels">
+      <div class="panel"><h3>Activité <span>commits / semaine · 12 sem.</span></h3>${bars}</div>
+      <div class="panel"><h3>Langages <span>lignes de code</span></h3>${legend}</div>
+      <div class="panel"><h3>Stacks <span>cliquer pour filtrer</span></h3>${stacks}</div>
+    </div>`;
+}
+
+// ---------- Cartes ----------
+function statusZone(p) {
+  const s = status[p.id] ?? {};
+  const badges = [];
+  if (p.dir) {
+    if (s.managed) badges.push(p.port && !s.portOpen ? ['wait', 'Démarrage…'] : ['ok', `En cours${p.port ? ` · :${p.port}` : ''}`]);
+    else if (portTaken(p)) {
+      const u = s.portUsers?.[0];
+      badges.push(['wait', `Port :${p.port} occupé par ${u?.cmd ?? 'un autre programme'}`,
+        `Ce n\u2019est pas ce projet.<br>${(s.portUsers ?? []).map(x => `${esc(x.cmd)} (pid ${x.pid})<br>${esc(x.cwd ?? '?')}`).join('<br>')}<br><br>Arrêtez-le, ou changez le port dans project.yaml.`]);
+    }
+    else if (s.portOpen) badges.push(['ok', `Tourne (lancé ailleurs) · :${p.port}`]);
+    else if (s.exitCode != null && s.exitCode !== 0) badges.push(['bad', `Arrêté (code ${s.exitCode})`]);
+    else badges.push(['off', 'Arrêté']);
+  }
+  if (safeUrl(p.online)) {
+    if (!s.online) badges.push(['wait', 'Vérification en ligne…']);
+    else if (s.online.up) badges.push(['ok', `En ligne${s.online.code ? ` · ${s.online.code}` : ''}`]);
+    else badges.push(['bad', `Injoignable${s.online.code ? ` · ${s.online.code}` : ''}`]);
+  }
+
+  const a = [];
+  if (p.dir && p.start && portTaken(p)) {
+    a.push(`<button class="primary" disabled title="Le port ${p.port} est pris par un autre programme">▶ Lancer</button>`);
+  } else if (p.dir && s.portOpen && !s.managed) {
+    a.push('<button data-act="stop" data-external="1" class="danger" title="Arrête le processus qui écoute sur ce port, s\u2019il tourne dans le dossier du projet">■ Arrêter</button>');
+  } else if (p.dir && p.start) {
+    if (s.managed) a.push('<button data-act="stop" class="danger">■ Arrêter</button>');
+    else a.push('<button data-act="start" class="primary">▶ Lancer</button>');
+  }
+  const local = safeUrl(p.localUrl);
+  if (local) a.push(`<a class="btn ${s.portOpen && !portTaken(p) ? '' : 'disabled'}" href="${esc(local)}" target="_blank" rel="noopener">Local ↗</a>`);
+  if (safeUrl(p.online)) a.push(`<a class="btn" href="${esc(p.online)}" target="_blank" rel="noopener">En ligne ↗</a>`);
+  if (p.dir && p.start) a.push('<button data-act="logs">Logs</button>');
+  if (p.dir) a.push(`<button class="ghost" data-act="note">✎ ${p.note ? 'Note' : 'Note de reprise'}</button>`);
+  if (p.editorUrl) a.push(`<a class="btn ghost" href="${esc(p.editorUrl)}" title="${esc(p.dir)}">Éditeur</a>`);
+  const repo = safeUrl(p.repo) ?? safeUrl(p.git?.remote);
+  if (repo) a.push(`<a class="btn ghost" href="${esc(repo)}" target="_blank" rel="noopener">Repo</a>`);
+
+  return `<div class="badges">${badges.map(([k, t, tip]) => `<span class="badge ${k}" ${tip ? tipAttr(tip) : ''}><span class="dot"></span>${esc(t)}</span>`).join('')}</div>`
+    + (a.length ? `<div class="actions">${a.join('')}</div>` : '');
+}
+
+function thumbKey(p) {
+  const v = status[p.id]?.preview;
+  return v ? [v.at, v.capturing, v.possible, v.error, v.disabled].join('|') : '';
+}
+function thumb(p) {
+  const v = status[p.id]?.preview;
+  if (!v || v.disabled) return '';
+  if (v.at && !v.capturing) {
+    const cap = v.custom ? '' : `<span class="cap">${esc(v.source)} · ${ago(new Date(v.at).toISOString())}</span>`;
+    return `<button class="thumb ${v.mobile ? 'mobile' : ''}" data-act="zoom" aria-label="Agrandir l\u2019aperçu">
+      <img src="/api/projects/${p.id}/preview.png?t=${v.at}" alt="Aperçu de ${esc(p.name)}" loading="lazy">${cap}</button>`;
+  }
+  if (v.capturing) return '<div class="thumb-empty"><span class="spin"></span>Capture de l\u2019aperçu…</div>';
+  if (v.possible) return `<div class="thumb-empty">${v.error ? `<span class="err">${esc(v.error)}</span>` : 'Pas encore d\u2019aperçu'}<button data-act="capture">📷 Capturer</button></div>`;
+  if (p.localUrl) return '<div class="thumb-empty slim">Pas d\u2019aperçu · il sera capturé au prochain lancement</div>';
+  return '';
+}
+
+function stackChips(list, max = 6) {
+  if (!list?.length) return '';
+  const shown = list.slice(0, max).map(t => `<button class="schip" data-stack="${esc(t)}" aria-pressed="${stackFilter === t}">${esc(t)}</button>`).join('');
+  return `<div class="tags">${shown}${list.length > max ? `<span class="tag" ${tipAttr(list.slice(max).map(esc).join('<br>'))}>+${list.length - max}</span>` : ''}</div>`;
+}
+
+function card(p, pal) {
+  const st = stageOf(p.stage), g = p.git, s = stats[p.id];
+  const meta = [
+    heatHtml(heat(p)),
+    syncHtml(syncState(p)),
+    g?.branch && `⎇ ${esc(g.branch)}`,
+    g?.lastCommit && `<span ${tipAttr(esc(g.lastCommit.message))}>dernier commit ${ago(g.lastCommit.date)}</span>`,
+    g?.dirty ? `<span class="warn">${g.dirty} modif${g.dirty > 1 ? 's' : ''} non commitée${g.dirty > 1 ? 's' : ''}</span>` : null,
+    !p.dir && 'en ligne uniquement',
+  ].filter(Boolean);
+  const act = s?.activity;
+  const statBlock = s && (s.loc || act) ? `<div class="stats">
+      ${langBar(s.languages, pal)}
+      <div class="srow mono"><span class="langs">${langText(s.languages, pal)}</span>${s.loc ? `<span>${compact.format(s.loc)} lignes</span>` : ''}</div>
+      ${act ? `<div class="srow mono"><span class="act">${spark(act.weeks)}<span>${act.last30} commit${act.last30 > 1 ? 's' : ''} · 30 j</span></span><span ${tipAttr(act.first ? `Premier commit : ${new Date(act.first).toLocaleDateString('fr-FR')}` : '')}>${whole.format(act.total)} au total</span></div>` : ''}
+    </div>` : '';
+  return `<article class="card" data-id="${p.id}" style="--c:${st.c}">
+    <div class="thumb-zone" data-key="${esc(thumbKey(p))}">${thumb(p)}</div>
+    <div class="top"><h2 title="${esc(p.name)}">${esc(p.name)}</h2><span class="stage"><span class="dot"></span>${esc(st.label)}</span></div>
+    ${p.error ? `<div class="error">${esc(p.error)}</div>` : ''}
+    ${p.description ? `<p class="desc">${esc(p.description)}</p>` : ''}
+    ${stackChips(s?.stack ?? p.stack)}
+    ${p.tags.length ? `<div class="tags">${p.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>` : ''}
+    ${p.next.length ? `<div class="next"><div class="label">Suite</div><ul>${p.next.map(n => `<li>${esc(n)}</li>`).join('')}</ul></div>` : ''}
+    ${p.note ? `<div class="note" data-act="note" ${tipAttr('Cliquer pour modifier ou voir l\u2019historique')}><div class="label">Reprise · ${ago(p.note.at)}</div><p>${esc(p.note.text)}</p></div>` : ''}
+    ${statBlock}
+    ${meta.length ? `<div class="meta mono">${meta.join('<span>·</span>')}</div>` : ''}
+    <div class="status-zone">${statusZone(p)}</div>
+  </article>`;
+}
+
+// ---------- Tableau ----------
+function table(list, pal) {
+  const th = (key, label, cls = '') => key
+    ? `<th class="${cls}" data-sort="${key}" aria-sort="${sort.key === key ? (sort.dir > 0 ? 'ascending' : 'descending') : 'none'}">${label} ${sort.key === key ? `<span class="arrow">${sort.dir > 0 ? '↑' : '↓'}</span>` : ''}</th>`
+    : `<th class="${cls}">${label}</th>`;
+  const rows = list.map(p => {
+    const s = stats[p.id] ?? {}, st = stageOf(p.stage), run = isRunning(p);
+    const stack = (s.stack ?? p.stack).slice(0, 3);
+    return `<tr data-id="${p.id}">
+      <td><strong>${esc(p.name)}</strong></td>
+      <td><span class="stage" style="--c:${st.c}"><span class="dot"></span>${esc(st.label)}</span></td>
+      <td><div class="stackcell">${stack.map(t => `<span class="tag">${esc(t)}</span>`).join('')}${(s.stack ?? []).length > 3 ? `<span class="tag">+${s.stack.length - 3}</span>` : ''}</div></td>
+      <td>${langBar(s.languages, pal) || '<span class="muted">—</span>'}</td>
+      <td class="num mono">${s.loc ? compact.format(s.loc) : '—'}</td>
+      <td class="num mono">${s.activity ? s.activity.last30 : '—'}</td>
+      <td>${spark(s.activity?.weeks) || '<span class="muted">—</span>'}</td>
+      <td class="mono">${p.git?.lastCommit ? ago(p.git.lastCommit.date) : '—'} ${heatHtml(heat(p))}</td>
+      <td>${syncHtml(syncState(p)) || '<span class="muted">—</span>'}</td>
+      <td>${p.dir ? `<span class="badge ${run ? 'ok' : 'off'}"><span class="dot"></span>${run ? 'Tourne' : 'Arrêté'}</span>` : '<span class="muted">—</span>'}</td>
+    </tr>`;
+  }).join('');
+  return `<div class="tablewrap"><table>
+    <thead><tr>${th('name', 'Projet')}${th('stage', 'Stade')}${th(null, 'Stack')}${th(null, 'Langages')}${th('loc', 'Lignes', 'num')}${th('last30', 'Commits 30 j', 'num')}${th(null, '12 semaines')}${th('last', 'Dernier commit')}${th(null, 'Sauvegarde')}${th(null, 'Local')}</tr></thead>
+    <tbody>${rows}</tbody></table></div>`;
+}
+
+// ---------- Rendu ----------
+function render() {
+  renderChips();
+  renderOverview();
+  const pal = langPalette();
+  const list = visible();
+  for (const b of document.querySelectorAll('[data-view]')) b.setAttribute('aria-pressed', b.dataset.view === view);
+  if (!list.length) {
+    $('#list').innerHTML = projects.length
+      ? '<div class="empty">Aucun projet ne correspond.</div>'
+      : '<div class="empty">Aucun projet trouvé.<br><br>Ajoutez un <code>project.yaml</code> à la racine de vos projets,<br>et vérifiez les dossiers <code>roots</code> dans <code>dashboard.config.json</code>.</div>';
+    return;
+  }
+  $('#list').innerHTML = view === 'table' ? table(list, pal) : `<div class="grid">${list.map(p => card(p, pal)).join('')}</div>`;
+}
+
+function renderStatus() {
+  if (filter === 'running' || view === 'table') return render();
+  renderChips();
+  for (const el of document.querySelectorAll('.card')) {
+    const p = projects.find(x => x.id === el.dataset.id);
+    if (!p) continue;
+    el.querySelector('.status-zone').innerHTML = statusZone(p);
+    const tz = el.querySelector('.thumb-zone'), key = thumbKey(p);
+    if (tz.dataset.key !== key) { tz.dataset.key = key; tz.innerHTML = thumb(p); }
+  }
+}
+
+async function loadProjects() {
+  try { projects = await (await fetch('/api/projects')).json(); render(); await loadStatus(); loadStats(); }
+  catch { toast('Serveur injoignable'); }
+}
+async function loadStatus() {
+  try { status = await (await fetch('/api/status')).json(); renderStatus(); } catch { /* serveur arrêté */ }
+}
+async function loadStats() {
+  try { stats = await (await fetch('/api/stats')).json(); statsLoaded = true; render(); } catch { /* serveur arrêté */ }
+}
+
+// ---------- Logs ----------
+let logsTimer = null;
+async function refreshLogs(id) {
+  const body = $('#logs-body');
+  const atBottom = body.scrollHeight - body.scrollTop - body.clientHeight < 40;
+  const { logs } = await (await fetch(`/api/projects/${id}/logs`)).json();
+  body.textContent = logs.length ? logs.join('\n') : 'Aucun log — le projet n’a pas été lancé depuis le dashboard.';
+  if (atBottom) body.scrollTop = body.scrollHeight;
+}
+function openLogs(id) {
+  const p = projects.find(x => x.id === id);
+  $('#logs-title').textContent = `Logs · ${p?.name ?? ''}`;
+  $('#logs-body').textContent = '…';
+  $('#logs').showModal();
+  refreshLogs(id).then(() => { const b = $('#logs-body'); b.scrollTop = b.scrollHeight; });
+  logsTimer = setInterval(() => refreshLogs(id), 1500);
+}
+$('#logs').addEventListener('close', () => clearInterval(logsTimer));
+$('#logs-close').addEventListener('click', () => $('#logs').close());
+
+// ---------- Notes de reprise ----------
+let noteId = null;
+async function openNote(id) {
+  const p = projects.find(x => x.id === id);
+  if (!p) return;
+  noteId = id;
+  $('#note-title').textContent = `Note de reprise · ${p.name}`;
+  $('#note-text').value = '';
+  $('#note-hist').innerHTML = '';
+  $('#note').showModal();
+  $('#note-text').focus();
+  try {
+    const { entries } = await (await fetch(`/api/projects/${id}/notes`)).json();
+    $('#note-hist').innerHTML = entries.length
+      ? entries.map(e => `<div class="h"><b>${new Date(e.at).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' })}</b><div>${esc(e.text)}</div></div>`).join('')
+      : '<div class="muted" style="font-size:13px">Aucune note pour l\u2019instant.</div>';
+  } catch { /* serveur arrêté */ }
+}
+async function saveNote() {
+  const text = $('#note-text').value.trim();
+  if (!text) return toast('La note est vide');
+  const r = await fetch(`/api/projects/${noteId}/notes`, { method: 'POST', headers: { 'X-Dashboard': '1', 'content-type': 'application/json' }, body: JSON.stringify({ text }) });
+  if (!r.ok) return toast((await r.json().catch(() => ({}))).error || 'Erreur');
+  $('#note').close();
+  toast('Note enregistrée');
+  loadProjects();
+}
+$('#note-save').addEventListener('click', saveNote);
+$('#note-close').addEventListener('click', () => $('#note').close());
+$('#note-text').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); saveNote(); } });
+
+// ---------- Palette ⌘K ----------
+let palItems = [], palSel = 0;
+function fuzzy(q, text) {
+  q = norm(q); text = norm(text);
+  if (!q) return 1;
+  const i = text.indexOf(q);
+  if (i >= 0) return 100 - i;
+  let ti = 0, score = 0;
+  for (const c of q) { const f = text.indexOf(c, ti); if (f < 0) return 0; score += f === ti ? 2 : 1; ti = f + 1; }
+  return score;
+}
+function primary(p) {
+  const s = status[p.id] ?? {};
+  if (isRunning(p) && safeUrl(p.localUrl)) return { k: 'local', l: 'Ouvrir en local' };
+  if (p.dir && p.start && !portTaken(p) && !s.managed) return { k: 'start', l: 'Lancer' };
+  if (safeUrl(p.online)) return { k: 'online', l: 'Ouvrir en ligne' };
+  if (p.editorUrl) return { k: 'editor', l: 'Ouvrir dans l\u2019éditeur' };
+  return null;
+}
+function renderPalette() {
+  const q = $('#pal-input').value;
+  palItems = projects.map(p => ({ p, sc: fuzzy(q, `${p.name} ${p.tags.join(' ')} ${(stats[p.id]?.stack ?? []).join(' ')}`) }))
+    .filter(x => x.sc > 0)
+    .sort((a, b) => (isArchived(a.p) - isArchived(b.p)) || b.sc - a.sc || lastCommitTime(b.p) - lastCommitTime(a.p))
+    .slice(0, 12).map(x => x.p);
+  palSel = Math.min(palSel, Math.max(0, palItems.length - 1));
+  $('#pal-list').innerHTML = palItems.length ? palItems.map((p, i) => {
+    const st = stageOf(p.stage), act = primary(p);
+    return `<li role="option" data-i="${i}" aria-selected="${i === palSel}"><span class="dot" style="--c:${st.c}"></span><span class="nm">${esc(p.name)}</span>
+      <span class="st">${isRunning(p) ? 'tourne' : esc(st.label)}</span><span class="go">${act ? `↵ ${esc(act.l)}` : ''}</span></li>`;
+  }).join('') : '<li class="muted">Aucun projet</li>';
+  $('#pal-list').querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
+}
+function openPalette() {
+  $('#pal-input').value = ''; palSel = 0; renderPalette();
+  $('#palette').showModal(); $('#pal-input').focus();
+}
+async function runAction(p, kind) {
+  const open = u => window.open(u, '_blank', 'noopener');
+  if (kind === 'local') return open(p.localUrl);
+  if (kind === 'online') return safeUrl(p.online) ? open(p.online) : toast('Pas de version en ligne');
+  if (kind === 'editor') return p.editorUrl ? (location.href = p.editorUrl) : toast('Pas de dossier local');
+  if (kind === 'note') return p.dir ? openNote(p.id) : toast('Pas de dossier local');
+  if (kind === 'start') {
+    const r = await fetch(`/api/projects/${p.id}/start`, { method: 'POST', headers: { 'X-Dashboard': '1' } });
+    toast(r.ok ? `${p.name} lancé · ⌘K puis ↵ pour l\u2019ouvrir dès qu\u2019il est prêt` : ((await r.json().catch(() => ({}))).error || 'Erreur'));
+    loadStatus();
+  }
+}
+$('#pal-input').addEventListener('input', () => { palSel = 0; renderPalette(); });
+$('#pal-input').addEventListener('keydown', e => {
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    palSel = (palSel + (e.key === 'ArrowDown' ? 1 : -1) + palItems.length) % Math.max(1, palItems.length);
+    return renderPalette();
+  }
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  const p = palItems[palSel];
+  if (!p) return;
+  const kind = e.metaKey || e.ctrlKey ? 'note' : e.shiftKey ? 'online' : e.altKey ? 'editor' : primary(p)?.k;
+  $('#palette').close();
+  if (kind) runAction(p, kind);
+});
+$('#pal-list').addEventListener('click', e => {
+  const li = e.target.closest('[data-i]');
+  if (!li) return;
+  const p = palItems[Number(li.dataset.i)], act = primary(p);
+  $('#palette').close();
+  if (act) runAction(p, act.k);
+});
+$('#open-palette').addEventListener('click', openPalette);
+document.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+    e.preventDefault();
+    if ($('#palette').open) $('#palette').close(); else if (!document.querySelector('dialog[open]')) openPalette();
+  }
+});
+
+// ---------- Accès aux dossiers ----------
+async function loadHealth() {
+  try {
+    const { roots } = await (await fetch('/api/health')).json();
+    const bad = roots.filter(r => !r.ok);
+    $('#health').innerHTML = bad.map(r => r.code === 'EPERM' || r.code === 'EACCES'
+      ? `<div class="banner"><b>Accès refusé à ${esc(r.path)}.</b> macOS bloque Node pour ce dossier (fréquent quand le dashboard démarre en arrière-plan). Réglages Système › Confidentialité et sécurité › Fichiers et dossiers (ou Accès complet au disque) : autorisez <b>node</b>, puis <code>npm run agent:install</code>.</div>`
+      : `<div class="banner"><b>Dossier introuvable : ${esc(r.path)}.</b> Vérifiez <code>roots</code> dans dashboard.config.json.</div>`).join('');
+  } catch { /* serveur arrêté */ }
+}
+
+// ---------- Aperçu agrandi ----------
+let zoomId = null;
+function openZoom(id) {
+  const p = projects.find(x => x.id === id), v = status[id]?.preview;
+  if (!p || !v?.at) return;
+  zoomId = id;
+  $('#zoom-title').textContent = `${p.name}${v.custom ? '' : ` · ${v.source}, ${ago(new Date(v.at).toISOString())}`}`;
+  $('#zoom-img').src = `/api/projects/${id}/preview.png?t=${v.at}`;
+  $('#zoom-img').alt = `Aperçu de ${p.name}`;
+  $('#zoom-refresh').hidden = !v.possible;
+  $('#zoom').showModal();
+}
+async function capturePreview(id) {
+  const r = await fetch(`/api/projects/${id}/preview`, { method: 'POST', headers: { 'X-Dashboard': '1' } });
+  if (!r.ok) toast((await r.json().catch(() => ({}))).error || 'Erreur');
+  else toast('Capture lancée, l\u2019aperçu arrive dans quelques secondes');
+  await loadStatus();
+}
+$('#zoom-close').addEventListener('click', () => $('#zoom').close());
+$('#zoom-refresh').addEventListener('click', () => { $('#zoom').close(); capturePreview(zoomId); });
+
+// ---------- Infobulle ----------
+const tip = $('#tip');
+document.addEventListener('mouseover', e => {
+  const t = e.target.closest('[data-tip]');
+  if (!t || !t.dataset.tip) { tip.hidden = true; return; }
+  tip.innerHTML = t.dataset.tip; tip.hidden = false;
+});
+document.addEventListener('mousemove', e => {
+  if (tip.hidden) return;
+  tip.style.left = `${Math.min(e.clientX + 12, innerWidth - tip.offsetWidth - 8)}px`;
+  tip.style.top = `${Math.min(e.clientY + 14, innerHeight - tip.offsetHeight - 8)}px`;
+});
+
+// ---------- Événements ----------
+document.addEventListener('click', async e => {
+  const stackBtn = e.target.closest('[data-stack]');
+  if (stackBtn) { stackFilter = stackFilter === stackBtn.dataset.stack ? null : stackBtn.dataset.stack; return render(); }
+  if (e.target.closest('[data-clear-stack]')) { stackFilter = null; return render(); }
+  const sortTh = e.target.closest('th[data-sort]');
+  if (sortTh) {
+    const k = sortTh.dataset.sort;
+    sort = sort.key === k ? { key: k, dir: -sort.dir } : { key: k, dir: k === 'name' || k === 'stage' ? 1 : -1 };
+    return render();
+  }
+  const viewBtn = e.target.closest('[data-view]');
+  if (viewBtn) { view = viewBtn.dataset.view; try { localStorage.setItem('view', view); } catch {} return render(); }
+  const f = e.target.closest('[data-filter]');
+  if (f) { filter = f.dataset.filter; return render(); }
+
+  const b = e.target.closest('[data-act]');
+  if (!b) return;
+  const id = b.closest('[data-id]').dataset.id, act = b.dataset.act;
+  if (act === 'logs') return openLogs(id);
+  if (act === 'zoom') return openZoom(id);
+  if (act === 'note') return openNote(id);
+  if (act === 'capture') { b.disabled = true; return capturePreview(id); }
+  if (b.dataset.external && !confirm('Ce projet a été lancé en dehors du dashboard (terminal, éditeur…). L\u2019arrêter quand même ?')) return;
+  b.disabled = true;
+  const r = await fetch(`/api/projects/${id}/${act}`, { method: 'POST', headers: { 'X-Dashboard': '1' } });
+  if (!r.ok) toast((await r.json().catch(() => ({}))).error || 'Erreur');
+  await loadStatus();
+});
+$('#search').addEventListener('input', e => { query = e.target.value; render(); });
+$('#rescan').addEventListener('click', loadProjects);
+window.addEventListener('focus', loadProjects);
+
+try { view = localStorage.getItem('view') === 'table' ? 'table' : 'cards'; } catch {}
+updateTabIcon();
+loadProjects();
+loadHealth();
+setInterval(() => { if (!document.hidden) loadStatus(); }, 2000);
+setInterval(() => { if (!document.hidden) loadProjects(); }, 30000);
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "port": 4321,
+  "roots": ["~/Documents/Perso/Projects"],
+  "scanDepth": 2,
+  "editorScheme": "vscode",
+  "projects": []
+}

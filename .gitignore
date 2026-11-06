@@ -1,0 +1,7 @@
+# Personal config (created from dashboard.config.example.json on first run)
+dashboard.config.json
+# Screenshot cache
+.previews/
+node_modules/
+.DS_Store
+*.log

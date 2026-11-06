@@ -1,0 +1,171 @@
+# Dashboard projets
+
+Un mini-dashboard **local** pour voir tous vos projets au même endroit. Il permet :
+
+- de lancer et arrêter un projet local en un clic, avec ses logs ;
+- d'ouvrir la version locale ou la version en ligne (Vercel ou autre) ;
+- de voir le stade de chaque projet et la suite prévue ;
+- de voir l'état git : branche, dernier commit, modifications non commitées.
+
+Il fonctionne sous macOS, Linux et Windows. Il demande Node 18 ou plus et n'a **aucune dépendance** : pas besoin de `npm install`.
+
+## Installation
+
+```bash
+cd project-dashboard
+npm start        # ou : node server.js
+```
+
+Ouvrez ensuite **http://localhost:4321**.
+
+Au premier lancement, le fichier `dashboard.config.json` est créé à partir de l'exemple. Adaptez-le.
+
+## 1. Indiquer où sont vos projets
+
+Le fichier `dashboard.config.json` ressemble à ceci :
+
+```json
+{
+  "port": 4321,
+  "roots": ["~/dev", "~/perso"],
+  "scanDepth": 2,
+  "editorScheme": "vscode",
+  "projects": [
+    { "name": "Portfolio", "stage": "en ligne", "online": "https://mon-portfolio.vercel.app" }
+  ]
+}
+```
+
+| Champ | Rôle |
+|---|---|
+| `roots` | Dossiers scannés à la recherche de fichiers `project.yaml`. |
+| `scanDepth` | Profondeur du scan. Avec `2`, `~/dev/client/projet` est trouvé. |
+| `editorScheme` | Éditeur ouvert par le bouton « Éditeur » : `vscode`, `cursor` ou `windsurf`. |
+| `projects` | Projets sans dossier local (en ligne uniquement), ou situés hors des `roots`. Ils acceptent les mêmes champs que `project.yaml`, plus `dir` si besoin. |
+
+Le fichier de config est relu à chaque rafraîchissement : vous n'avez pas besoin de redémarrer.
+
+## 2. Ajouter un `project.yaml` dans chaque projet
+
+```yaml
+name: Fonte
+description: Jeu idle sur la fonte de la banquise
+stage: prototype        # idée | prototype | mvp | en ligne | en pause | archivé
+tags: [jeu, web]
+start: npm run dev
+port: 5173
+online: https://fonte.vercel.app
+next:
+  - Équilibrer la courbe 1950-2000
+  - Écran de fin
+```
+
+Seul `name` est utile, et même lui est facultatif : sans `name`, c'est le nom du dossier qui est affiché. Tout le reste est optionnel :
+
+- **sans `start`**, il n'y a pas de bouton Lancer ;
+- **sans `port`**, le dashboard ne peut pas savoir si un projet lancé ailleurs tourne ;
+- **sans `online`**, la carte n'affiche pas de statut en ligne.
+
+Le fichier `project.example.yaml` est un modèle commenté.
+
+Le dashboard lit un **YAML simple**, sans dépendance externe. Il comprend `clé: valeur`, les listes `[a, b]` ou en tirets `- item`, les chaînes entre guillemets et les commentaires `#`. Les objets imbriqués et les textes multilignes (`|`, `>`) ne sont pas pris en charge, mais ce format n'en a pas besoin. En cas d'erreur, la carte du projet affiche la ligne en cause.
+
+> **Conseil.** Commitez `project.yaml` avec le projet et mettez à jour `stage` et `next` dans le même commit que le travail. C'est ce qui évite au dashboard de mentir. Gardez `next` à deux ou trois lignes.
+
+## Statistiques (automatiques)
+
+En haut de la page, la vue d'ensemble affiche :
+- **4 indicateurs** :
+  - projets actifs cette semaine ;
+  - commits sur 30 jours ;
+  - projets **en cours mais dormants** (stade idée, prototype ou MVP sans commit depuis 30 jours) ;
+  - lignes de code.
+- **L'activité** : commits par semaine sur 12 semaines, tous projets confondus. Au survol, on voit quels projets ont avancé.
+- **Les langages** : répartition en lignes de code, avec la même couleur pour un langage partout.
+- **Les stacks** : chaque techno avec son nombre de projets. Un clic filtre les projets.
+
+Sur chaque projet : stack, barre de langages, mini-graphique des 12 dernières semaines, commits sur 30 jours et un indicateur d'activité (**Actif** < 7 j, **Ralenti** < 30 j, **Dormant** au-delà). Les projets en pause ou abandonnés n'ont pas d'indicateur. Le bouton **Tableau** affiche tous les projets en lignes, triables par lignes de code, commits ou dernier commit.
+
+Comment c'est calculé :
+- **Stack** : lue dans `package.json` (Next, React, Expo, Phaser, Supabase, Tailwind…), et via la présence de `Cargo.toml`, `build.sbt`, `pubspec.yaml`, `requirements.txt`, `Dockerfile`, `vercel.json`, etc. Le dashboard regarde la racine du projet et ses sous-dossiers directs, donc un `frontend/` + `backend/` est couvert. Le champ `stack:` du `project.yaml` permet d'ajouter ce qui ne se détecte pas.
+- **Langages** : lignes des fichiers de code suivis par git (ou non ignorés). Les lockfiles, fichiers minifiés et `.d.ts` sont exclus.
+- **Cache** : les stats sont recalculées après un nouveau commit ou une modification, et au plus tard toutes les 10 minutes.
+
+> Les lignes de code donnent une idée de la taille, pas de la valeur. L'indicateur le plus utile au quotidien, c'est « en cours mais dormants ».
+
+## Ce qui est automatique
+
+- **Git** : branche, date et message du dernier commit, nombre de fichiers modifiés, lien vers le repo (déduit du remote `origin`).
+- **En ligne** : l'URL `online` est vérifiée toutes les minutes. Un code de réponse inférieur à 500 compte comme « en ligne », y compris un 401 dû à la protection Vercel.
+- **Local** : le port est testé toutes les 2 secondes. Un projet lancé depuis votre terminal est donc détecté aussi.
+- **Tri** : les projets sont classés du plus récemment actif au moins actif, d'après le dernier commit.
+
+## Aperçus
+
+Chaque carte affiche une capture d'écran du projet, faite avec le Chrome (ou Chromium, Brave, Edge) déjà installé. Il faut Node 22 ou plus.
+- **Capture automatique** : 5 secondes après le démarrage d'un projet en local (elle est refaite au plus toutes les 6 heures), ou une fois depuis l'URL `online` si le projet ne tourne pas.
+- **Format** : les apps Expo, React Native ou Flutter sont capturées en format téléphone.
+- **Cache** : les captures sont gardées dans `.previews/`. On voit donc à quoi ressemble un projet sans le lancer.
+- **Agrandir ou recapturer** : clic sur la vignette, puis « Recapturer ».
+- **Désactiver pour un projet** (API sans interface, par exemple) : `preview: false`.
+- **Utiliser votre propre image** : `preview: docs/capture.png`, avec un chemin relatif au projet.
+- **Navigateur introuvable** : renseignez `"chromePath"` dans `dashboard.config.json`. `"previews": false` coupe les aperçus partout.
+
+Les liens d'artifact claude.ai ne sont pas capturés : ils demandent une connexion, et la vignette montrerait la page de login.
+
+## Arrêter un projet
+
+« ■ Arrêter » fonctionne aussi pour un projet lancé hors du dashboard (terminal, éditeur). Le dashboard cherche le processus qui écoute sur le `port` du projet et ne l'arrête **que s'il tourne dans le dossier de ce projet**. Sinon, il refuse et l'explique. Cette fonction est disponible sur macOS et Linux.
+
+## Projets archivés
+
+Mettez `stage: archivé` pour un projet que vous ne comptez plus toucher. Il disparaît de « Tous » et des statistiques (indicateurs, activité, langages, stacks), sans être supprimé : la pastille **Archivé** le réaffiche.
+
+## Ports
+
+Deux projets qui utilisent le même port (par exemple deux Next.js sur 3000) ne peuvent pas tourner en même temps, et le dashboard les croirait tous deux lancés. Donnez un port distinct à chacun dans `start` (par exemple `npm run dev -- -p 3001`) et dans `port`.
+
+## Démarrage automatique
+
+```bash
+npm run agent:install     # démarre le dashboard à chaque ouverture de session (macOS : launchd, Linux : systemd)
+npm run agent:status      # état
+npm run agent:uninstall   # désactive (et arrête le dashboard)
+```
+
+- **PATH** : l'agent garde le `PATH` de votre terminal au moment de l'installation, pour retrouver `npm`, `npx`, `python3` et `git`. Si vous changez de version de Node (nvm…), relancez `npm run agent:install`.
+- **Logs** : `~/Library/Logs/project-dashboard.log`.
+- **macOS et ~/Documents** : lancé en arrière-plan, Node peut se voir refuser l'accès à `~/Documents`. Le dashboard l'affiche alors en bandeau rouge. Pour corriger : Réglages Système › Confidentialité et sécurité › Fichiers et dossiers (ou Accès complet au disque), autorisez **node**, puis relancez `npm run agent:install`.
+- **Double lancement** : si le dashboard tourne déjà, un second `npm start` s'arrête proprement au lieu de planter.
+
+## Palette ⌘K
+
+**⌘K** (ou Ctrl+K) ouvre une recherche rapide des projets. Tapez quelques lettres (`bour`), puis :
+- **↵** lance l'action principale : ouvrir en local si le projet tourne, sinon le lancer, sinon ouvrir la version en ligne ;
+- **⇧↵** ouvre la version en ligne ;
+- **⌥↵** ouvre le projet dans l'éditeur ;
+- **⌘↵** ouvre la note de reprise.
+
+## Sauvegarde
+
+Chaque carte signale ce qui n'est pas en sécurité, et l'indicateur **À sauvegarder** les compte :
+- **Pas de git / Aucun remote** : rien n'existe en dehors de ce Mac. Pour corriger : `gh repo create --private --source . --push`.
+- **N commits non poussés** : commits présents sur aucune branche distante, toutes branches confondues.
+- **Modifs non commitées depuis N j** : des fichiers modifiés depuis plus de 7 jours sans commit.
+
+Le dashboard ne fait pas de `git fetch` : l'état distant est celui du dernier fetch ou push.
+
+## Notes de reprise
+
+« ✎ Note » sur une carte enregistre où vous en étiez. La dernière note s'affiche sur la carte, et les précédentes restent visibles dans la fenêtre de note. Elles sont stockées dans `.reprise.md` à la racine du projet (50 entrées au plus). Commitez ce fichier pour le retrouver sur une autre machine.
+
+## Bon à savoir
+
+- Quand vous arrêtez le dashboard (Ctrl+C), il arrête aussi les projets qu'il a lancés.
+- Les logs affichent les 400 dernières lignes de sortie de chaque projet lancé depuis le dashboard.
+- **Sécurité** : le serveur n'écoute que sur `127.0.0.1`. Il refuse les requêtes qui n'arrivent pas par `localhost`, et les actions de lancement exigent un en-tête qu'un site tiers ne peut pas envoyer. Il n'exécute que les commandes écrites dans vos propres `project.yaml`.
+
+## Le lancer au démarrage (optionnel)
+
+- **macOS / Linux** : ajoutez un alias `alias projets="cd ~/chemin/project-dashboard && npm start"`, ou utilisez `pm2 start server.js --name dashboard`.
+- **Windows** : créez un raccourci vers `npm start` dans le dossier de démarrage (`shell:startup`).

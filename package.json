@@ -1,0 +1,16 @@
+{
+  "name": "project-dashboard",
+  "version": "0.4.0",
+  "private": true,
+  "description": "Mini-dashboard local pour voir, lancer et suivre ses projets",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "agent:install": "node tools/agent.js install",
+    "agent:uninstall": "node tools/agent.js uninstall",
+    "agent:status": "node tools/agent.js status"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
