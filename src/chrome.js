@@ -1,4 +1,4 @@
-// Screenshots of a page through the installed Chrome (headless, DevTools protocol).
+// Screenshots and PDF of a page through the installed Chrome (headless, DevTools protocol).
 
 import os from 'node:os';
 import path from 'node:path';
@@ -81,33 +81,62 @@ function chromeArgs(profile, w, h) {
   return args;
 }
 
-async function runCapture(chromePath, url, out, mobile, resolve, reject) {
+// Starts a headless Chrome, runs job(wsUrl) against it, then stops it and removes its profile.
+async function runChrome(chromePath, [w, h], job, resolve, reject) {
   const profile = await mkdtemp(path.join(os.tmpdir(), 'dash-chrome-'));
-  const [w, h] = mobile ? [390, 844] : [1280, 800];
   const child = spawn(chromePath, [...chromeArgs(profile, w, h), 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'], windowsHide: true });
   let done = false, connected = false, err = '';
-  const finish = e => {
+  const finish = (e, value) => {
     if (done) return;
     done = true;
     clearTimeout(timer);
     try { child.kill('SIGKILL'); } catch { /* already stopped */ }
     setTimeout(() => rm(profile, { recursive: true, force: true }).catch(() => {}), 1000);
-    e ? reject(e) : resolve();
+    e ? reject(e) : resolve(value);
   };
   const timer = setTimeout(() => finish(new Error('délai dépassé (45 s)')), 45_000);
   child.on('error', finish);
-  child.on('exit', () => finish(new Error('Chrome s\'est arrêté avant la capture')));
+  child.on('exit', () => finish(new Error('Chrome s\'est arrêté avant la fin')));
   child.stderr.on('data', d => {
     err += d;
     const m = err.match(/DevTools listening on (ws:\/\/\S+)/);
     if (!m || connected) return;
     connected = true;
-    cdpShot(m[1], url, w, h, mobile, out).then(() => finish(), finish);
+    job(m[1]).then(v => finish(null, v), finish);
   });
 }
 
+const withChrome = (chromePath, size, job) =>
+  new Promise((resolve, reject) => { runChrome(chromePath, size, job, resolve, reject).catch(reject); });
+
 export function capture(chromePath, url, out, mobile) {
-  return new Promise((resolve, reject) => {
-    runCapture(chromePath, url, out, mobile, resolve, reject).catch(reject);
-  });
+  const size = mobile ? [390, 844] : [1280, 800];
+  return withChrome(chromePath, size, ws => cdpShot(ws, url, size[0], size[1], mobile, out));
 }
+
+// PDF of a page that sets <body data-ready="1"> once rendered (A4, light theme, backgrounds kept).
+async function cdpPdf(wsUrl, url) {
+  const { ws, cmd } = await connectCdp(wsUrl);
+  try {
+    const { targetId } = await cmd('Target.createTarget', { url: 'about:blank' });
+    const { sessionId } = await cmd('Target.attachToTarget', { targetId, flatten: true });
+    await cmd('Emulation.setEmulatedMedia', { media: 'print', features: [{ name: 'prefers-color-scheme', value: 'light' }] }, sessionId);
+    const nav = await cmd('Page.navigate', { url }, sessionId);
+    if (nav.errorText) throw new Error(`page inaccessible (${nav.errorText})`);
+    for (let i = 0; i < 100; i++) {
+      const { result } = await cmd('Runtime.evaluate', { expression: 'document.body?.dataset.ready', returnByValue: true }, sessionId);
+      if (result.value === '1') break;
+      if (result.value === 'error') throw new Error('document illisible');
+      await new Promise(r => setTimeout(r, 200));
+    }
+    const { data } = await cmd('Page.printToPDF', {
+      printBackground: true, preferCSSPageSize: true, paperWidth: 8.27, paperHeight: 11.69,
+      marginTop: 0.6, marginBottom: 0.6, marginLeft: 0.6, marginRight: 0.6,
+    }, sessionId);
+    return Buffer.from(data, 'base64');
+  } finally {
+    try { ws.close(); } catch { /* already closed */ }
+  }
+}
+
+export const printPdf = (chromePath, url) => withChrome(chromePath, [1000, 1400], ws => cdpPdf(ws, url));

@@ -5,9 +5,9 @@ import { readFile } from 'node:fs/promises';
 import { ROOT } from './config.js';
 
 const PUBLIC_DIR = path.join(ROOT, 'public');
-// Closed list of servable paths: the page, its stylesheet and its JS modules (no traversal possible).
-const STATIC = /^\/(?:(styles\.css)|(js\/[a-z0-9-]+\.js))$/;
-const STATIC_TYPES = { '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8' };
+// Closed list of servable paths: the pages, their stylesheets, JS modules and vendored libraries (no traversal possible).
+const STATIC = /^\/(?:styles\.css|docs\.css|docs\.html|js\/[a-z0-9-]+\.js|vendor\/[a-z0-9-]+\.js)$/;
+const STATIC_TYPES = { '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.html': 'text/html; charset=utf-8' };
 
 export function send(res, code, body, type = 'application/json; charset=utf-8') {
   res.writeHead(code, { 'content-type': type, 'cache-control': 'no-store' });

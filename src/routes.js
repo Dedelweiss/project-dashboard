@@ -16,6 +16,8 @@ import { readCategories, categoryOf, setCategory, addCategory, deleteCategory } 
 import { PREVIEW_DIR, chromeFound, previewSource, retryCapture, autoPreview, previewState } from './previews.js';
 import { send, readBody, serveStatic } from './http.js';
 import { openClaude } from './terminal.js';
+import { listDocs } from './docs.js';
+import { docList, docRead, docPdf, docFile } from './doc-routes.js';
 
 const ID = '([a-f0-9]{10})';
 const IMAGE_TYPES = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif' };
@@ -47,6 +49,10 @@ const ROUTES = [
   ['POST', new RegExp(`^/api/projects/${ID}/category$`), projectCategory],
   [null, new RegExp(`^/api/projects/${ID}/notes$`), notes],
   ['GET', new RegExp(`^/api/projects/${ID}/preview\\.png$`), (ctx, req, res, id) => previewImage(ctx, res, id)],
+  ['GET', new RegExp(`^/api/projects/${ID}/docs$`), (ctx, req, res, id) => withProject(ctx, res, id, p => docList(res, p))],
+  ['GET', new RegExp(`^/api/projects/${ID}/doc$`), (ctx, req, res, id) => withProject(ctx, res, id, p => docRead(req, res, p))],
+  ['GET', new RegExp(`^/api/projects/${ID}/doc\\.pdf$`), (ctx, req, res, id) => withProject(ctx, res, id, p => docPdf(ctx, req, res, p))],
+  ['GET', new RegExp(`^/api/projects/${ID}/file$`), (ctx, req, res, id) => withProject(ctx, res, id, p => docFile(req, res, p))],
   [null, new RegExp(`^/api/projects/${ID}/(start|stop|logs|preview|claude)$`), projectAction],
 ];
 
@@ -65,6 +71,12 @@ async function findProject(ctx, id) {
   return ctx.known.find(p => p.id === id) ?? (ctx.known = await discover(await loadConfig())).find(p => p.id === id);
 }
 
+async function withProject(ctx, res, id, fn) {
+  const p = await findProject(ctx, id);
+  if (!p) return send(res, 404, { error: 'Projet introuvable' });
+  return fn(p);
+}
+
 async function listProjects(ctx, res) {
   const cfg = await loadConfig();
   ctx.known = await discover(cfg);
@@ -72,6 +84,7 @@ async function listProjects(ctx, res) {
   const list = await Promise.all(ctx.known.map(async p => ({
     ...p,
     ...categoryOf(p, cats),
+    docCount: (await listDocs(p.dir)).length,
     git: await gitInfo(p.dir),
     note: (await readNotes(p.dir))[0] ?? null,
     editorUrl: p.dir ? `${cfg.editorScheme}://file/${encodeURI(p.dir.replace(/\\/g, '/').replace(/^\//, ''))}` : null,

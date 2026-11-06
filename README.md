@@ -179,6 +179,23 @@ Chaque carte affiche sa catégorie à côté des tags. Le bouton **▤ Par caté
 - **Choisie** : un clic sur la catégorie d'une carte permet d'en prendre une existante, d'en créer une (« Créer et choisir »), de supprimer une catégorie à vous (✕) ou de revenir à la catégorie devinée.
 - Vos choix sont enregistrés dans `categories.json`, à côté de `dashboard.config.json` (hors du dépôt), sans toucher aux projets. Une clé `category:` dans `project.yaml` marche aussi ; le choix fait sur la carte passe avant.
 
+## Docs du projet
+
+« Docs · N » sur une carte ouvre la page des documents Markdown du projet, rangés par type : **Cahier des charges, Marketing, Commercial, Design, Technique, Autres**.
+
+- **Fichiers lus** : les `.md` à la racine, les `README.md` des sous-dossiers directs, et tout ce qui se trouve dans `docs/`, `doc/`, `documentation/`, `spec/`, `specs/`, `marketing/`, `commercial/`, `business/` ou `design/` (3 niveaux). `CLAUDE.md`, `AGENTS.md`, `CHANGELOG.md`, `LICENSE.md`, `CONTRIBUTING.md` et `.reprise.md` sont ignorés.
+- **Type** : deviné d'après le nom du fichier et son titre. Pour le fixer (ou créer votre propre type), commencez le fichier par :
+  ```
+  ---
+  type: Cahier des charges
+  ---
+  ```
+- **Schémas** : un bloc ` ```mermaid ` devient un schéma (parcours, séquence, planning Gantt, camembert…), aux couleurs du dashboard. Un schéma invalide affiche son erreur et sa source.
+- **Images** : les liens relatifs (`![](img/archi.png)`) sont affichés ; les liens vers un autre `.md` du projet s'ouvrent dans la page.
+- **Export** : **⬇ PDF** (A4, thème clair, sans le menu, via le Chrome des aperçus), **⬇ Markdown** (le fichier d'origine) et **Imprimer**.
+
+Le Markdown est rendu par [marked](https://github.com/markedjs/marked), nettoyé par [DOMPurify](https://github.com/cure53/DOMPurify), et les schémas dessinés par [Mermaid](https://mermaid.js.org/), copiés dans `public/vendor/` (versions et empreintes dans `public/vendor/README.md`). Seuls les fichiers de la liste ci-dessus peuvent être lus, et seules les images du projet peuvent être servies.
+
 ## Ouvrir Claude Code
 
 « ✳ Claude » sur une carte ouvre Terminal dans le dossier du projet et y lance `claude` (macOS). Comme `atelier claude`, la commande retire `ANTHROPIC_API_KEY` et `ANTHROPIC_AUTH_TOKEN` : Claude Code passe par l'abonnement claude.ai, jamais par une facturation à l'usage.
