@@ -35,6 +35,7 @@ function normalize(m, dir, source) {
     description: m.description ?? '',
     stage: String(m.stage ?? 'idée'),
     tags: asList(m.tags),
+    category: m.category ? String(m.category) : null,
     stack: asList(m.stack),
     start: m.start ?? null,
     port: m.port ? Number(m.port) : null,

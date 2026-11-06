@@ -171,6 +171,14 @@ npm run agent:uninstall   # désactive (et arrête le dashboard)
 - **macOS et ~/Documents** : lancé en arrière-plan, Node peut se voir refuser l'accès à `~/Documents`. Le dashboard l'affiche alors en bandeau rouge. Pour corriger : Réglages Système › Confidentialité et sécurité › Fichiers et dossiers (ou Accès complet au disque), autorisez **node**, puis relancez `npm run agent:install`.
 - **Double lancement** : si le dashboard tourne déjà, un second `npm start` s'arrête proprement au lieu de planter.
 
+## Catégories
+
+Chaque carte affiche sa catégorie à côté des tags. Le bouton **▤ Par catégorie** range les cartes (et le tableau) en sections ; les filtres et la recherche restent actifs, et la recherche trouve aussi la catégorie.
+
+- **Devinée** (bordure en pointillés) d'après les tags et la description : Portfolio, Jeux, Outils, Applis mobiles, Sites et applis web.
+- **Choisie** : un clic sur la catégorie d'une carte permet d'en prendre une existante, d'en créer une (« Créer et choisir »), de supprimer une catégorie à vous (✕) ou de revenir à la catégorie devinée.
+- Vos choix sont enregistrés dans `categories.json`, à côté de `dashboard.config.json` (hors du dépôt), sans toucher aux projets. Une clé `category:` dans `project.yaml` marche aussi ; le choix fait sur la carte passe avant.
+
 ## Palette ⌘K
 
 **⌘K** (ou Ctrl+K) ouvre une recherche rapide des projets. Tapez quelques lettres (`bour`), puis :

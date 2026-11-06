@@ -10,6 +10,7 @@ import { initPalette } from './palette.js';
 import { openZoom, capturePreview, initZoom } from './preview-zoom.js';
 import { loadHealth } from './health.js';
 import { initTooltip } from './tooltip.js';
+import { openCategory, initCategories } from './categories.js';
 
 const EXTERNAL_STOP = 'Ce projet a été lancé en dehors du dashboard (terminal, éditeur…). L’arrêter quand même ?';
 
@@ -24,6 +25,7 @@ function onViewClick(e) {
     state.sort = state.sort.key === k ? { key: k, dir: -state.sort.dir } : { key: k, dir: k === 'name' || k === 'stage' ? 1 : -1 };
     return render(), true;
   }
+  if (e.target.closest('#group')) { state.group = !state.group; try { localStorage.setItem('group', state.group ? '1' : ''); } catch {} return render(), true; }
   const viewBtn = e.target.closest('[data-view]');
   if (viewBtn) { state.view = viewBtn.dataset.view; try { localStorage.setItem('view', state.view); } catch {} return render(), true; }
   const f = e.target.closest('[data-filter]');
@@ -37,6 +39,7 @@ async function onProjectAction(b) {
   if (act === 'logs') return openLogs(id);
   if (act === 'zoom') return openZoom(id);
   if (act === 'note') return openNote(id);
+  if (act === 'category') return openCategory(id);
   if (act === 'capture') { b.disabled = true; return capturePreview(id); }
   if (b.dataset.external && !confirm(EXTERNAL_STOP)) return;
   b.disabled = true;
@@ -61,8 +64,9 @@ initNotes();
 initPalette();
 initZoom();
 initTooltip();
+initCategories();
 initEvents();
-try { state.view = localStorage.getItem('view') === 'table' ? 'table' : 'cards'; } catch {}
+try { state.view = localStorage.getItem('view') === 'table' ? 'table' : 'cards'; state.group = !!localStorage.getItem('group'); } catch {}
 initFavicon();
 loadProjects();
 loadHealth();

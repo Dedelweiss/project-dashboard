@@ -28,7 +28,7 @@ export function visible() {
   const list = state.projects
     .filter(matchesFilter)
     .filter(p => !stackFilter || (stats[p.id]?.stack ?? p.stack).includes(stackFilter))
-    .filter(p => !q || norm([p.name, p.description, ...p.tags, ...(stats[p.id]?.stack ?? [])].join(' ')).includes(q));
+    .filter(p => !q || norm([p.name, p.description, p.category, ...p.tags, ...(stats[p.id]?.stack ?? [])].join(' ')).includes(q));
   const key = SORT_KEYS[sort.key];
   return list.sort((a, b) => {
     const x = key(a), y = key(b);

@@ -12,6 +12,7 @@ import { deployStatus } from './deploys.js';
 import { procs, startProject, stopProject, portOpen } from './processes.js';
 import { portOwner, stopExternal } from './ports.js';
 import { readNotes, addNote } from './notes.js';
+import { readCategories, categoryOf, setCategory, addCategory, deleteCategory } from './categories.js';
 import { PREVIEW_DIR, chromeFound, previewSource, retryCapture, autoPreview, previewState } from './previews.js';
 import { send, readBody, serveStatic } from './http.js';
 
@@ -41,6 +42,8 @@ const ROUTES = [
   ['GET', /^\/api\/health$/, (ctx, req, res) => health(res)],
   ['GET', /^\/api\/stats$/, (ctx, req, res) => stats(ctx, res)],
   ['GET', /^\/api\/status$/, (ctx, req, res) => status(ctx, res)],
+  [null, /^\/api\/categories$/, categories],
+  ['POST', new RegExp(`^/api/projects/${ID}/category$`), projectCategory],
   [null, new RegExp(`^/api/projects/${ID}/notes$`), notes],
   ['GET', new RegExp(`^/api/projects/${ID}/preview\\.png$`), (ctx, req, res, id) => previewImage(ctx, res, id)],
   [null, new RegExp(`^/api/projects/${ID}/(start|stop|logs|preview)$`), projectAction],
@@ -64,8 +67,10 @@ async function findProject(ctx, id) {
 async function listProjects(ctx, res) {
   const cfg = await loadConfig();
   ctx.known = await discover(cfg);
+  const cats = await readCategories();
   const list = await Promise.all(ctx.known.map(async p => ({
     ...p,
+    ...categoryOf(p, cats),
     git: await gitInfo(p.dir),
     note: (await readNotes(p.dir))[0] ?? null,
     editorUrl: p.dir ? `${cfg.editorScheme}://file/${encodeURI(p.dir.replace(/\\/g, '/').replace(/^\//, ''))}` : null,
@@ -120,6 +125,30 @@ async function notes(ctx, req, res, id) {
   const { text } = JSON.parse(await readBody(req) || '{}');
   await addNote(p.dir, text);
   send(res, 200, { entries: await readNotes(p.dir) });
+}
+
+// Mutations need the header a third-party site cannot send without a (refused) CORS preflight.
+const trusted = req => req.headers['x-dashboard'] === '1';
+
+// GET: the user's categories. POST { add } or { delete }: create or remove one.
+async function categories(ctx, req, res) {
+  if (req.method === 'POST') {
+    if (!trusted(req)) return send(res, 403, { error: 'En-tête manquant' });
+    const body = JSON.parse(await readBody(req) || '{}');
+    if (body.delete) await deleteCategory(String(body.delete));
+    else await addCategory(body.add);
+  } else if (req.method !== 'GET') {
+    return send(res, 405, { error: 'Méthode non autorisée' });
+  }
+  send(res, 200, { list: (await readCategories()).list });
+}
+
+async function projectCategory(ctx, req, res, id) {
+  if (!trusted(req)) return send(res, 403, { error: 'En-tête manquant' });
+  if (!(await findProject(ctx, id))) return send(res, 404, { error: 'Projet introuvable' });
+  const { category } = JSON.parse(await readBody(req) || '{}');
+  await setCategory(id, category);
+  send(res, 200, { ok: true });
 }
 
 async function previewImage(ctx, res, id) {

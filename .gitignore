@@ -5,3 +5,5 @@ dashboard.config.json
 node_modules/
 .DS_Store
 *.log
+# Personal categories (created by the dashboard)
+categories.json

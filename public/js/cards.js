@@ -6,6 +6,7 @@ import { stageOf, portTaken, heat, syncState } from './model.js';
 import { heatHtml, syncHtml, langBar, langText, spark, stackChips } from './indicators.js';
 import { deployBadge, deployLink } from './deploy.js';
 import { attention } from './focus.js';
+import { categoryButton } from './categories.js';
 
 function localBadge(p, s) {
   if (s.managed) return p.port && !s.portOpen ? ['wait', 'Démarrage…'] : ['ok', `En cours${p.port ? ` · :${p.port}` : ''}`];
@@ -110,7 +111,7 @@ export function card(p, pal) {
     ${p.error ? `<div class="error">${esc(p.error)}</div>` : ''}
     ${p.description ? `<p class="desc">${esc(p.description)}</p>` : ''}
     ${stackChips(s?.stack ?? p.stack)}
-    ${p.tags.length ? `<div class="tags">${p.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>` : ''}
+    <div class="tags">${categoryButton(p)}${p.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>
     ${p.next.length ? `<div class="next"><div class="label">Suite</div><ul>${p.next.map(n => `<li>${esc(n)}</li>`).join('')}</ul></div>` : ''}
     ${p.note ? `<div class="note" data-act="note" ${tipAttr('Cliquer pour modifier ou voir l’historique')}><div class="label">Reprise · ${ago(p.note.at)}</div><p>${esc(p.note.text)}</p></div>` : ''}
     ${statBlock(s, pal)}

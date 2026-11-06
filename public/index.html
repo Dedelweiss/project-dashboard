@@ -17,6 +17,7 @@
       <button data-view="cards" aria-pressed="true">Cartes</button>
       <button data-view="table" aria-pressed="false">Tableau</button>
     </div>
+    <button id="group" aria-pressed="false" title="Ranger les projets par catégorie">▤ Par catégorie</button>
     <button id="open-palette" title="Lancer ou ouvrir un projet au clavier">Aller à… <span class="kbd">⌘K</span></button>
     <button id="rescan" title="Relire les project.yaml et recalculer les stats">↻ Rescanner</button>
   </div>
@@ -42,6 +43,14 @@
     <textarea id="note-text" placeholder="Où j'en suis, la prochaine étape, le piège à ne pas oublier…"></textarea>
     <div class="nfoot"><span>Enregistré dans <code>.reprise.md</code> du projet · l'historique est conservé</span><button id="note-save" class="primary">Enregistrer <span class="kbd" style="color:inherit;border-color:currentColor">⌘↵</span></button></div>
     <div class="hist" id="note-hist"></div>
+  </div>
+</dialog>
+<dialog id="category" aria-labelledby="cat-title">
+  <div class="dlg-head"><strong id="cat-title"></strong><button id="cat-close">Fermer</button></div>
+  <div class="cbody">
+    <div id="cat-list" class="cat-list"></div>
+    <form id="cat-new" class="cat-new"><input id="cat-name" placeholder="Nouvelle catégorie (ex. Portfolio)…" maxlength="40" autocomplete="off" aria-label="Nouvelle catégorie"><button class="primary">Créer et choisir</button></form>
+    <div id="cat-foot" class="cat-foot"></div>
   </div>
 </dialog>
 <dialog id="palette" aria-label="Aller à un projet">

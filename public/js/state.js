@@ -9,6 +9,8 @@ export const state = {
   stackFilter: null,
   query: '',
   view: 'cards',
+  group: false, // cards and table grouped by category
+  categories: [], // the user's own categories, in their order
   sort: { key: 'last', dir: -1 },
 };
 

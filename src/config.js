@@ -7,7 +7,7 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const CONFIG_PATH = process.env.DASHBOARD_CONFIG || path.join(ROOT, 'dashboard.config.json');
+export const CONFIG_PATH = process.env.DASHBOARD_CONFIG || path.join(ROOT, 'dashboard.config.json');
 const EXAMPLE_CONFIG = path.join(ROOT, 'dashboard.config.example.json');
 
 export function expandHome(p) {

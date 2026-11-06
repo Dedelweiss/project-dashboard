@@ -5,6 +5,7 @@ name: Fonte
 description: Jeu idle sur la fonte de la banquise, 1850 → 2025
 stage: prototype          # idée | prototype | mvp | en ligne | en pause | abandonné
 tags: [jeu, web]
+# category: Portfolio  # catégorie ; sinon devinée d'après les tags (le choix fait sur la carte reste prioritaire)
 # stack: [Phaser, Supabase]  # facultatif : la stack est détectée toute seule,
 #                            # ceci ajoute ce qui ne se détecte pas (ou un projet sans code local)
 

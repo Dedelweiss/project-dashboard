@@ -28,8 +28,13 @@ function row(p, pal) {
     </tr>`;
 }
 
-export function table(list, pal) {
+const COLUMNS = 10;
+const groupRow = (name, n) => `<tr class="grow"><th colspan="${COLUMNS}">${esc(name)} <span class="n">${n}</span></th></tr>`;
+
+// groups: [[category, projects]] to show one block per category, or null.
+export function table(list, pal, groups) {
+  const body = groups ? groups.map(([name, ps]) => groupRow(name, ps.length) + ps.map(p => row(p, pal)).join('')).join('') : list.map(p => row(p, pal)).join('');
   return `<div class="tablewrap"><table>
     <thead><tr>${th('name', 'Projet')}${th('stage', 'Stade')}${th(null, 'Stack')}${th(null, 'Langages')}${th('loc', 'Lignes', 'num')}${th('last30', 'Commits 30 j', 'num')}${th(null, '12 semaines')}${th('last', 'Dernier commit')}${th(null, 'Sauvegarde')}${th(null, 'Local')}</tr></thead>
-    <tbody>${list.map(p => row(p, pal)).join('')}</tbody></table></div>`;
+    <tbody>${body}</tbody></table></div>`;
 }
