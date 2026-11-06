@@ -169,3 +169,11 @@ Le dashboard ne fait pas de `git fetch` : l'état distant est celui du dernier f
 
 - **macOS / Linux** : ajoutez un alias `alias projets="cd ~/chemin/project-dashboard && npm start"`, ou utilisez `pm2 start server.js --name dashboard`.
 - **Windows** : créez un raccourci vers `npm start` dans le dossier de démarrage (`shell:startup`).
+
+## Organisation du code
+
+- `server.js` : point d'entrée (config, démarrage du serveur HTTP).
+- `src/` : un module par sujet — `config`, `manifest` (lecture de project.yaml), `discovery`, `git`, `stack`, `stats`, `online`, `processes`, `ports`, `notes`, `chrome` et `previews` (aperçus), `http` et `routes` (API).
+- `public/index.html` : la structure de la page ; `public/styles.css` : les styles ; `public/js/` : modules JavaScript natifs, un par écran ou responsabilité (`main.js` est l'entrée).
+
+Pas d'outil de construction : tout est servi tel quel.

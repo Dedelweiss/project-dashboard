@@ -1,0 +1,161 @@
+// HTTP API of the dashboard: one function per route.
+
+import path from 'node:path';
+import { readFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { loadConfig, rootsHealth } from './config.js';
+import { discover } from './discovery.js';
+import { gitInfo } from './git.js';
+import { projectStats } from './stats.js';
+import { onlineStatus } from './online.js';
+import { procs, startProject, stopProject, portOpen } from './processes.js';
+import { portOwner, stopExternal } from './ports.js';
+import { readNotes, addNote } from './notes.js';
+import { PREVIEW_DIR, chromeFound, previewSource, retryCapture, autoPreview, previewState } from './previews.js';
+import { send, readBody, serveStatic } from './http.js';
+
+const ID = '([a-f0-9]{10})';
+const IMAGE_TYPES = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif' };
+
+export function createHandler(config) {
+  const allowedHosts = new Set([`localhost:${config.port}`, `127.0.0.1:${config.port}`, `[::1]:${config.port}`]);
+  const ctx = { config, known: [] };
+  return async (req, res) => {
+    try {
+      // DNS rebinding protection: only access through localhost is accepted.
+      if (!allowedHosts.has(req.headers.host)) return send(res, 403, { error: 'Hôte refusé' });
+      const url = new URL(req.url, 'http://localhost');
+      if (req.method === 'GET' && await serveStatic(res, url.pathname)) return;
+      if (await route(ctx, req, res, url.pathname)) return;
+      send(res, 404, { error: 'Introuvable' });
+    } catch (err) {
+      send(res, 500, { error: err.message });
+    }
+  };
+}
+
+// [method (null = any), path, handler(ctx, req, res, ...captures)]
+const ROUTES = [
+  ['GET', /^\/api\/projects$/, (ctx, req, res) => listProjects(ctx, res)],
+  ['GET', /^\/api\/health$/, (ctx, req, res) => health(res)],
+  ['GET', /^\/api\/stats$/, (ctx, req, res) => stats(ctx, res)],
+  ['GET', /^\/api\/status$/, (ctx, req, res) => status(ctx, res)],
+  [null, new RegExp(`^/api/projects/${ID}/notes$`), notes],
+  ['GET', new RegExp(`^/api/projects/${ID}/preview\\.png$`), (ctx, req, res, id) => previewImage(ctx, res, id)],
+  [null, new RegExp(`^/api/projects/${ID}/(start|stop|logs|preview)$`), projectAction],
+];
+
+// Returns true when a route handled the request.
+async function route(ctx, req, res, pathname) {
+  for (const [method, pattern, handler] of ROUTES) {
+    const m = pathname.match(pattern);
+    if (!m || (method && method !== req.method)) continue;
+    await handler(ctx, req, res, ...m.slice(1));
+    return true;
+  }
+  return false;
+}
+
+async function findProject(ctx, id) {
+  return ctx.known.find(p => p.id === id) ?? (ctx.known = await discover(await loadConfig())).find(p => p.id === id);
+}
+
+async function listProjects(ctx, res) {
+  const cfg = await loadConfig();
+  ctx.known = await discover(cfg);
+  const list = await Promise.all(ctx.known.map(async p => ({
+    ...p,
+    git: await gitInfo(p.dir),
+    note: (await readNotes(p.dir))[0] ?? null,
+    editorUrl: p.dir ? `${cfg.editorScheme}://file/${encodeURI(p.dir.replace(/\\/g, '/').replace(/^\//, ''))}` : null,
+  })));
+  send(res, 200, list);
+}
+
+async function health(res) {
+  send(res, 200, { roots: await rootsHealth(await loadConfig()), previews: !!chromeFound(), node: process.version });
+}
+
+async function stats(ctx, res) {
+  if (!ctx.known.length) ctx.known = await discover(await loadConfig());
+  const out = {};
+  await Promise.all(ctx.known.map(async p => { out[p.id] = await projectStats(p); }));
+  send(res, 200, out);
+}
+
+async function projectStatus(ctx, p) {
+  const e = procs.get(p.id);
+  const open = await portOpen(p.port);
+  const { owner, users } = await portOwner(p, open);
+  const mine = open && owner !== 'other'; // do not mistake another program on the same port for the project
+  autoPreview(ctx.config, p, mine);
+  return {
+    preview: previewState(p, mine),
+    portOwner: owner,
+    portUsers: users,
+    managed: !!e?.running,
+    startedAt: e?.running ? e.startedAt : null,
+    exitCode: e && !e.running ? e.exitCode : null,
+    portOpen: open,
+    online: onlineStatus(p.online),
+  };
+}
+
+async function status(ctx, res) {
+  const out = {};
+  await Promise.all(ctx.known.map(async p => { out[p.id] = await projectStatus(ctx, p); }));
+  send(res, 200, out);
+}
+
+async function notes(ctx, req, res, id) {
+  const p = await findProject(ctx, id);
+  if (!p) return send(res, 404, { error: 'Projet introuvable' });
+  if (!p.dir) return send(res, 409, { error: 'Ce projet n\'a pas de dossier local.' });
+  if (req.method === 'GET') return send(res, 200, { entries: await readNotes(p.dir) });
+  if (req.method !== 'POST') return send(res, 405, { error: 'Méthode non autorisée' });
+  if (req.headers['x-dashboard'] !== '1') return send(res, 403, { error: 'En-tête manquant' });
+  const { text } = JSON.parse(await readBody(req) || '{}');
+  await addNote(p.dir, text);
+  send(res, 200, { entries: await readNotes(p.dir) });
+}
+
+async function previewImage(ctx, res, id) {
+  const p = await findProject(ctx, id);
+  if (!p) return send(res, 404, { error: 'Projet introuvable' });
+  let file = path.join(PREVIEW_DIR, `${p.id}.png`);
+  if (typeof p.preview === 'string' && p.dir) {
+    file = path.resolve(p.dir, p.preview);
+    const rel = path.relative(p.dir, file);
+    if (rel.startsWith('..') || path.isAbsolute(rel)) return send(res, 403, { error: 'Chemin refusé' });
+  }
+  if (!existsSync(file)) return send(res, 404, { error: 'Pas d\'aperçu' });
+  const type = IMAGE_TYPES[path.extname(file).toLowerCase()];
+  if (!type) return send(res, 415, { error: 'Format d\'image non pris en charge' });
+  send(res, 200, await readFile(file), type);
+}
+
+async function capturePreview(res, p) {
+  if (!chromeFound()) return send(res, 409, { error: 'Aucun Chrome trouvé pour les aperçus (voir chromePath dans la config).' });
+  const open = await portOpen(p.port);
+  const src = previewSource(p, open && (await portOwner(p, open)).owner !== 'other');
+  if (!src) return send(res, 409, { error: 'Lancez le projet (ou ajoutez une URL en ligne) pour capturer un aperçu.' });
+  retryCapture(p, src);
+  send(res, 200, { ok: true });
+}
+
+async function projectAction(ctx, req, res, id, action) {
+  const p = await findProject(ctx, id);
+  if (!p) return send(res, 404, { error: 'Projet introuvable' });
+  if (action === 'logs' && req.method === 'GET') {
+    const e = procs.get(id);
+    return send(res, 200, { logs: e?.logs ?? [], running: !!e?.running });
+  }
+  if (req.method !== 'POST') return send(res, 405, { error: 'Méthode non autorisée' });
+  // A third-party site cannot send this header without a CORS preflight (refused here).
+  if (req.headers['x-dashboard'] !== '1') return send(res, 403, { error: 'En-tête manquant' });
+  if (action === 'preview') return capturePreview(res, p);
+  if (action === 'start') startProject(p);
+  else if (procs.get(id)?.running) stopProject(id);
+  else await stopExternal(p);
+  send(res, 200, { ok: true });
+}
