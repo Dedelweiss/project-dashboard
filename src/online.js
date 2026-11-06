@@ -3,13 +3,17 @@
 const ONLINE_TTL = 60_000;
 const onlineCache = new Map();
 
-async function checkOnline(url) {
+// 404/410 at the root: the host answers but there is no site at this address (wrong URL, deleted site).
+const MISSING = new Set([404, 410]);
+
+export async function checkOnline(url) {
   try {
     const r = await fetch(url, { redirect: 'follow', signal: AbortSignal.timeout(6000), headers: { 'user-agent': 'project-dashboard' } });
     r.body?.cancel().catch(() => {});
-    return { up: r.status < 500, code: r.status };
+    const missing = MISSING.has(r.status);
+    return { up: r.status < 500 && !missing, missing, code: r.status };
   } catch {
-    return { up: false, code: null };
+    return { up: false, missing: false, code: null };
   }
 }
 

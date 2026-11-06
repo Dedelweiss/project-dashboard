@@ -21,6 +21,8 @@ function localBadge(p, s) {
 function onlineBadge(s) {
   if (!s.online) return ['wait', 'Vérification en ligne…'];
   if (s.online.up) return ['ok', `En ligne${s.online.code ? ` · ${s.online.code}` : ''}`];
+  if (s.online.missing) return ['bad', `Introuvable · ${s.online.code}`,
+    'Le serveur répond, mais il n’y a pas de site à cette adresse.<br>Vérifiez la clé <b>online</b> dans project.yaml.'];
   return ['bad', `Injoignable${s.online.code ? ` · ${s.online.code}` : ''}`];
 }
 
