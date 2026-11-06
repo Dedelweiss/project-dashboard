@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "start": "node server.js",
+    "test": "node --test test/*.test.js",
     "agent:install": "node tools/agent.js install",
     "agent:uninstall": "node tools/agent.js uninstall",
     "agent:status": "node tools/agent.js status"

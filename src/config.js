@@ -30,6 +30,12 @@ export async function loadConfig() {
     projects: raw.projects ?? [],
     chromePath: raw.chromePath ?? null,
     previews: raw.previews ?? true,
+    // Host API tokens: never sent to the page. Same variables as the Netlify and Vercel CLIs.
+    deployTokens: {
+      netlify: raw.tokens?.netlify || process.env.NETLIFY_AUTH_TOKEN || null,
+      vercel: raw.tokens?.vercel || process.env.VERCEL_TOKEN || null,
+    },
+    vercelTeam: raw.vercelTeam ?? null,
   };
 }
 

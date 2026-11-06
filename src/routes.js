@@ -8,6 +8,7 @@ import { discover } from './discovery.js';
 import { gitInfo } from './git.js';
 import { projectStats } from './stats.js';
 import { onlineStatus } from './online.js';
+import { deployStatus } from './deploys.js';
 import { procs, startProject, stopProject, portOpen } from './processes.js';
 import { portOwner, stopExternal } from './ports.js';
 import { readNotes, addNote } from './notes.js';
@@ -83,7 +84,7 @@ async function stats(ctx, res) {
   send(res, 200, out);
 }
 
-async function projectStatus(ctx, p) {
+async function projectStatus(ctx, p, cfg) {
   const e = procs.get(p.id);
   const open = await portOpen(p.port);
   const { owner, users } = await portOwner(p, open);
@@ -98,12 +99,14 @@ async function projectStatus(ctx, p) {
     exitCode: e && !e.running ? e.exitCode : null,
     portOpen: open,
     online: onlineStatus(p.online),
+    deploy: deployStatus(p, cfg),
   };
 }
 
 async function status(ctx, res) {
+  const cfg = await loadConfig(); // re-read so that a token added to the config works without a restart
   const out = {};
-  await Promise.all(ctx.known.map(async p => { out[p.id] = await projectStatus(ctx, p); }));
+  await Promise.all(ctx.known.map(async p => { out[p.id] = await projectStatus(ctx, p, cfg); }));
   send(res, 200, out);
 }
 

@@ -41,6 +41,8 @@ function normalize(m, dir, source) {
     localUrl: m.url ?? (m.port ? `http://localhost:${m.port}` : null),
     online: m.online ?? null,
     repo: m.repo ?? null,
+    netlify: m.netlify ?? null, // Netlify site name or ID, when the online URL does not tell
+    vercel: m.vercel ?? null,   // Vercel project name or ID, idem
     next: asList(m.next),
     preview: m.preview ?? null, // false = no preview; string = project image to show
     dir: dir ?? null,

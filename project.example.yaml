@@ -13,6 +13,8 @@ port: 5173                # sert à savoir si le projet tourne + bouton "Local"
 # url: http://localhost:5173/app   # si l'URL locale n'est pas juste localhost:port
 
 online: https://fonte.vercel.app   # version en ligne (optionnel)
+# netlify: mon-site   # dernier déploiement : nom du site Netlify, si l'URL en ligne ne le dit pas
+# vercel: mon-projet  # idem pour un projet Vercel (domaine personnalisé…)
 # repo: https://github.com/moi/fonte   # sinon déduit du remote git
 
 next:                     # 2-3 items max, sinon ça ne sera jamais à jour

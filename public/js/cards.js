@@ -4,6 +4,7 @@ import { esc, tipAttr, safeUrl, ago, compact, whole } from './util.js';
 import { state } from './state.js';
 import { stageOf, portTaken, heat, syncState } from './model.js';
 import { heatHtml, syncHtml, langBar, langText, spark, stackChips } from './indicators.js';
+import { deployBadge, deployLink } from './deploy.js';
 
 function localBadge(p, s) {
   if (s.managed) return p.port && !s.portOpen ? ['wait', 'Démarrage…'] : ['ok', `En cours${p.port ? ` · :${p.port}` : ''}`];
@@ -35,6 +36,7 @@ function actions(p, s) {
   const local = safeUrl(p.localUrl);
   if (local) a.push(`<a class="btn ${s.portOpen && !portTaken(p) ? '' : 'disabled'}" href="${esc(local)}" target="_blank" rel="noopener">Local ↗</a>`);
   if (safeUrl(p.online)) a.push(`<a class="btn" href="${esc(p.online)}" target="_blank" rel="noopener">En ligne ↗</a>`);
+  a.push(deployLink(s.deploy));
   if (p.dir && p.start) a.push('<button data-act="logs">Logs</button>');
   if (p.dir) a.push(`<button class="ghost" data-act="note">✎ ${p.note ? 'Note' : 'Note de reprise'}</button>`);
   if (p.editorUrl) a.push(`<a class="btn ghost" href="${esc(p.editorUrl)}" title="${esc(p.dir)}">Éditeur</a>`);
@@ -48,6 +50,8 @@ export function statusZone(p) {
   const badges = [];
   if (p.dir) badges.push(localBadge(p, s));
   if (safeUrl(p.online)) badges.push(onlineBadge(s));
+  const deploy = deployBadge(s.deploy);
+  if (deploy) badges.push(deploy);
   const a = actions(p, s);
   return `<div class="badges">${badges.map(([k, t, tip]) => `<span class="badge ${k}" ${tip ? tipAttr(tip) : ''}><span class="dot"></span>${esc(t)}</span>`).join('')}</div>`
     + (a.length ? `<div class="actions">${a.join('')}</div>` : '');

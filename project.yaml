@@ -2,5 +2,3 @@ name: Dashboard projets
 description: Ce dashboard — voir, lancer et suivre tous mes projets
 stage: mvp
 tags: [outil]
-next:
-  - Statut du dernier déploiement Vercel

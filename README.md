@@ -100,6 +100,35 @@ Comment c'est calculé :
 - **Local** : le port est testé toutes les 2 secondes. Un projet lancé depuis votre terminal est donc détecté aussi.
 - **Tri** : les projets sont classés du plus récemment actif au moins actif, d'après le dernier commit.
 
+## Dernier déploiement (Netlify, Vercel)
+
+La carte affiche l'état du dernier déploiement **en production** : déployé (avec la date), en cours, échec (avec le message d'erreur) ou annulé. Le bouton « Déploiement ↗ » ouvre la page du déploiement chez l'hébergeur.
+
+L'hébergeur est déduit tout seul quand c'est possible :
+
+- l'URL `online` se termine par `.netlify.app` ou `.vercel.app` ;
+- ou le projet a été relié avec `vercel link` (fichier `.vercel/project.json`).
+
+Sinon, par exemple avec un nom de domaine personnalisé, indiquez-le dans `project.yaml` :
+
+```yaml
+netlify: mon-site        # nom du site Netlify (ou son ID)
+vercel: mon-projet       # nom du projet Vercel (ou son ID)
+```
+
+Il faut un **jeton d'accès** par hébergeur, dans `dashboard.config.json` (ce fichier n'est pas versionné) :
+
+```json
+"tokens": { "netlify": "nfp_…", "vercel": "…" },
+"vercelTeam": "team_…"
+```
+
+- Netlify : User settings › Applications › Personal access tokens.
+- Vercel : Account settings › Tokens. `vercelTeam` n'est utile que pour les projets d'une équipe.
+- À défaut, les variables d'environnement `NETLIFY_AUTH_TOKEN` et `VERCEL_TOKEN` sont lues. Attention : le démarrage automatique ne les voit pas.
+
+Les jetons ne quittent jamais le serveur local : ils servent uniquement aux appels vers `api.netlify.com` et `api.vercel.com`. L'état est rafraîchi toutes les minutes, et toutes les 10 secondes pendant une construction. Sans jeton, la carte affiche « jeton manquant ».
+
 ## Aperçus
 
 Chaque carte affiche une capture d'écran du projet, faite avec le Chrome (ou Chromium, Brave, Edge) déjà installé. Il faut Node 22 ou plus.
@@ -173,7 +202,9 @@ Le dashboard ne fait pas de `git fetch` : l'état distant est celui du dernier f
 ## Organisation du code
 
 - `server.js` : point d'entrée (config, démarrage du serveur HTTP).
-- `src/` : un module par sujet — `config`, `manifest` (lecture de project.yaml), `discovery`, `git`, `stack`, `stats`, `online`, `processes`, `ports`, `notes`, `chrome` et `previews` (aperçus), `http` et `routes` (API).
+- `src/` : un module par sujet — `config`, `manifest` (lecture de project.yaml), `discovery`, `git`, `stack`, `stats`, `online`, `processes`, `ports`, `notes`, `chrome` et `previews` (aperçus), `deploys`, `netlify` et `vercel` (dernier déploiement), `http` et `routes` (API).
 - `public/index.html` : la structure de la page ; `public/styles.css` : les styles ; `public/js/` : modules JavaScript natifs, un par écran ou responsabilité (`main.js` est l'entrée).
+
+- `test/` : tests automatiques, `npm test` (sans dépendance, avec `node --test`).
 
 Pas d'outil de construction : tout est servi tel quel.
