@@ -1,0 +1,18 @@
+// Opens Terminal.app with Claude Code in a project folder (macOS), same command as `atelier claude`.
+
+import { execFile } from 'node:child_process';
+
+export const shellQuote = s => `'${String(s).replace(/'/g, `'\\''`)}'`;
+
+// The API key is removed so that Claude Code uses the claude.ai subscription, never pay-per-use billing.
+export const claudeCommand = dir => `cd ${shellQuote(dir)} && env -u ANTHROPIC_API_KEY -u ANTHROPIC_AUTH_TOKEN claude`;
+
+// JSON string escaping (\" and \\) is valid AppleScript string escaping.
+export const terminalScript = command => `tell application "Terminal"\n  do script ${JSON.stringify(command)}\n  activate\nend tell`;
+
+export function openClaude(dir) {
+  if (process.platform !== 'darwin') return Promise.reject(new Error('Disponible sur macOS uniquement (Terminal).'));
+  return new Promise((resolve, reject) =>
+    execFile('osascript', ['-e', terminalScript(claudeCommand(dir))], { timeout: 10_000 }, err =>
+      (err ? reject(new Error('Impossible d’ouvrir Terminal.')) : resolve())));
+}

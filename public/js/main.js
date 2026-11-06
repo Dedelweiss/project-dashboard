@@ -45,6 +45,7 @@ async function onProjectAction(b) {
   b.disabled = true;
   const r = await fetch(`/api/projects/${id}/${act}`, { method: 'POST', headers: { 'X-Dashboard': '1' } });
   if (!r.ok) toast(await apiError(r));
+  else if (act === 'claude') toast('Claude Code ouvert dans Terminal');
   await loadStatus();
 }
 

@@ -42,6 +42,7 @@ function actions(p, s) {
   if (safeUrl(p.online)) a.push(`<a class="btn" href="${esc(p.online)}" target="_blank" rel="noopener">En ligne ↗</a>`);
   a.push(deployLink(s.deploy));
   if (p.dir && p.start) a.push('<button data-act="logs">Logs</button>');
+  if (p.dir) a.push('<button class="ghost" data-act="claude" title="Ouvrir Terminal dans le dossier du projet, avec Claude Code">✳ Claude</button>');
   if (p.dir) a.push(`<button class="ghost" data-act="note">✎ ${p.note ? 'Note' : 'Note de reprise'}</button>`);
   if (p.editorUrl) a.push(`<a class="btn ghost" href="${esc(p.editorUrl)}" title="${esc(p.dir)}">Éditeur</a>`);
   const repo = safeUrl(p.repo) ?? safeUrl(p.git?.remote);

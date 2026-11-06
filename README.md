@@ -179,6 +179,10 @@ Chaque carte affiche sa catégorie à côté des tags. Le bouton **▤ Par caté
 - **Choisie** : un clic sur la catégorie d'une carte permet d'en prendre une existante, d'en créer une (« Créer et choisir »), de supprimer une catégorie à vous (✕) ou de revenir à la catégorie devinée.
 - Vos choix sont enregistrés dans `categories.json`, à côté de `dashboard.config.json` (hors du dépôt), sans toucher aux projets. Une clé `category:` dans `project.yaml` marche aussi ; le choix fait sur la carte passe avant.
 
+## Ouvrir Claude Code
+
+« ✳ Claude » sur une carte ouvre Terminal dans le dossier du projet et y lance `claude` (macOS). Comme `atelier claude`, la commande retire `ANTHROPIC_API_KEY` et `ANTHROPIC_AUTH_TOKEN` : Claude Code passe par l'abonnement claude.ai, jamais par une facturation à l'usage.
+
 ## Palette ⌘K
 
 **⌘K** (ou Ctrl+K) ouvre une recherche rapide des projets. Tapez quelques lettres (`bour`), puis :

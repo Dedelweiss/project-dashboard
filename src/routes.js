@@ -15,6 +15,7 @@ import { readNotes, addNote } from './notes.js';
 import { readCategories, categoryOf, setCategory, addCategory, deleteCategory } from './categories.js';
 import { PREVIEW_DIR, chromeFound, previewSource, retryCapture, autoPreview, previewState } from './previews.js';
 import { send, readBody, serveStatic } from './http.js';
+import { openClaude } from './terminal.js';
 
 const ID = '([a-f0-9]{10})';
 const IMAGE_TYPES = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif' };
@@ -46,7 +47,7 @@ const ROUTES = [
   ['POST', new RegExp(`^/api/projects/${ID}/category$`), projectCategory],
   [null, new RegExp(`^/api/projects/${ID}/notes$`), notes],
   ['GET', new RegExp(`^/api/projects/${ID}/preview\\.png$`), (ctx, req, res, id) => previewImage(ctx, res, id)],
-  [null, new RegExp(`^/api/projects/${ID}/(start|stop|logs|preview)$`), projectAction],
+  [null, new RegExp(`^/api/projects/${ID}/(start|stop|logs|preview|claude)$`), projectAction],
 ];
 
 // Returns true when a route handled the request.
@@ -175,6 +176,12 @@ async function capturePreview(res, p) {
   send(res, 200, { ok: true });
 }
 
+async function claudeTerminal(res, p) {
+  if (!p.dir) return send(res, 409, { error: 'Ce projet n\'a pas de dossier local.' });
+  await openClaude(p.dir);
+  send(res, 200, { ok: true });
+}
+
 async function projectAction(ctx, req, res, id, action) {
   const p = await findProject(ctx, id);
   if (!p) return send(res, 404, { error: 'Projet introuvable' });
@@ -186,6 +193,7 @@ async function projectAction(ctx, req, res, id, action) {
   // A third-party site cannot send this header without a CORS preflight (refused here).
   if (req.headers['x-dashboard'] !== '1') return send(res, 403, { error: 'En-tête manquant' });
   if (action === 'preview') return capturePreview(res, p);
+  if (action === 'claude') return claudeTerminal(res, p);
   if (action === 'start') startProject(p);
   else if (procs.get(id)?.running) stopProject(id);
   else await stopExternal(p);
