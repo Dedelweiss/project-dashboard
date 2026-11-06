@@ -4,6 +4,7 @@ import { $, esc, norm } from './util.js';
 import { state } from './state.js';
 import { isArchived, isRunning, stageOf, lastCommitTime } from './model.js';
 import { updateTabIcon } from './favicon.js';
+import { FOCUS } from './focus.js';
 
 const SORT_KEYS = {
   name: p => norm(p.name),
@@ -13,7 +14,13 @@ const SORT_KEYS = {
   last: p => lastCommitTime(p),
 };
 
-const matchesFilter = p => (state.filter === 'all' ? !isArchived(p) : state.filter === 'running' ? isRunning(p) : norm(p.stage) === state.filter);
+function matchesFilter(p) {
+  const f = state.filter;
+  if (f === 'all') return !isArchived(p);
+  if (f === 'running') return isRunning(p);
+  if (f.startsWith('focus:')) return !isArchived(p) && FOCUS[f.slice(6)].test(p);
+  return norm(p.stage) === f;
+}
 
 export function visible() {
   const q = norm(state.query);
@@ -42,6 +49,7 @@ export function renderChips() {
   $('#chips').innerHTML = chip('all', 'Tous', current.length)
     + chip('running', 'En cours d’exécution', running, 'var(--ok)')
     + keys.map(k => { const s = stageOf(k); return chip(k, s.custom ? projects.find(p => norm(p.stage) === k).stage : s.label, counts[k], s.c); }).join('')
+    + (state.filter.startsWith('focus:') ? `<button class="chip" data-filter="all" aria-pressed="true">${esc(FOCUS[state.filter.slice(6)].label)} ✕</button>` : '')
     + (stackFilter ? `<button class="chip" data-clear-stack aria-pressed="true">Stack : ${esc(stackFilter)} ✕</button>` : '');
   updateTabIcon();
   const archived = projects.length - current.length;

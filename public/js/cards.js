@@ -5,6 +5,7 @@ import { state } from './state.js';
 import { stageOf, portTaken, heat, syncState } from './model.js';
 import { heatHtml, syncHtml, langBar, langText, spark, stackChips } from './indicators.js';
 import { deployBadge, deployLink } from './deploy.js';
+import { attention } from './focus.js';
 
 function localBadge(p, s) {
   if (s.managed) return p.port && !s.portOpen ? ['wait', 'Démarrage…'] : ['ok', `En cours${p.port ? ` · :${p.port}` : ''}`];
@@ -15,7 +16,7 @@ function localBadge(p, s) {
   }
   if (s.portOpen) return ['ok', `Tourne (lancé ailleurs) · :${p.port}`];
   if (s.exitCode != null && s.exitCode !== 0) return ['bad', `Arrêté (code ${s.exitCode})`];
-  return ['off', 'Arrêté'];
+  return null; // stopped is the usual state: no badge
 }
 
 function onlineBadge(s) {
@@ -52,10 +53,10 @@ export function statusZone(p) {
   const badges = [];
   if (p.dir) badges.push(localBadge(p, s));
   if (safeUrl(p.online)) badges.push(onlineBadge(s));
-  const deploy = deployBadge(s.deploy);
-  if (deploy) badges.push(deploy);
-  const a = actions(p, s);
-  return `<div class="badges">${badges.map(([k, t, tip]) => `<span class="badge ${k}" ${tip ? tipAttr(tip) : ''}><span class="dot"></span>${esc(t)}</span>`).join('')}</div>`
+  badges.push(deployBadge(s.deploy));
+  for (const issue of attention(p)) if (issue.card) badges.push(['bad', issue.l, issue.tip]);
+  const shown = badges.filter(Boolean), a = actions(p, s);
+  return (shown.length ? `<div class="badges">${shown.map(([k, t, tip]) => `<span class="badge ${k}" ${tip ? tipAttr(tip) : ''}><span class="dot"></span>${esc(t)}</span>`).join('')}</div>` : '')
     + (a.length ? `<div class="actions">${a.join('')}</div>` : '');
 }
 

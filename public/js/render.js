@@ -7,6 +7,7 @@ import { renderOverview } from './overview.js';
 import { langPalette } from './indicators.js';
 import { card, statusZone, thumb, thumbKey } from './cards.js';
 import { table } from './table.js';
+import { attentionKey } from './focus.js';
 
 const EMPTY_SETUP = '<div class="empty">Aucun projet trouvé.<br><br>Ajoutez un <code>project.yaml</code> à la racine de vos projets,<br>et vérifiez les dossiers <code>roots</code> dans <code>dashboard.config.json</code>.</div>';
 
@@ -24,9 +25,13 @@ export function render() {
 }
 
 // Status changes often: only refresh what depends on it, to keep the cards stable.
+let lastAttention = '';
 function renderStatus() {
-  if (state.filter === 'running' || state.view === 'table') return render();
+  const key = attentionKey(), changed = key !== lastAttention;
+  lastAttention = key;
+  if (state.filter === 'running' || state.view === 'table' || (changed && state.filter === 'focus:check')) return render();
   renderChips();
+  if (changed) renderOverview();
   for (const el of document.querySelectorAll('.card')) {
     const p = findProject(el.dataset.id);
     if (!p) continue;

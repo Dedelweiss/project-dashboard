@@ -22,7 +22,7 @@ function toWebUrl(remote) {
 
 // Date of the oldest uncommitted change (looking at 200 files at most).
 async function oldestChange(dir, list) {
-  const files = (list ?? '').split('\0').filter(Boolean).slice(0, 200);
+  const files = list.slice(0, 200);
   let oldest = null;
   for (const f of files) {
     try {
@@ -33,6 +33,10 @@ async function oldestChange(dir, list) {
   return oldest ? new Date(oldest).toISOString() : null;
 }
 
+// The dashboard's own manifest, while untracked, is not a change to save.
+const MANIFEST = /(^|\/)project\.ya?ml$/;
+const ownStatusLine = line => line.startsWith('?? ') && MANIFEST.test(line.slice(3));
+
 async function readGitInfo(dir) {
   const [branch, log, status, remote, remotes, changed] = await Promise.all([
     git(dir, ['rev-parse', '--abbrev-ref', 'HEAD']),
@@ -42,6 +46,10 @@ async function readGitInfo(dir) {
     git(dir, ['remote']),
     git(dir, ['ls-files', '-m', '-o', '--exclude-standard', '-z']),
   ]);
+  const lines = (status ?? '').split('\n').filter(Boolean);
+  const changes = lines.filter(l => !ownStatusLine(l));
+  const ignoreManifest = changes.length < lines.length;
+  const changedFiles = (changed ?? '').split('\0').filter(f => f && !(ignoreManifest && MANIFEST.test(f)));
   const [date, message] = (log ?? '').split('\x1f');
   const hasRemote = !!remotes;
   // Commits on no remote branch, across all local branches (no fetch).
@@ -49,9 +57,9 @@ async function readGitInfo(dir) {
   return {
     branch,
     lastCommit: date ? { date, message } : null,
-    dirty: status ? status.split('\n').filter(Boolean).length : 0,
+    dirty: changes.length,
     remote: remote ? toWebUrl(remote) : null,
-    sync: { hasRemote, unpushed, dirtySince: await oldestChange(dir, changed) },
+    sync: { hasRemote, unpushed, dirtySince: await oldestChange(dir, changedFiles) },
   };
 }
 

@@ -54,6 +54,11 @@ main { max-width: 1320px; margin: 0 auto; padding: 20px; display: flex; flex-dir
 .kpi .label { font-size: 12px; color: var(--muted); }
 .kpi .value { font-size: 28px; font-weight: 650; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1.2; margin-top: 2px; }
 .kpi .sub { font-size: 12px; color: var(--muted); }
+button.kpi { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; width: 100%; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+button.kpi:disabled { cursor: default; }
+button.kpi:not(:disabled):hover { border-color: var(--muted); }
+button.kpi[aria-pressed="true"] { border-color: var(--text); box-shadow: inset 0 0 0 1px var(--text); }
+.kpi.check:not(:disabled) .value { color: var(--bad); }
 .panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; min-width: 0; }
 .panel h3 { font-size: 13px; margin: 0 0 12px; font-weight: 600; display: flex; justify-content: space-between; gap: 8px; }

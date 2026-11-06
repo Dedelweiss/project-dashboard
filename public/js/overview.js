@@ -1,25 +1,32 @@
 // Overview above the list: key figures, weekly activity, languages, stacks.
 
-import { $, esc, tipAttr, norm, compact, whole, shortDate, weekStart, weekLabel } from './util.js';
+import { $, esc, tipAttr, compact, whole, shortDate, weekStart, weekLabel } from './util.js';
 import { state } from './state.js';
-import { isArchived, daysSince, IN_PROGRESS, needsBackup, syncState } from './model.js';
+import { isArchived, syncState } from './model.js';
+import { FOCUS, focusList, attention } from './focus.js';
 import { langPalette, langGroups, langBar, langColor } from './indicators.js';
 
 const kpi = (label, value, sub, tip) =>
   `<div class="kpi" ${tip ? tipAttr(tip) : ''}><div class="label">${label}</div><div class="value">${value}</div><div class="sub">${sub}</div></div>`;
 const names = list => list.map(p => esc(p.name)).join('<br>') || '—';
 
+// A tile that filters the list on click (again to clear).
+function focusKpi(key, sub, tip) {
+  const list = focusList(key), on = state.filter === `focus:${key}`;
+  const hint = list.length ? `${tip(list)}<br><br><i>${on ? 'Cliquer pour tout réafficher' : 'Cliquer pour ne voir qu’eux'}</i>` : '';
+  return `<button class="kpi focus ${key}" data-filter="${on ? 'all' : `focus:${key}`}" aria-pressed="${on}" ${list.length ? tipAttr(hint) : 'disabled'}>
+    <div class="label">${FOCUS[key].label}</div><div class="value">${list.length}</div><div class="sub">${sub}</div></button>`;
+}
+
 function kpis(all, current, langCount) {
   const commits30 = all.reduce((a, { s }) => a + (s.activity?.last30 ?? 0), 0);
-  const active7 = current.filter(p => daysSince(p) != null && daysSince(p) < 7);
-  const dormant = current.filter(p => IN_PROGRESS.has(norm(p.stage)) && daysSince(p) != null && daysSince(p) >= 30);
   const loc = all.reduce((a, { s }) => a + (s.loc ?? 0), 0);
-  const backup = current.filter(needsBackup);
   return `<div class="kpis">
-      ${kpi('Actifs cette semaine', active7.length, `sur ${current.length} projets`, active7.length ? names(active7) : '')}
+      ${focusKpi('active', `sur ${current.length} projets`, names)}
       ${kpi('Commits · 30 jours', whole.format(commits30), 'tous projets confondus')}
-      ${kpi('En cours mais dormants', dormant.length, 'idée, proto ou MVP sans commit depuis 30 j', dormant.length ? names(dormant) : '')}
-      ${kpi('À sauvegarder', backup.length, 'sans remote, non poussés ou modifs anciennes', backup.length ? backup.map(p => `${esc(p.name)} — ${esc(syncState(p).l)}`).join('<br>') : '')}
+      ${focusKpi('dormant', 'idée, proto ou MVP sans commit depuis 30 j', names)}
+      ${focusKpi('backup', 'sans remote, non poussés ou modifs anciennes', l => l.map(p => `${esc(p.name)} — ${esc(syncState(p).l)}`).join('<br>'))}
+      ${focusKpi('check', 'site, déploiement ou stade incohérent', l => l.map(p => `${esc(p.name)} — ${attention(p).map(a => esc(a.l)).join(', ')}`).join('<br>'))}
       ${kpi('Lignes de code', compact.format(loc), `${langCount} langages`)}
     </div>`;
 }

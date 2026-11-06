@@ -75,11 +75,15 @@ Le dashboard lit un **YAML simple**, sans dépendance externe. Il comprend `clé
 ## Statistiques (automatiques)
 
 En haut de la page, la vue d'ensemble affiche :
-- **4 indicateurs** :
+- **6 indicateurs** :
   - projets actifs cette semaine ;
   - commits sur 30 jours ;
-  - projets **en cours mais dormants** (stade idée, prototype ou MVP sans commit depuis 30 jours) ;
+  - projets **dormants** (stade idée, prototype ou MVP sans commit depuis 30 jours) ;
+  - projets **à sauvegarder** (voir [Sauvegarde](#sauvegarde)) ;
+  - projets **à vérifier** : site introuvable ou injoignable, dernier déploiement en échec, stade « en ligne » sans adresse, ou dernier commit poussé mais pas encore déployé (plus récent de 15 min que le dernier déploiement en production, sur la même branche) ;
   - lignes de code.
+
+  Un clic sur « Actifs », « Dormants », « À sauvegarder » ou « À vérifier » n'affiche que ces projets ; un second clic, ou le ✕ de la pastille, réaffiche tout.
 - **L'activité** : commits par semaine sur 12 semaines, tous projets confondus. Au survol, on voit quels projets ont avancé.
 - **Les langages** : répartition en lignes de code, avec la même couleur pour un langage partout.
 - **Les stacks** : chaque techno avec son nombre de projets. Un clic filtre les projets.
@@ -91,7 +95,7 @@ Comment c'est calculé :
 - **Langages** : lignes des fichiers de code suivis par git (ou non ignorés). Les lockfiles, fichiers minifiés et `.d.ts` sont exclus.
 - **Cache** : les stats sont recalculées après un nouveau commit ou une modification, et au plus tard toutes les 10 minutes.
 
-> Les lignes de code donnent une idée de la taille, pas de la valeur. L'indicateur le plus utile au quotidien, c'est « en cours mais dormants ».
+> Les lignes de code donnent une idée de la taille, pas de la valeur. L'indicateur le plus utile au quotidien, c'est « dormants ».
 
 ## Ce qui est automatique
 
@@ -183,6 +187,8 @@ Chaque carte signale ce qui n'est pas en sécurité, et l'indicateur **À sauveg
 - **Modifs non commitées depuis N j** : des fichiers modifiés depuis plus de 7 jours sans commit.
 
 Le dashboard ne fait pas de `git fetch` : l'état distant est celui du dernier fetch ou push.
+
+Un `project.yaml` non suivi par git n'est pas compté comme une modification : c'est la fiche du dashboard, pas du travail en cours.
 
 ## Notes de reprise
 
