@@ -34,9 +34,14 @@ export function docType(rel, text) {
   return TYPE_WORDS.find(([, re]) => re.test(hay))?.[0] ?? 'Autres';
 }
 
+// The first `# ` heading outside code blocks (a `# comment` in a shell block is not a title),
+// else the file name; a README without title is named after its folder.
 export function docTitle(rel, text) {
-  const h = text.replace(/^---\n[\s\S]*?\n---\n/, '').match(/^#\s+(.+)$/m);
-  return h ? h[1].replace(/[*_`]/g, '').trim() : path.basename(rel, path.extname(rel));
+  const prose = text.replace(/^---\n[\s\S]*?\n---\n/, '').replace(/^(```|~~~)[\s\S]*?^\1/gm, '');
+  const h = prose.match(/^#\s+(.+)$/m);
+  if (h) return h[1].replace(/[*_`]/g, '').trim();
+  const name = path.basename(rel, path.extname(rel)), dir = path.dirname(rel);
+  return /^readme$/i.test(name) && dir !== '.' ? `README · ${dir}` : name;
 }
 
 async function walk(dir, rel, depth, deep, out) {

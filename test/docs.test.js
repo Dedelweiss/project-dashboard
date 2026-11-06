@@ -38,6 +38,8 @@ test('type: front matter wins, then path and title words', () => {
   assert.equal(docType('references/README.md', '# Références visuelles'), 'Design'); // the title beats the README name
   assert.equal(docTitle('docs/a_b.md', 'texte sans titre'), 'a_b');
   assert.equal(docTitle('x.md', '---\ntitle: x\n---\n# **Le** titre'), 'Le titre');
+  assert.equal(docTitle('frontend/README.md', 'Intro\n\n```bash\nnpm run dev\n# or\nyarn dev\n```\n\n## Getting Started'), 'README · frontend');
+  assert.equal(docTitle('README.md', '~~~sh\n# not me\n~~~\n# Vrai titre'), 'Vrai titre');
 });
 
 test('only listed documents can be read', async () => {
