@@ -35,6 +35,7 @@ test('type: front matter wins, then path and title words', () => {
   assert.equal(docType('docs/notes.md', '---\ntype: Juridique\n---\n# Notes'), 'Juridique');
   assert.equal(docType('docs/offre.md', '# Grille tarifaire'), 'Commercial');
   assert.equal(docType('docs/F1.md', '# Mode Formule 1'), 'Autres');
+  assert.equal(docType('references/README.md', '# Références visuelles'), 'Design'); // the title beats the README name
   assert.equal(docTitle('docs/a_b.md', 'texte sans titre'), 'a_b');
   assert.equal(docTitle('x.md', '---\ntitle: x\n---\n# **Le** titre'), 'Le titre');
 });

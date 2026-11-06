@@ -42,9 +42,16 @@
 .prose blockquote { border-left: 3px solid var(--line); padding: 2px 0 2px 14px; color: var(--muted); }
 .prose hr { border: 0; border-top: 1px solid var(--line); margin: 2em 0; }
 .prose img { max-width: 100%; height: auto; border-radius: 8px; }
-.prose table { border-collapse: collapse; display: block; overflow: auto; max-width: 100%; font-size: 14px; }
+.prose .table-wrap { overflow-x: auto; margin: 0 0 1em; }
+.prose table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 0; }
 .prose th, .prose td { border: 1px solid var(--line); padding: 6px 10px; white-space: normal; position: static; vertical-align: top; }
 .prose th { background: var(--chip); color: var(--text); font-size: 13px; }
+/* Forms to fill in: empty cells and bullets keep the height of a line to write on. */
+.prose tbody tr:last-child td { border-bottom: 1px solid var(--line); } /* the dashboard table drops it */
+.prose td:empty::after { content: "\00a0"; }
+.prose td:empty { height: 2.2em; }
+.prose li:empty { list-style: none; position: relative; height: 1.65em; }
+.prose li:empty::after { content: ""; position: absolute; left: 0; right: 30%; bottom: .35em; border-bottom: 1px dashed var(--line); }
 .prose .diagram { display: flex; justify-content: center; overflow: auto; }
 .prose .diagram svg { max-width: 100%; height: auto; }
 .prose .diagram.broken { display: block; border: 1px solid var(--bad); border-radius: 8px; padding: 10px 12px; color: var(--bad); font-size: 13px; }

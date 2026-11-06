@@ -16,7 +16,7 @@ const TYPE_WORDS = [
   ['Cahier des charges', /cahier|\bcdc\b|spec|exigence|besoin|fonctionnel|requirement|brief/],
   ['Marketing', /marketing|persona|pitch|positionnement|communication|seo|landing|reseaux|social/],
   ['Commercial', /commercial|vente|devis|tarif|pricing|prix|offre|sales|prospect|client/],
-  ['Design', /design|maquette|charte|\bux\b|\bui\b|identite/],
+  ['Design', /design|maquette|charte|\bux\b|\bui\b|identite|visuel|moodboard|ambiance/],
   ['Technique', /readme|api|auth|database|donnees|stockage|install|deploi|deploy|architecture|tech|docker|podman|admin|tutori/],
 ];
 

@@ -47,6 +47,16 @@ function rewrite(root, projectId, docPath, known) {
   }
 }
 
+// Wide tables scroll on their own instead of widening the page.
+function wrapTables(root) {
+  for (const t of root.querySelectorAll('table')) {
+    const w = document.createElement('div');
+    w.className = 'table-wrap';
+    t.replaceWith(w);
+    w.append(t);
+  }
+}
+
 // Ids on headings, for links inside the document.
 function anchor(root) {
   const seen = new Map();
@@ -63,6 +73,7 @@ export function renderInto(el, text, { projectId, docPath, known }) {
   el.innerHTML = DOMPurify.sanitize(marked.parse(stripFrontMatter(text)));
   el.diagramSources = diagramSources;
   rewrite(el, projectId, docPath, known);
+  wrapTables(el);
   anchor(el);
 }
 
