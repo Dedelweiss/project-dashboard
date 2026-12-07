@@ -1,13 +1,12 @@
 // Docs page: home (every project), project sheet (?p=), document (?p=&f=), search and type filter.
 
-import { $, esc, toast } from './util.js';
+import { $, esc, toast, apiError } from './util.js';
 import { loadAll, project, docsOf, fetchDoc, searchDocs, createPage } from './docs-data.js';
 import { navHtml } from './docs-nav.js';
 import { homeHtml } from './docs-home.js';
 import { renderFiche } from './docs-fiche.js';
 import { renderInto, drawDiagrams } from './markdown.js';
 import { exportPdf, downloadMarkdown } from './docs-export.js';
-import { renderSky, initSky } from './sky.js';
 import { docHeadHtml, dropRenderedHead } from './docs-header.js';
 
 const printMode = new URLSearchParams(location.search).get('print') === '1';
@@ -23,7 +22,7 @@ function tools(kind) {
 
 async function showDoc(p, path) {
   const doc = view.doc = await fetchDoc(p.id, path);
-  document.title = `${doc.title} · ${p.name}`;
+  document.title = `${doc.title}, ${p.name}`;
   $('#dmain').innerHTML = `${docHeadHtml(p, doc)}<article class="prose" id="doc"></article>`;
   renderInto($('#doc'), doc.text, { projectId: p.id, docPath: doc.path, known: new Set(docsOf(p.id).map(d => d.path)) });
   dropRenderedHead($('#doc'));
@@ -36,7 +35,7 @@ async function render() {
   drawNav();
   if (!printMode) scrollTo(0, 0);
   if (!p) {
-    document.title = 'Docs · Mes projets';
+    document.title = 'Docs, mes projets';
     tools('home');
     $('#dmain').innerHTML = `<div class="dhome">${homeHtml(view.type)}</div>`;
     return;
@@ -44,7 +43,7 @@ async function render() {
   tools(f ? 'doc' : 'fiche');
   if (f) return showDoc(p, f);
   view.doc = null;
-  document.title = `Fiche · ${p.name}`;
+  document.title = `Fiche de ${p.name}`;
   $('#dmain').innerHTML = '<div class="fiche" id="fiche"></div>';
   await renderFiche($('#fiche'), p, { dark: dark() });
 }
@@ -84,7 +83,17 @@ async function onCreate(button) {
   } catch (err) { toast(err.message); button.disabled = false; }
 }
 
+// "Claude" on a project sheet: Terminal opens in the project folder, with Claude Code.
+async function openClaude(button) {
+  button.disabled = true;
+  const r = await fetch(`/api/projects/${button.closest('[data-id]').dataset.id}/claude`, { method: 'POST', headers: { 'X-Dashboard': '1' } });
+  toast(r.ok ? 'Claude Code ouvert dans Terminal' : await apiError(r));
+  button.disabled = false;
+}
+
 function onClick(e) {
+  const claude = e.target.closest('button[data-act="claude"]');
+  if (claude) { openClaude(claude); return; }
   const c = e.target.closest('button[data-create]');
   if (c) { onCreate(c); return; }
   const t = e.target.closest('[data-type]');
@@ -112,12 +121,10 @@ if (printMode) document.body.classList.add('print');
 if (matchMedia('(max-width: 820px)').matches) $('#dside').open = false;
 readUrl();
 initEvents();
-initSky();
 loadAll()
   .then(render)
-  .then(renderSky)
   .then(() => { document.body.dataset.ready = '1'; })
   .catch(err => {
     document.body.dataset.ready = 'error';
-    $('#dmain').innerHTML = `<p class="error">${esc(err.message || 'Erreur')}</p><p><a href="/">← Retour aux projets</a></p>`;
+    $('#dmain').innerHTML = `<p class="error">${esc(err.message || 'Erreur')}</p><p><a href="/">Retour aux projets</a></p>`;
   });

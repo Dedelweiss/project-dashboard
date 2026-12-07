@@ -25,7 +25,7 @@ async function startGroup(name) {
   const r = await post('/api/groups/start', { name });
   if (!r.ok) return toast(await apiError(r));
   const { started, failed } = await r.json();
-  toast(`${name} : ${plural(started.length, 'projet lancé', 'projets lancés')}${failed.length ? ` · impossible : ${failed.join(', ')}` : ''}`);
+  toast(`${name} : ${plural(started.length, 'projet lancé', 'projets lancés')}${failed.length ? `, impossible : ${failed.join(', ')}` : ''}`);
   await loadStatus();
 }
 

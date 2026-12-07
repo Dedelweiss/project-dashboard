@@ -32,7 +32,7 @@ export function heat(p) {
   if (d == null || norm(p.stage) === 'en pause' || isArchived(p)) return null;
   if (d < 7) return { k: 'good', l: 'Actif' };
   if (d < 30) return { k: 'warning', l: 'Ralenti' };
-  return { k: 'serious', l: `Dormant · ${Math.floor(d)} j` };
+  return { k: 'serious', l: `Dormant depuis ${Math.floor(d)} j` };
 }
 
 const STALE_DAYS = 7; // unsaved work older than this is an alert, younger is work in progress

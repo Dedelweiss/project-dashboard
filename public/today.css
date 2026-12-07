@@ -1,0 +1,55 @@
+/* "Aujourd'hui": the ridges, the date and its summary, the projects to pick up, and the side column. */
+
+#today-view { display: flex; flex-direction: column; gap: 36px; }
+
+/* ---------- Ridges ---------- */
+#ridges { display: flex; flex-wrap: wrap; gap: 24px 40px; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
+.ridge-chart { --row: 14px; --amp: 66px; flex: 999 1 640px; min-width: 0; display: flex; gap: 16px; }
+.ridge-names { width: 150px; flex: none; display: flex; flex-direction: column; padding-top: calc(var(--amp) - var(--row)); }
+.ridge-names button { display: block; height: var(--row); padding: 0; border: 0; border-radius: 2px; background: none; text-align: right;
+  font-family: var(--mono); font-size: 10.5px; line-height: var(--row); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ridge-names button:hover { color: var(--text); }
+.ridge-names button[aria-pressed="true"] { color: var(--accent); }
+.ridge-plot { flex: 1; min-width: 0; }
+.ridge-stack { position: relative; height: calc(var(--amp) + (var(--rows) - 1) * var(--row)); }
+.ridge { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.ridge .fill { fill: var(--bg); }
+.ridge .line { fill: none; stroke: var(--line-strong); stroke-width: 1; }
+.ridge.on .fill { fill: var(--accent-soft); }
+.ridge.on .line { stroke: var(--accent); stroke-width: 2; }
+.ridge-axis { display: flex; justify-content: space-between; margin-top: 6px; font-size: 11px; color: var(--muted); }
+.ridge-summary { flex: 1 1 280px; align-self: end; display: flex; flex-direction: column; gap: 8px; padding-bottom: 18px; }
+.ridge-summary .name { font-size: 34px; line-height: 1; text-decoration: none; }
+.accent { color: var(--accent); }
+
+/* ---------- Date and summary ---------- */
+.today-title { margin: 8px 0 0; font-size: clamp(48px, 6vw, 72px); line-height: .95; letter-spacing: -.02em; }
+.today-sum { margin: 14px 0 0; font-size: 19px; line-height: 1.5; color: var(--muted); max-width: 760px; }
+
+/* ---------- Projects to pick up, side column ---------- */
+.today-cols { display: flex; flex-wrap: wrap; gap: 48px 56px; }
+#pickup { flex: 999 1 600px; min-width: 0; }
+#pickup > .label { margin-bottom: 6px; }
+.pick { border-top: 1px solid var(--line-strong); padding: 20px 0 26px; display: flex; flex-direction: column; gap: 8px; outline-offset: 4px; }
+.pick-top { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.pick h3 { margin: 0; font-size: 38px; line-height: 1; }
+.pick h3 a { text-decoration: none; }
+.pick .then { margin: 0; font-size: 17px; line-height: 1.45; }
+.pick .left { margin: 0; color: var(--muted); line-height: 1.5; }
+.pick .actions { margin-top: 6px; }
+.today-side { flex: 1 1 300px; display: flex; flex-direction: column; gap: 36px; }
+.stage-group { border-top: 1px solid var(--line); padding: 10px 0; }
+.stage-group h3 { margin: 0 0 2px; font-size: 22px; }
+.today-side ul { margin: 0; padding: 0; list-style: none; }
+.today-side li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; }
+.today-side li a { text-decoration: none; }
+#backup-box:not(:empty) { border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 20px; }
+#backup-box h2 { margin: 0 0 4px; font-size: 26px; }
+#backup-box p { margin: 0 0 12px; line-height: 1.5; }
+#backup-box li { border-bottom: 1px solid var(--line); padding: 5px 0; }
+#backup-box button { margin-top: 14px; }
+
+@media (max-width: 720px) {
+  .ridge-names { width: 96px; }
+  .pick h3 { font-size: 30px; }
+}

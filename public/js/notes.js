@@ -14,7 +14,7 @@ export async function openNote(id) {
   const p = findProject(id);
   if (!p) return;
   noteId = id;
-  $('#note-title').textContent = `Note de reprise · ${p.name}`;
+  $('#note-title').textContent = `Note de reprise : ${p.name}`;
   $('#note-text').value = '';
   $('#note-hist').innerHTML = '';
   $('#note').showModal();

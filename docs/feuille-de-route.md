@@ -4,12 +4,12 @@ maj: 2026-12-07
 ---
 # Feuille de route
 
-> Utilisé au quotidien en MVP 0.4.0 ; prochain cap : la refonte de l'interface (maquette validée le 07/12/2026), puis compléter les fiches des projets suivis.
+> Utilisé au quotidien en MVP 0.4.0 ; la refonte de l'interface est livrée (07/12/2026) ; prochain cap : compléter les fiches des projets suivis.
 
 ## Où en est le projet
 - Stade : **mvp**, au 2026-11-20 (version 0.4.0 dans `package.json`).
-- Ce qui marche : découverte des projets, lancer / arrêter, état git et sauvegarde, en ligne et déploiements, statistiques, aperçus, catégories, page Docs avec fiches et PDF, palette ⌘K, démarrage automatique. 16 fichiers de tests, 55 tests (`npm test`).
-- Ce qui manque : la refonte de l'interface. Plusieurs `project.yaml` de projets suivis ont encore des champs « à vérifier ».
+- Ce qui marche : découverte des projets, lancer / arrêter, état git et sauvegarde, en ligne et déploiements, statistiques, aperçus, catégories, page Docs avec fiches et PDF, palette ⌘K, démarrage automatique. 56 tests (`npm test`).
+- Ce qui manque : plusieurs `project.yaml` de projets suivis ont encore des champs « à vérifier ».
 
 ## Jalons
 | Jalon | Contenu | Date | État |
@@ -20,12 +20,13 @@ maj: 2026-12-07
 | Tuiles et catégories | Tuiles de statistiques cliquables, « À vérifier », catégories devinées ou choisies, vue groupée. | 2026-11-06 | atteint |
 | Claude Code | Bouton qui ouvre Claude Code dans Terminal, dans le dossier du projet. | 2026-11-06 | atteint |
 | Page Docs | Markdown par type, Mermaid, export PDF, fiches projet, recherche plein texte. | 2026-11-06 | atteint |
-| Fiabilité et confort | Auto-contrôle et redémarrage, groupes, tout arrêter, notifications, projets non suivis, formulaire `project.yaml`, ciel, « À reprendre », thème. | 2026-12-07 | atteint |
+| Fiabilité et confort | Auto-contrôle et redémarrage, groupes, tout arrêter, notifications, projets non suivis, formulaire `project.yaml`, « À reprendre », thème. | 2026-12-07 | atteint |
+| Refonte de l'interface | Deux vues (Aujourd'hui, Tous les projets), tableau, fiche projet avec barre d'actions, page Docs en lignes, palette et polices de la signature. | 2026-12-07 | atteint |
 | Pages standard des projets | Six pages par projet (modèles dans `templates/`), lues par la page Docs. | à fixer | en cours |
 
 ## Prochaines étapes
-1. Refonte de l'interface : vues Aujourd'hui, Tous les projets, fiche projet et Docs (maquette validée le 07/12/2026).
-2. Compléter les champs « à vérifier » des `project.yaml`.
+1. Compléter les champs « à vérifier » des `project.yaml`.
+2. Finir les six pages standard des projets suivis (modèles dans `templates/`).
 
 ## Décisions prises
 | Date | Décision | Raison |
@@ -37,6 +38,7 @@ maj: 2026-12-07
 | 2026-11-06 | Claude Code lancé sans `ANTHROPIC_API_KEY`. | Passer par l'abonnement claude.ai, jamais par une facturation à l'usage. |
 | 2026-11-06 | Le dashboard ne commite ni ne pousse jamais lui-même. | Il signale et propose la commande ; l'utilisateur garde la main. |
 | 2026-11-06 | Type d'un document fixé par le front matter `type:`. | Ranger les docs de façon fiable sur la page Docs. |
+| 2026-12-07 | Interface en deux vues, un seul accent orange ; vue cartes, aperçus sur les cartes, ciel de constellations et animations d'arrivée supprimés. | Une page lisible toute la journée, sans décor (maquette validée le 07/12/2026). |
 
 ## Idées en réserve
 - Bouton Claude Code hors macOS, et « Arrêter » sous Windows (limites actuelles, à vérifier).

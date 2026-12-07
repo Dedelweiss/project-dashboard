@@ -42,7 +42,7 @@ function listHtml(p) {
 function draw() {
   const p = findProject(catId);
   if (!p) return;
-  $('#cat-title').textContent = `Catégorie · ${p.name}`;
+  $('#cat-title').textContent = `Catégorie : ${p.name}`;
   $('#cat-list').innerHTML = listHtml(p);
   $('#cat-foot').innerHTML = p.categoryGuessed
     ? `<span class="muted">${p.category ? `« ${esc(p.category)} » est devinée d’après les tags du projet.` : 'Aucune catégorie devinée.'}</span>`

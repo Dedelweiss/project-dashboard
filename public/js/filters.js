@@ -58,5 +58,5 @@ export function renderChips() {
   document.body.classList.toggle('has-running', running > 0); // tints the page glow
   const archived = projects.length - current.length;
   $('#count').textContent = projects.length
-    ? `${current.length} projet${current.length > 1 ? 's' : ''}${archived ? ` · ${archived} archivé${archived > 1 ? 's' : ''}` : ''}` : '';
+    ? `${current.length} projet${current.length > 1 ? 's' : ''}${archived ? `, ${archived} archivé${archived > 1 ? 's' : ''}` : ''}` : '';
 }

@@ -15,7 +15,6 @@ import { loadUntracked, initUntracked } from './untracked.js';
 import { openEdit, initSheetForm } from './sheet-form.js';
 import { initServerState } from './server-state.js';
 import { initTheme } from './theme.js';
-import { initSky } from './sky.js';
 import { initGroups } from './groups.js';
 import { initBackupGuide } from './backup-guide.js';
 import { initShortcuts } from './shortcuts.js';
@@ -42,7 +41,8 @@ function onViewClick(e) {
     setSort(k, state.sort.key === k ? -state.sort.dir : defaultDir(k));
     return render(), true;
   }
-  if (e.target.closest('[data-toggle-pickup]')) { state.hidePickup = !state.hidePickup; try { localStorage.setItem('hidePickup', state.hidePickup ? '1' : ''); } catch {} return render(), true; }
+  const ridge = e.target.closest('[data-ridge]');
+  if (ridge) { state.ridge = ridge.dataset.ridge; return render(), true; }
   if (e.target.closest('[data-toggle-panels]')) { state.hidePanels = !state.hidePanels; try { localStorage.setItem('hidePanels', state.hidePanels ? '1' : ''); } catch {} return render(), true; }
   if (e.target.closest('#group')) { state.group = !state.group; try { localStorage.setItem('group', state.group ? '1' : ''); } catch {} return render(), true; }
   const viewBtn = e.target.closest('[data-view]');
@@ -67,6 +67,15 @@ async function onProjectAction(b) {
   if (!r.ok) toast(await apiError(r));
   else if (act === 'claude') toast('Claude Code ouvert dans Terminal');
   await loadStatus();
+}
+
+// The project sheet (docs page) links back here to open a dialog: /?p=<id>&open=note|logs|sheet|category.
+const DIALOGS = { note: openNote, logs: openLogs, sheet: openEdit, category: openCategory };
+function openFromUrl() {
+  const q = new URLSearchParams(location.search), open = DIALOGS[q.get('open')];
+  if (!open || !q.get('p')) return;
+  history.replaceState(null, '', '/');
+  open(q.get('p'));
 }
 
 const refresh = () => { loadProjects(); loadUntracked(); loadHealth(); };
@@ -102,17 +111,16 @@ initUntracked();
 initSheetForm();
 initEvents();
 initTheme();
-initSky();
 initGroups();
 initBackupGuide();
 initShortcuts();
 initServerState(refresh);
-try { state.view = localStorage.getItem('view') === 'table' ? 'table' : 'cards'; state.group = !!localStorage.getItem('group'); state.hidePanels = !!localStorage.getItem('hidePanels');
-  state.hidePickup = !!localStorage.getItem('hidePickup');
+// #tous opens "Tous les projets" and #aujourdhui "Aujourd'hui" (bookmarkable); otherwise the last view used.
+try { state.view = location.hash === '#tous' ? 'table' : location.hash === '#aujourdhui' ? 'today' : localStorage.getItem('view') === 'table' ? 'table' : 'today'; state.group = !!localStorage.getItem('group'); state.hidePanels = !!localStorage.getItem('hidePanels');
   if (['last', 'name', 'stage', 'last30', 'loc'].includes(localStorage.getItem('sort'))) setSort(localStorage.getItem('sort'));
 } catch { /* defaults */ }
 initFavicon();
-loadProjects();
+loadProjects().then(openFromUrl);
 loadUntracked();
 loadHealth();
 setInterval(() => { if (!document.hidden) loadStatus(); }, 2000);

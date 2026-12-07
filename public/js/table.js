@@ -1,9 +1,12 @@
-// Table view: one sortable row per project.
+// "Tous les projets": one sortable row per project, its main action and a "⋯" menu with the other tools.
 
-import { esc, compact, ago } from './util.js';
+import { esc, ago } from './util.js';
 import { state } from './state.js';
-import { stageOf, isRunning, heat, syncState } from './model.js';
-import { heatHtml, syncHtml, langBar, spark } from './indicators.js';
+import { stageOf, heat, syncState } from './model.js';
+import { heatHtml, syncHtml, spark } from './indicators.js';
+import { mainActions, toolsMenu, badges, sheetUrl } from './actions.js';
+
+const COLUMNS = 7;
 
 function th(key, label, cls = '') {
   const { sort } = state;
@@ -11,30 +14,40 @@ function th(key, label, cls = '') {
   return `<th class="${cls}" data-sort="${key}" aria-sort="${sort.key === key ? (sort.dir > 0 ? 'ascending' : 'descending') : 'none'}">${label} ${sort.key === key ? `<span class="arrow">${sort.dir > 0 ? '↑' : '↓'}</span>` : ''}</th>`;
 }
 
-function row(p, pal) {
-  const s = state.stats[p.id] ?? {}, st = stageOf(p.stage), run = isRunning(p);
-  const stack = (s.stack ?? p.stack).slice(0, 3);
-  return `<tr data-id="${p.id}">
-      <td><strong>${esc(p.name)}</strong></td>
-      <td><span class="stage" style="--c:${st.c}"><span class="dot"></span>${esc(st.label)}</span></td>
-      <td><div class="stackcell">${stack.map(t => `<span class="tag">${esc(t)}</span>`).join('')}${(s.stack ?? []).length > 3 ? `<span class="tag">+${s.stack.length - 3}</span>` : ''}</div></td>
-      <td>${langBar(s.languages, pal) || '<span class="muted">—</span>'}</td>
-      <td class="num mono">${s.loc ? compact.format(s.loc) : '—'}</td>
-      <td class="num mono">${s.activity ? s.activity.last30 : '—'}</td>
+function lastCommit(p) {
+  const c = p.git?.lastCommit;
+  if (!c) return '<span class="muted">—</span>';
+  return `<div class="mono">${ago(c.date)} ${heatHtml(heat(p)?.k === 'serious' ? heat(p) : null)}</div><div class="muted clip" title="${esc(c.message)}">${esc(c.message)}</div>`;
+}
+
+// Uncommitted files and the backup state (unpushed commits, no remote…).
+function unsaved(p) {
+  const dirty = p.git?.dirty, sync = syncState(p), out = [];
+  if (dirty && !sync?.dirty) out.push(`<span>${dirty} fichier${dirty > 1 ? 's' : ''}</span>`);
+  if (sync && sync.k !== 'ok') out.push(syncHtml(sync));
+  return out.length ? out.join('<br>') : '<span class="muted">à jour</span>';
+}
+
+function row(p, last) {
+  const s = state.stats[p.id] ?? {};
+  return `<tr data-id="${p.id}" tabindex="-1">
+      <td class="name"><a href="${sheetUrl(p)}">${esc(p.name)}</a><div class="muted">${esc(p.category ?? '')}</div>${badges(p)}${p.error ? `<div class="error">${esc(p.error)}</div>` : ''}</td>
+      <td><span class="stage">${esc(stageOf(p.stage).label)}</span></td>
       <td>${spark(s.activity?.weeks) || '<span class="muted">—</span>'}</td>
-      <td class="mono">${p.git?.lastCommit ? ago(p.git.lastCommit.date) : '—'} ${heatHtml(heat(p))}</td>
-      <td>${syncHtml(syncState(p)) || '<span class="muted">—</span>'}</td>
-      <td>${p.dir ? `<span class="badge ${run ? 'ok' : 'off'}"><span class="dot"></span>${run ? 'Tourne' : 'Arrêté'}</span>` : '<span class="muted">—</span>'}</td>
+      <td class="wrap">${lastCommit(p)}</td>
+      <td class="mono">${unsaved(p)}</td>
+      <td class="wrap next">${p.next[0] ? esc(p.next[0]) : '<span class="muted">—</span>'}</td>
+      <td class="act"><div class="actions">${mainActions(p, false).join('')}${toolsMenu(p, last)}</div></td>
     </tr>`;
 }
 
-const COLUMNS = 10;
 const groupRow = (name, n) => `<tr class="grow"><th colspan="${COLUMNS}">${esc(name)} <span class="n">${n}</span></th></tr>`;
 
 // groups: [[category, projects]] to show one block per category, or null.
-export function table(list, pal, groups) {
-  const body = groups ? groups.map(([name, ps]) => groupRow(name, ps.length) + ps.map(p => row(p, pal)).join('')).join('') : list.map(p => row(p, pal)).join('');
+export function table(list, groups) {
+  const rows = ps => ps.map((p, i) => row(p, i >= ps.length - 2 && ps.length > 3)).join('');
+  const body = groups ? groups.map(([name, ps]) => groupRow(name, ps.length) + rows(ps)).join('') : rows(list);
   return `<div class="tablewrap"><table>
-    <thead><tr>${th('name', 'Projet')}${th('stage', 'Stade')}${th(null, 'Stack')}${th(null, 'Langages')}${th('loc', 'Lignes', 'num')}${th('last30', 'Commits 30 j', 'num')}${th(null, '12 semaines')}${th('last', 'Dernier commit')}${th(null, 'Sauvegarde')}${th(null, 'Local')}</tr></thead>
+    <thead><tr>${th('name', 'Projet')}${th('stage', 'Stade')}${th('last30', '12 semaines')}${th('last', 'Dernier commit')}${th(null, 'Non sauvegardé')}${th(null, 'Suite prévue')}${th(null, '<span class="sr">Actions</span>', 'act')}</tr></thead>
     <tbody>${body}</tbody></table></div>`;
 }

@@ -6,7 +6,7 @@ import { parseManifest } from './manifest.js';
 const STAGES = ['idée', 'prototype', 'mvp', 'en ligne', 'en pause', 'archivé'];
 const TEXT_MAX = 300;
 // The keys the form edits, in the order they are written in a new file.
-export const FORM_KEYS = ['name', 'description', 'stage', 'tags', 'start', 'port', 'online', 'backup', 'constellation', 'next'];
+export const FORM_KEYS = ['name', 'description', 'stage', 'tags', 'start', 'port', 'online', 'backup', 'next'];
 
 export const isStage = s => STAGES.includes(s);
 const text = (v, max = TEXT_MAX) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
@@ -34,7 +34,6 @@ export function manifestFields(body) {
     port,
     online,
     backup: body.backup === 'local' ? 'local' : '',
-    constellation: text(body.constellation, 30),
     next: list(body.next, '\n', 200), // one step per line
   };
 }
@@ -49,7 +48,6 @@ export const formValues = m => ({
   port: m.port == null ? '' : String(m.port),
   online: m.online ?? '',
   backup: m.backup === 'local' ? 'local' : '',
-  constellation: m.constellation ? String(m.constellation) : '',
   next: [m.next ?? []].flat().join('\n'),
 });
 

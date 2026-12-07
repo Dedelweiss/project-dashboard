@@ -41,6 +41,6 @@ export function annexesHtml(p) {
 export function pageMarks(p) {
   const pages = pagesOf(p.id), annexes = annexCount(p.id);
   const done = pages.filter(pg => pg.state !== 'missing').length;
-  const marks = pages.map(pg => `<i class="pm ${pg.state}" title="${esc(`${pg.title} : ${STATE_LABEL[pg.state].toLowerCase()}`)}"></i>`).join('');
-  return `<span class="pmarks ${done === pages.length ? 'full' : ''}">${marks}<span>${done}/${pages.length} pages</span>${annexes ? `<em>+ ${plural(annexes, 'annexe')}</em>` : ''}</span>`;
+  const missing = pages.filter(pg => pg.state === 'missing').map(pg => pg.title).join(', ');
+  return `<span class="pmarks mono"${missing ? ` title="${esc(`Manque : ${missing}`)}"` : ''}>${done}/${pages.length} pages${annexes ? `, ${plural(annexes, 'annexe')}` : ''}</span>`;
 }

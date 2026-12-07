@@ -4,9 +4,24 @@ maj: 2026-12-07
 ---
 # Guide d'utilisation du dashboard
 
-> Le détail de chaque fonction du dashboard (configuration, fiches `project.yaml`, statistiques, déploiements, aperçus, docs, sauvegarde) pour qui l'utilise au quotidien.
+> Le détail de chaque fonction du dashboard (vues, configuration, fiches `project.yaml`, statistiques, déploiements, aperçus, docs, sauvegarde) pour qui l'utilise au quotidien.
 
 Pour installer et lancer le dashboard, voir le [README](../README.md).
+
+## Les deux vues
+
+Un en-tête commun à la page principale et à la page Docs donne : **Aujourd'hui**, **Tous les projets**, **Docs**, « Aller à un projet ⌘K », le bouton pour rescanner et le thème. La vue choisie est mémorisée ; `/#aujourdhui` et `/#tous` ouvrent l'une ou l'autre directement.
+
+### Aujourd'hui
+- **Bandeau de crêtes** : une crête par projet, tracée d'après ses commits des 12 dernières semaines. Un clic sur un nom sélectionne le projet : sa crête passe en orange et un résumé s'affiche.
+- **La date et une phrase de résumé.**
+- **Reprendre là où j'en étais** : les projets touchés récemment, avec « Reprendre avec Claude », ouvrir, lancer ou arrêter, la note et un menu ⋯.
+- **À côté** : les autres projets, rangés par stade, et le bloc « À mettre à l'abri », qui ouvre le [guide de sauvegarde](#guide-de-sauvegarde).
+
+### Tous les projets
+Un tableau, une ligne par projet. Colonnes : projet, stade, 12 semaines, dernier commit, non sauvegardé, suite prévue, actions. Les chiffres tiennent sur une ligne, en mono. Le menu **⋯** de chaque ligne contient : Claude, Note, Fiche et docs, Logs, Catégorie, Réglages, déploiement, Éditeur et Repo. Les graphiques (activité, langages, stacks) sont repliés sous « Statistiques ».
+
+Note, logs, réglages et catégorie s'ouvrent sur la page principale par `/?p=<id>&open=note|logs|sheet|category` : c'est ce qu'utilise la fiche projet.
 
 ## Indiquer où sont vos projets
 
@@ -45,7 +60,6 @@ start: npm run dev
 port: 5173
 online: https://fonte.vercel.app
 # backup: local        # projet volontairement sans dépôt distant : plus d'alerte « Aucun remote »
-# constellation: ours   # figure du projet dans le ciel de la page (sinon devinée)
 next:
   - Équilibrer la courbe 1950-2000
   - Écran de fin
@@ -55,17 +69,17 @@ Seul `name` est utile, et même lui est facultatif : sans `name`, c'est le nom d
 
 - **sans `start`**, il n'y a pas de bouton Lancer ;
 - **sans `port`**, le dashboard ne peut pas savoir si un projet lancé ailleurs tourne ;
-- **sans `online`**, la carte n'affiche pas de statut en ligne.
+- **sans `online`**, le projet n'affiche pas de statut en ligne.
 
 Le fichier `project.example.yaml` est un modèle commenté.
 
-Le dashboard lit un **YAML simple**, sans dépendance externe. Il comprend `clé: valeur`, les listes `[a, b]` ou en tirets `- item`, les chaînes entre guillemets et les commentaires `#`. Les objets imbriqués et les textes multilignes (`|`, `>`) ne sont pas pris en charge, mais ce format n'en a pas besoin. En cas d'erreur, la carte du projet affiche la ligne en cause.
+Le dashboard lit un **YAML simple**, sans dépendance externe. Il comprend `clé: valeur`, les listes `[a, b]` ou en tirets `- item`, les chaînes entre guillemets et les commentaires `#`. Les objets imbriqués et les textes multilignes (`|`, `>`) ne sont pas pris en charge, mais ce format n'en a pas besoin. En cas d'erreur, la ligne du projet affiche la ligne en cause.
 
 > **Conseil.** Commitez `project.yaml` avec le projet et mettez à jour `stage` et `next` dans le même commit que le travail. C'est ce qui évite au dashboard de mentir. Gardez `next` à deux ou trois lignes.
 
 ## Statistiques (automatiques)
 
-En haut de la page, la vue d'ensemble affiche :
+Dans la vue « Tous les projets », la section repliée « Statistiques » affiche :
 - **6 indicateurs** :
   - projets actifs cette semaine ;
   - commits sur 30 jours ;
@@ -79,7 +93,7 @@ En haut de la page, la vue d'ensemble affiche :
 - **Les langages** : répartition en lignes de code, avec la même couleur pour un langage partout.
 - **Les stacks** : chaque techno avec son nombre de projets. Un clic filtre les projets.
 
-Sur chaque projet : stack, barre de langages, mini-graphique des 12 dernières semaines, commits sur 30 jours et un indicateur d'activité (**Actif** < 7 j, **Ralenti** < 30 j, **Dormant** au-delà). Les projets en pause ou abandonnés n'ont pas d'indicateur. Le bouton **Tableau** affiche tous les projets en lignes, triables par lignes de code, commits ou dernier commit.
+Sur chaque projet : stack, mini-graphique des 12 dernières semaines, commits sur 30 jours et un indicateur d'activité (**Actif** < 7 j, **Ralenti** < 30 j, **Dormant** au-delà). Les projets en pause ou abandonnés n'ont pas d'indicateur. Le tableau est triable (par exemple par dernier commit).
 
 Comment c'est calculé :
 - **Stack** : lue dans `package.json` (Next, React, Expo, Phaser, Supabase, Tailwind…), et via la présence de `Cargo.toml`, `build.sbt`, `pubspec.yaml`, `requirements.txt`, `Dockerfile`, `vercel.json`, etc. Le dashboard regarde la racine du projet et ses sous-dossiers directs, donc un `frontend/` + `backend/` est couvert. Le champ `stack:` du `project.yaml` permet d'ajouter ce qui ne se détecte pas.
@@ -97,7 +111,7 @@ Comment c'est calculé :
 
 ## Dernier déploiement (Netlify, Vercel)
 
-La carte affiche l'état du dernier déploiement **en production** : déployé (avec la date), en cours, échec (avec le message d'erreur) ou annulé. Le bouton « Déploiement ↗ » ouvre la page du déploiement chez l'hébergeur.
+Le menu ⋯ et la ligne du projet donnent l'état du dernier déploiement **en production** : déployé (avec la date), en cours, échec (avec le message d'erreur) ou annulé. L'entrée « déploiement » du menu ⋯ ouvre la page du déploiement chez l'hébergeur.
 
 L'hébergeur est déduit tout seul quand c'est possible :
 
@@ -122,11 +136,11 @@ Il faut un **jeton d'accès** par hébergeur, dans `dashboard.config.json` (ce f
 - Vercel : Account settings › Tokens. `vercelTeam` n'est utile que pour les projets d'une équipe.
 - À défaut, les variables d'environnement `NETLIFY_AUTH_TOKEN` et `VERCEL_TOKEN` sont lues. Attention : le démarrage automatique ne les voit pas.
 
-Les jetons ne quittent jamais le serveur local : ils servent uniquement aux appels vers `api.netlify.com` et `api.vercel.com`. L'état est rafraîchi toutes les minutes, et toutes les 10 secondes pendant une construction. Sans jeton, la carte affiche « jeton manquant ».
+Les jetons ne quittent jamais le serveur local : ils servent uniquement aux appels vers `api.netlify.com` et `api.vercel.com`. L'état est rafraîchi toutes les minutes, et toutes les 10 secondes pendant une construction. Sans jeton, le projet affiche « jeton manquant ».
 
 ## Aperçus
 
-Chaque carte affiche une capture d'écran du projet, faite avec le Chrome (ou Chromium, Brave, Edge) déjà installé. Il faut Node 22 ou plus.
+Chaque projet a une capture d'écran, visible dans la fenêtre d'aperçu (les cartes avec aperçu n'existent plus), faite avec le Chrome (ou Chromium, Brave, Edge) déjà installé. Il faut Node 22 ou plus.
 - **Capture automatique** : 5 secondes après le démarrage d'un projet en local (elle est refaite au plus toutes les 6 heures), ou une fois depuis l'URL `online` si le projet ne tourne pas.
 - **Format** : les apps Expo, React Native ou Flutter sont capturées en format téléphone.
 - **Cache** : les captures sont gardées dans `.previews/`. On voit donc à quoi ressemble un projet sans le lancer.
@@ -139,7 +153,7 @@ Les liens d'artifact claude.ai ne sont pas capturés : ils demandent une connexi
 
 ## Arrêter un projet
 
-« ■ Arrêter » fonctionne aussi pour un projet lancé hors du dashboard (terminal, éditeur). Le dashboard cherche le processus qui écoute sur le `port` du projet et ne l'arrête **que s'il tourne dans le dossier de ce projet**. Sinon, il refuse et l'explique. Cette fonction est disponible sur macOS et Linux.
+« Arrêter » fonctionne aussi pour un projet lancé hors du dashboard (terminal, éditeur). Le dashboard cherche le processus qui écoute sur le `port` du projet et ne l'arrête **que s'il tourne dans le dossier de ce projet**. Sinon, il refuse et l'explique. Cette fonction est disponible sur macOS et Linux.
 
 ## Projets archivés
 
@@ -164,17 +178,17 @@ npm run agent:uninstall   # désactive (et arrête le dashboard)
 
 ## Catégories
 
-Chaque carte affiche sa catégorie à côté des tags. Le bouton **▤ Par catégorie** range les cartes (et le tableau) en sections ; les filtres et la recherche restent actifs, et la recherche trouve aussi la catégorie.
+Chaque projet a une catégorie. Le tableau peut être rangé par catégorie en sections ; les filtres et la recherche restent actifs, et la recherche trouve aussi la catégorie.
 
 - **Devinée** (bordure en pointillés) d'après les tags et la description : Portfolio, Jeux, Outils, Applis mobiles, Sites et applis web.
-- **Choisie** : un clic sur la catégorie d'une carte permet d'en prendre une existante, d'en créer une (« Créer et choisir »), de supprimer une catégorie à vous (✕) ou de revenir à la catégorie devinée.
-- Vos choix sont enregistrés dans `categories.json`, à côté de `dashboard.config.json` (hors du dépôt), sans toucher aux projets. Une clé `category:` dans `project.yaml` marche aussi ; le choix fait sur la carte passe avant.
+- **Choisie** : l'entrée « Catégorie » du menu ⋯ (ou le bouton Catégorie de la fiche projet) permet d'en prendre une existante, d'en créer une (« Créer et choisir »), de supprimer une catégorie à vous (✕) ou de revenir à la catégorie devinée.
+- Vos choix sont enregistrés dans `categories.json`, à côté de `dashboard.config.json` (hors du dépôt), sans toucher aux projets. Une clé `category:` dans `project.yaml` marche aussi ; le choix fait dans le tableau passe avant.
 
 ## Docs et fiches projet
 
-Le bouton **Docs** de l'en-tête ouvre la page de toutes les docs : chaque projet actif en tuile (rangé par catégorie), une recherche dans le texte de tous les documents (accents ignorés), et des filtres par type. « Fiche & docs » sur une carte ouvre directement la **fiche** du projet.
+Le bouton **Docs** de l'en-tête ouvre la page de toutes les docs : les projets actifs en lignes, rangés par catégorie, le texte « 6/6 pages, N annexes » (pages standard présentes et annexes), une recherche dans le texte de tous les documents (accents ignorés), et des filtres par type. « Fiche et docs » dans le menu ⋯ ouvre directement la **fiche** du projet.
 
-La **fiche projet** explique le projet en une page : stade, catégorie, stack, langages, taille, activité, dernier commit, suite prévue, dernière note de reprise, puis le texte de son `PRESENTATION.md` (le problème, pour qui, ce que fait l'application, comment elle marche avec un schéma, où elle en est), et la liste de ses documents. **⬇ PDF** sur la fiche donne un one-pager à envoyer. Sans `PRESENTATION.md`, la fiche indique quoi y écrire.
+La **fiche projet** (`docs.html?p=`) a une barre d'actions : site local, en ligne, Claude, note, logs, éditeur, repo, réglages, catégorie. Elle explique le projet en une page : stade, catégorie, stack, langages, taille, activité, dernier commit, suite prévue, dernière note de reprise, puis le texte de son `PRESENTATION.md` (le problème, pour qui, ce que fait l'application, comment elle marche avec un schéma, où elle en est), et la liste de ses documents. **⬇ PDF** sur la fiche donne un one-pager à envoyer. Sans `PRESENTATION.md`, la fiche indique quoi y écrire.
 
 Les documents sont rangés par type : **Présentation, Cahier des charges, Marketing, Commercial, Design, Technique, Autres**.
 
@@ -193,7 +207,7 @@ Le Markdown est rendu par [marked](https://github.com/markedjs/marked), nettoyé
 
 ## Ouvrir Claude Code
 
-« ✳ Claude » sur une carte ouvre Terminal dans le dossier du projet et y lance `claude` (macOS). Comme `atelier claude`, la commande retire `ANTHROPIC_API_KEY` et `ANTHROPIC_AUTH_TOKEN` : Claude Code passe par l'abonnement claude.ai, jamais par une facturation à l'usage.
+« Claude » (ou « Reprendre avec Claude » dans la vue Aujourd'hui) ouvre Terminal dans le dossier du projet et y lance `claude` (macOS). Comme `atelier claude`, la commande retire `ANTHROPIC_API_KEY` et `ANTHROPIC_AUTH_TOKEN` : Claude Code passe par l'abonnement claude.ai, jamais par une facturation à l'usage.
 
 ## Palette ⌘K
 
@@ -205,7 +219,7 @@ Le Markdown est rendu par [marked](https://github.com/markedjs/marked), nettoyé
 
 ## Sauvegarde
 
-Chaque carte signale ce qui n'est pas en sécurité, et l'indicateur **À sauvegarder** les compte :
+La colonne « non sauvegardé » signale ce qui n'est pas en sécurité, et l'indicateur **À sauvegarder** les compte :
 - **Pas de git / Aucun remote** : rien n'existe en dehors de ce Mac. Pour corriger : `gh repo create --private --source . --push`.
 - **N commits non poussés** : commits présents sur aucune branche distante, toutes branches confondues.
 - **Modifs non commitées depuis N j** : des fichiers modifiés depuis plus de 7 jours sans commit.
@@ -216,15 +230,11 @@ Un `project.yaml` non suivi par git n'est pas compté comme une modification : c
 
 ## Notes de reprise
 
-« ✎ Note » sur une carte enregistre où vous en étiez. La dernière note s'affiche sur la carte, et les précédentes restent visibles dans la fenêtre de note. Elles sont stockées dans `.reprise.md` à la racine du projet (50 entrées au plus). Commitez ce fichier pour le retrouver sur une autre machine.
+« Note » (menu ⋯, vue Aujourd'hui ou fiche) enregistre où vous en étiez. La dernière note s'affiche dans « Reprendre là où j'en étais », et les précédentes restent visibles dans la fenêtre de note. Elles sont stockées dans `.reprise.md` à la racine du projet (50 entrées au plus). Commitez ce fichier pour le retrouver sur une autre machine.
 
-## Ciel de constellations
+## Reprendre là où j'en étais
 
-Le fond de la page est un ciel : chaque projet en cours y est une constellation dont la figure évoque le projet (un ours blanc pour un jeu sur la banquise, un clap pour un outil vidéo…). Un projet qui tourne brille, un projet dormant pâlit. La figure est devinée d'après le nom, la description et les tags ; pour la choisir, utilisez le champ « Constellation » des Réglages du projet (clé `constellation` de `project.yaml`). Les figures sont dans `public/js/sky-figures.js`.
-
-## À reprendre
-
-En haut de page, les trois projets touchés le plus récemment (moins de trois semaines, hors pause et archives), avec leur note de reprise — ou à défaut le dernier commit — et la prochaine étape.
+Dans la vue « Aujourd'hui », les projets touchés le plus récemment (moins de trois semaines, hors pause et archives, trois au plus), avec leur note de reprise (ou à défaut le dernier commit) et la prochaine étape.
 
 ## Groupes, tout arrêter, notifications
 
@@ -234,11 +244,11 @@ En haut de page, les trois projets touchés le plus récemment (moins de trois s
 
 ## Guide de sauvegarde
 
-Cliquez sur la tuile « À sauvegarder », puis sur « Guide de sauvegarde » : pour chaque projet, ce qui manque et la commande qui le règle (à copier, ou à lancer dans Claude Code). Le dashboard ne pousse ni ne commite jamais lui-même. « Local uniquement » retire l'alerte pour un projet volontairement sans dépôt distant.
+Dans la vue « Aujourd'hui », ouvrez « À mettre à l'abri » (ou la tuile « À sauvegarder » des statistiques, puis « Guide de sauvegarde ») : pour chaque projet, ce qui manque et la commande qui le règle (à copier, ou à lancer dans Claude Code). Le dashboard ne pousse ni ne commite jamais lui-même. « Local uniquement » retire l'alerte pour un projet volontairement sans dépôt distant.
 
 ## Raccourcis clavier
 
-`/` rechercher · `⌘K` aller à un projet · `c` cartes · `t` tableau · `r` rescanner · `j` / `k` carte suivante / précédente · `n` note · `d` docs · `Échap` effacer les filtres · `?` aide.
+`a` Aujourd'hui · `t` Tous les projets · `/` passer au tableau et chercher · `⌘K` aller à un projet · `r` rescanner · `j` / `k` projet suivant / précédent de la vue · `n` note · `d` fiche et docs · `Échap` effacer les filtres · `?` aide.
 
 ## Si le dashboard tombe en panne
 

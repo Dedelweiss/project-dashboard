@@ -36,7 +36,7 @@ function row(p) {
 
 function draw() {
   const list = focusList('backup');
-  $('#backup-title').textContent = `Guide de sauvegarde · ${list.length} projet${list.length > 1 ? 's' : ''}`;
+  $('#backup-title').textContent = `Guide de sauvegarde : ${list.length} projet${list.length > 1 ? 's' : ''}`;
   $('#backup-body').innerHTML = list.map(row).join('') || '<p class="muted">Tout est sauvegardé.</p>';
 }
 
@@ -61,6 +61,8 @@ async function markLocal(id) {
 export function initBackupGuide() {
   $('#backup-close').addEventListener('click', () => $('#backup').close());
   $('#backup-guide').addEventListener('click', openBackupGuide);
+  // Also opened from the "À mettre à l'abri" block of "Aujourd'hui".
+  document.addEventListener('click', e => { if (e.target.closest('[data-backup-guide]')) openBackupGuide(); });
   $('#backup').addEventListener('click', async e => {
     const copy = e.target.closest('[data-copy]');
     if (copy) { await navigator.clipboard.writeText(copy.dataset.copy).then(() => toast('Commande copiée'), () => toast('Copie impossible')); return; }

@@ -43,13 +43,13 @@ export function langBar(langs, pal, cls = '') {
   const { total, segs } = langGroups(langs, pal);
   if (!total) return '';
   return `<div class="lbar ${cls}" role="img" aria-label="Langages">${segs.map(([l, n]) =>
-    `<span style="flex:${n};background:${langColor(l, pal)}" ${tipAttr(`<b>${esc(l)}</b><br>${Math.round(n / total * 100)} % · ${whole.format(n)} lignes`)}></span>`).join('')}</div>`;
+    `<span style="flex:${n};background:${langColor(l, pal)}" ${tipAttr(`<b>${esc(l)}</b><br>${Math.round(n / total * 100)} %, ${whole.format(n)} lignes`)}></span>`).join('')}</div>`;
 }
 
 export function langText(langs, pal, max = 3) {
   const { total, segs } = langGroups(langs, pal);
   return [...segs].sort((a, b) => b[1] - a[1]).slice(0, max)
-    .map(([l, n]) => `${esc(l)} ${Math.round(n / total * 100)} %`).join(' · ');
+    .map(([l, n]) => `${esc(l)} ${Math.round(n / total * 100)} %`).join(', ');
 }
 
 export function spark(weeks) {

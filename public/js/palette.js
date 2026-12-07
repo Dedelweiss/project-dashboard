@@ -57,7 +57,7 @@ async function runAction(p, kind) {
   if (kind === 'note') return p.dir ? openNote(p.id) : toast('Pas de dossier local');
   if (kind === 'start') {
     const r = await fetch(`/api/projects/${p.id}/start`, { method: 'POST', headers: { 'X-Dashboard': '1' } });
-    toast(r.ok ? `${p.name} lancé · ⌘K puis ↵ pour l’ouvrir dès qu’il est prêt` : await apiError(r));
+    toast(r.ok ? `${p.name} lancé. ⌘K puis ↵ pour l’ouvrir dès qu’il est prêt` : await apiError(r));
     loadStatus();
   }
 }

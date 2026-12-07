@@ -5,7 +5,6 @@ import { state } from './state.js';
 import { isArchived, syncState } from './model.js';
 import { FOCUS, focusList, attention } from './focus.js';
 import { langPalette, langGroups, langBar, langColor } from './indicators.js';
-import { introOverview } from './intro.js';
 
 // n: the raw number, fmt: 'whole' | 'compact' (how the first-load count-up writes it).
 const kpi = (label, n, fmt, sub) =>
@@ -25,7 +24,7 @@ function kpis(all, current, langCount) {
   const loc = all.reduce((a, { s }) => a + (s.loc ?? 0), 0);
   return `<div class="kpis">
       ${focusKpi('active', `sur ${current.length} projets`, names)}
-      ${kpi('Commits · 30 jours', commits30, 'whole', 'tous projets confondus')}
+      ${kpi('Commits sur 30 jours', commits30, 'whole', 'tous projets confondus')}
       ${focusKpi('dormant', 'idée, proto ou MVP sans commit depuis 30 j', names)}
       ${focusKpi('backup', 'sans remote, ou travail non sauvegardé depuis 7 j', l => l.map(p => `${esc(p.name)} — ${esc(syncState(p).l)}`).join('<br>'))}
       ${focusKpi('check', 'site, déploiement, port ou stade incohérent', l => l.map(p => `${esc(p.name)} — ${attention(p).map(a => esc(a.l)).join(', ')}`).join('<br>'))}
@@ -77,9 +76,8 @@ export function renderOverview() {
     <div class="sec-head"><h2>Vue d’ensemble</h2>${toggle}</div>
     ${kpis(all, current, Object.keys(langTotals).length)}
     ${state.hidePanels ? '' : `<div class="panels">
-      <div class="panel"><h3>Activité <span>commits / semaine · 12 sem.</span></h3>${activityBars(all)}</div>
+      <div class="panel"><h3>Activité <span>commits par semaine, 12 sem.</span></h3>${activityBars(all)}</div>
       <div class="panel"><h3>Langages <span>lignes de code</span></h3>${languageLegend(langTotals, pal)}</div>
       <div class="panel wide"><h3>Stacks <span>cliquer pour filtrer</span></h3>${stackList(all)}</div>
     </div>`}`;
-  introOverview($('#overview'));
 }

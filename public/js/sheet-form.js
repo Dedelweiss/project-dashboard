@@ -4,7 +4,6 @@
 import { $, toast, apiError } from './util.js';
 import { state, findProject } from './state.js';
 import { loadProjects } from './render.js';
-import { figureChoices } from './sky-figures.js';
 
 let target = null; // { url, id?, version?, done(name) }
 const form = () => $('#ut-form');
@@ -63,7 +62,7 @@ function show(title, file, saveLabel) {
 export function openCreate(folder, onDone) {
   target = { url: `/api/untracked/${folder.id}`, done: name => { toast(`${name} ajouté au dashboard`); onDone(); } };
   fill(folder.suggested, folder.suggested.notes);
-  show(`Ajouter au dashboard · ${folder.folder}`, `Crée ${folder.shown}/project.yaml`, 'Ajouter au dashboard');
+  show(`Ajouter au dashboard : ${folder.folder}`, `Crée ${folder.shown}/project.yaml`, 'Ajouter au dashboard');
 }
 
 // Existing project: the form keys of its project.yaml; the rest of the file is kept on save.
@@ -75,7 +74,7 @@ export async function openEdit(id) {
   const { file, version, fields } = await r.json();
   target = { url: `/api/projects/${id}/manifest`, id, version, done: () => toast('Réglages enregistrés') };
   fill(fields);
-  show(`Réglages · ${p.name}`, `Modifie ${file} · commentaires et autres clés conservés`, 'Enregistrer');
+  show(`Réglages : ${p.name}`, `Modifie ${file}, commentaires et autres clés conservés`, 'Enregistrer');
 }
 
 async function submit(e) {
@@ -96,7 +95,6 @@ async function submit(e) {
 }
 
 export function initSheetForm() {
-  for (const [value, label] of figureChoices()) form().elements.constellation.add(new Option(label, value));
   $('#ut-close').addEventListener('click', () => $('#add-project').close());
   form().addEventListener('submit', submit);
   form().addEventListener('input', e => {

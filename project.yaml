@@ -3,5 +3,5 @@ description: "Réunit tous les projets sur une page pour les lancer, les suivre 
 stage: mvp
 tags: [outil]
 next:
-  - Refonte de l'interface : vues Aujourd'hui, Tous les projets, fiche projet et Docs (maquette validée le 07/12/2026)
   - Compléter les champs « à vérifier » des project.yaml
+  - Finir les six pages standard (modèles de templates/) des projets suivis

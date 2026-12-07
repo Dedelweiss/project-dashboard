@@ -7,17 +7,18 @@ import { render } from './render.js';
 import { openNote } from './notes.js';
 
 const KEYS = [
-  ['/', 'Rechercher'], ['⌘K', 'Aller à un projet'], ['c', 'Vue cartes'], ['t', 'Vue tableau'], ['r', 'Rescanner'],
-  ['j  →', 'Carte suivante'], ['k  ←', 'Carte précédente'], ['n', 'Note de la carte active'], ['d', 'Docs de la carte active'],
+  ['/', 'Rechercher un projet'], ['⌘K', 'Aller à un projet'], ['a', 'Aujourd’hui'], ['t', 'Tous les projets'], ['r', 'Rescanner'],
+  ['j  →', 'Projet suivant'], ['k  ←', 'Projet précédent'], ['n', 'Note du projet actif'], ['d', 'Fiche et docs du projet actif'],
   ['Échap', 'Effacer la recherche et les filtres'], ['?', 'Cette aide'],
 ];
 
 const busy = e => e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input, textarea, select, [contenteditable]') || document.querySelector('dialog[open]');
-const activeCard = () => document.activeElement?.closest?.('.card');
+const ITEMS = '.pick[data-id], #list tr[data-id]'; // projects of the current view, in order
+const activeCard = () => document.activeElement?.closest?.(ITEMS);
 
-// Moves the keyboard focus to the next or previous card, and brings it into view.
+// Moves the keyboard focus to the next or previous project, and brings it into view.
 function moveCard(step) {
-  const cards = [...document.querySelectorAll('#list .card')];
+  const cards = [...document.querySelectorAll(ITEMS)].filter(el => el.offsetParent);
   if (!cards.length) return;
   const i = cards.indexOf(activeCard());
   const next = cards[i < 0 ? 0 : Math.max(0, Math.min(cards.length - 1, i + step))];
@@ -46,8 +47,8 @@ function help() {
 }
 
 const ACTIONS = {
-  '/': () => $('#search').focus(),
-  c: () => document.querySelector('[data-view="cards"]').click(),
+  '/': () => { document.querySelector('[data-view="table"]').click(); $('#search').focus(); },
+  a: () => document.querySelector('[data-view="today"]').click(),
   t: () => document.querySelector('[data-view="table"]').click(),
   r: () => $('#rescan').click(),
   j: () => moveCard(1), ArrowRight: () => moveCard(1),

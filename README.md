@@ -43,15 +43,17 @@ Si le dashboard tourne déjà, un second `npm start` s'arrête proprement au lie
 
 1. Indiquez dans `dashboard.config.json` les dossiers où sont vos projets (`roots`).
 2. Ajoutez un `project.yaml` dans chaque projet (nom, stade, commande `start`, `port`, adresse `online`, étapes `next`). Le fichier `project.example.yaml` est un modèle commenté.
-3. Ouvrez http://localhost:4321 : chaque projet a sa carte, avec Lancer / Arrêter, logs, version locale et en ligne, état git, sauvegarde, dernier déploiement et aperçu.
+3. Ouvrez http://localhost:4321. La page a deux vues, choisies dans l'en-tête (la dernière est mémorisée ; `/#aujourdhui` et `/#tous` ouvrent l'une ou l'autre directement) :
+   - **Aujourd'hui** : un bandeau de crêtes (une par projet, tracée d'après les commits des 12 semaines), la date, « Reprendre là où j'en étais » avec Claude, ouvrir, lancer ou arrêter et note, les autres projets par stade et « À mettre à l'abri » ;
+   - **Tous les projets** : un tableau (projet, stade, 12 semaines, dernier commit, non sauvegardé, suite prévue, actions) ; le menu ⋯ de chaque ligne donne Claude, Note, Fiche et docs, Logs, Catégorie, Réglages, déploiement, Éditeur et Repo. Les statistiques sont repliées sous « Statistiques ».
 
 Le détail de chaque fonction est dans le [guide d'utilisation](docs/guide.md) :
 
 - [Indiquer où sont vos projets](docs/guide.md#indiquer-où-sont-vos-projets) et [ajouter un `project.yaml`](docs/guide.md#ajouter-un-projectyaml-dans-chaque-projet) ;
-- statistiques, ce qui est automatique, dernier déploiement (Netlify, Vercel), aperçus ;
+- les deux vues, statistiques, ce qui est automatique, dernier déploiement (Netlify, Vercel), aperçus ;
 - arrêter un projet, projets archivés, ports, démarrage automatique ;
 - catégories, docs et fiches projet, ouvrir Claude Code, palette ⌘K ;
-- sauvegarde et guide de sauvegarde, notes de reprise, ciel de constellations, « À reprendre » ;
+- sauvegarde et guide de sauvegarde, notes de reprise, « Reprendre là où j'en étais » ;
 - groupes, tout arrêter, notifications, raccourcis clavier, panne du dashboard.
 
 ### Bon à savoir
@@ -69,10 +71,10 @@ src/               un module par sujet : config, manifest (lecture de project.ya
                    et vercel (dernier déploiement), selfcheck, health-routes et broken-page (auto-contrôle
                    et redémarrage), group-routes (groupes, tout arrêter), notify (notification système),
                    http et routes (API)
-public/index.html  structure de la page ; styles rangés par sujet (styles.css la base, overview.css,
-                   cards.css, dialogs.css, widgets.css, sky.css)
+public/index.html  structure de la page ; styles rangés par sujet (styles.css la base, controls.css, today.css,
+                   widgets.css, overview.css, dialogs.css, docs.css)
 public/js/         modules JavaScript natifs, un par écran ou responsabilité (main.js est l'entrée)
-public/vendor/     marked, DOMPurify et Mermaid embarqués (voir public/vendor/README.md)
+public/vendor/     marked, DOMPurify, Mermaid et les polices (fonts/) embarqués (voir public/vendor/README.md)
 tools/agent.js     démarrage automatique (launchd sous macOS, systemd sous Linux)
 test/              tests automatiques (node --test)
 templates/         modèles de docs communs à tous les projets
@@ -87,7 +89,7 @@ Le serveur n'écoute que sur `127.0.0.1`. Il refuse les requêtes qui n'arrivent
 |---|---|---|
 | `dashboard.config.json` | Configuration personnelle (non versionnée), créée depuis `dashboard.config.example.json` : `port`, `roots`, `scanDepth`, `editorScheme`, `groups`, `projects`, `tokens`, `vercelTeam`, `chromePath`, `previews`. Détail dans le [guide](docs/guide.md#indiquer-où-sont-vos-projets). | oui (créé seul) |
 | `project.yaml` | Fiche de chaque projet suivi (modèle : `project.example.yaml`). | non |
-| `categories.json` | Catégories choisies sur les cartes (non versionné, créé par le dashboard). | non |
+| `categories.json` | Catégories choisies dans le tableau (non versionné, créé par le dashboard). | non |
 | `DASHBOARD_CONFIG` | Chemin d'un autre fichier de configuration. | non |
 | `NETLIFY_AUTH_TOKEN` | Jeton Netlify, si `tokens.netlify` est absent de la config. Le démarrage automatique ne le voit pas. | non |
 | `VERCEL_TOKEN` | Jeton Vercel, si `tokens.vercel` est absent de la config. Le démarrage automatique ne le voit pas. | non |
@@ -98,7 +100,7 @@ Le fichier de config est relu à chaque rafraîchissement : pas besoin de redém
 ```bash
 npm test         # node --test test/*.test.js
 ```
-Tests unitaires sans dépendance (`node --test`) : catégories, déploiements, docs, reprise, git, groupes, écriture de `project.yaml`, état en ligne, auto-contrôle, figures du ciel, synchronisation, terminal, projets non suivis.
+56 tests unitaires sans dépendance (`node --test`) : catégories, déploiements, docs, reprise, git, groupes, écriture de `project.yaml`, état en ligne, auto-contrôle, synchronisation, terminal, projets non suivis.
 
 ## Déploiement
 Pas de déploiement en ligne : appli locale uniquement.

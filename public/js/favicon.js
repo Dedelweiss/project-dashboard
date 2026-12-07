@@ -1,35 +1,30 @@
-// Tab icon and title: four tiles (the dashboard); a green dot when at least one project runs.
+// Tab icon and title: two ridges on a near-black tile, like the top of "Aujourd'hui";
+// the front ridge turns orange when at least one project runs. public/favicon.svg is the idle version.
 
-import { $ } from './util.js';
 import { state } from './state.js';
 import { isRunning } from './model.js';
 
-const darkQuery = matchMedia('(prefers-color-scheme: dark)');
+const BACK = 'M4 21 C8 21 9 13 13 13 S18 18 21 16 S25 11 28 11';
+const FRONT = 'M4 26 C7 26 9 19 12.5 19 S16 23 19 21 S23 15 25.5 15 S28 22 28 26';
 
-function faviconSvg(running) {
-  const dark = darkQuery.matches;
-  const ink = dark ? '#ecebe6' : '#1c1c1a';
-  const dot = running
-    ? `<circle cx="25" cy="25" r="7.5" fill="${dark ? '#121211' : '#ffffff'}"/><circle cx="25" cy="25" r="5.5" fill="#1d8f4e"/>`
-    : '';
+export function faviconSvg(running) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-    <rect x="2" y="2" width="12.5" height="12.5" rx="3.5" fill="${ink}"/>
-    <rect x="17.5" y="2" width="12.5" height="12.5" rx="3.5" fill="#2a78d6"/>
-    <rect x="2" y="17.5" width="12.5" height="12.5" rx="3.5" fill="${ink}" opacity=".55"/>
-    <rect x="17.5" y="17.5" width="12.5" height="12.5" rx="3.5" fill="${ink}" opacity="${running ? 0 : 0.25}"/>${dot}</svg>`;
+  <rect width="32" height="32" rx="6" fill="#0e1013"/>
+  <path d="${BACK}" fill="none" stroke="#a3a8b0" stroke-width="2" stroke-linecap="round"/>
+  <path d="${FRONT} Z" fill="#0e1013"/>
+  <path d="${FRONT}" fill="none" stroke="${running ? '#ff6a2b' : '#eceef1'}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>`;
 }
 
 let lastIcon = null;
 export function updateTabIcon() {
   const n = state.projects.filter(isRunning).length;
-  const key = `${n > 0}|${darkQuery.matches}`;
   document.title = n ? `(${n}) Mes projets` : 'Mes projets';
-  if (key === lastIcon) return;
-  lastIcon = key;
-  $('#favicon').href = `data:image/svg+xml,${encodeURIComponent(faviconSvg(n > 0))}`;
+  if (lastIcon === n > 0) return;
+  lastIcon = n > 0;
+  document.getElementById('favicon').href = `data:image/svg+xml,${encodeURIComponent(faviconSvg(n > 0))}`;
 }
 
 export function initFavicon() {
-  darkQuery.addEventListener('change', updateTabIcon);
   updateTabIcon();
 }

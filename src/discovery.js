@@ -45,7 +45,6 @@ function normalize(m, dir, source) {
     netlify: m.netlify ?? null, // Netlify site name or ID, when the online URL does not tell
     vercel: m.vercel ?? null,   // Vercel project name or ID, idem
     next: asList(m.next),
-    constellation: m.constellation ? String(m.constellation) : null, // figure drawn in the page's sky
     backup: m.backup === 'local' ? 'local' : null, // 'local' = no remote on purpose, not an alert
     preview: m.preview ?? null, // false = no preview; string = project image to show
     dir: dir ?? null,

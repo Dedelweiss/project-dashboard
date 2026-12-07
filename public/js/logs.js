@@ -15,7 +15,7 @@ async function refreshLogs(id) {
 
 export function openLogs(id) {
   const p = findProject(id);
-  $('#logs-title').textContent = `Logs · ${p?.name ?? ''}`;
+  $('#logs-title').textContent = `Logs : ${p?.name ?? ''}`;
   $('#logs-body').textContent = '…';
   $('#logs').showModal();
   refreshLogs(id).then(() => { const b = $('#logs-body'); b.scrollTop = b.scrollHeight; });

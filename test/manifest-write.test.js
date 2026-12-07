@@ -22,7 +22,7 @@ const form = over => ({ ...formValues(parseManifest(SOURCE)), ...over });
 
 test('form values round-trip from the file', () => {
   assert.deepEqual(formValues(parseManifest(SOURCE)), {
-    name: 'Old', description: '', stage: 'prototype', tags: 'web', start: '', port: '3000', online: '', backup: '', constellation: '', next: 'First step\nSecond step',
+    name: 'Old', description: '', stage: 'prototype', tags: 'web', start: '', port: '3000', online: '', backup: '', next: 'First step\nSecond step',
   });
 });
 

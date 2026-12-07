@@ -10,7 +10,7 @@ export function openZoom(id) {
   const p = findProject(id), v = state.status[id]?.preview;
   if (!p || !v?.at) return;
   zoomId = id;
-  $('#zoom-title').textContent = `${p.name}${v.custom ? '' : ` · ${v.source}, ${ago(new Date(v.at).toISOString())}`}`;
+  $('#zoom-title').textContent = `${p.name}${v.custom ? '' : `, ${v.source}, ${ago(new Date(v.at).toISOString())}`}`;
   $('#zoom-img').src = `/api/projects/${id}/preview.png?t=${v.at}`;
   $('#zoom-img').alt = `Aperçu de ${p.name}`;
   $('#zoom-refresh').hidden = !v.possible;

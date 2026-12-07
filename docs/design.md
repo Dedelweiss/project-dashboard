@@ -4,50 +4,50 @@ maj: 2026-12-07
 ---
 # Design
 
-> Un outil de travail sobre, papier clair ou nuit, où la couleur ne sert qu'à dire l'état d'un projet, avec un ciel de constellations discret en fond.
+> Un outil de travail sobre, fond presque noir ou clair, avec un seul accent orange réservé au projet sélectionné et à ce qui tourne, et des crêtes tracées d'après les commits.
 
 ## Intention
-Une page qu'on garde ouverte toute la journée : calme, dense mais lisible, sans décor qui gêne la lecture. Les cartes et les chiffres priment ; la couleur signale un état (en cours, en ligne, à sauvegarder, erreur) plutôt que de décorer. Deux touches de caractère : un halo doux en haut de page, bleu au repos et vert dès qu'un projet tourne, et un ciel de constellations où chaque projet en cours a sa figure. Les animations d'arrivée (cartes qui montent, chiffres qui comptent) ne jouent qu'une fois et disparaissent si le système demande moins de mouvement.
+Une page qu'on garde ouverte toute la journée : calme, dense mais lisible, sans décor qui gêne la lecture. Le projet est de type outil (`Signature : outil` dans `CLAUDE.md`) : sobriété, un seul accent, métadonnées en mono, précision. La couleur ne décore pas : l'orange désigne le projet sélectionné et ce qui tourne, et les stades ne se distinguent plus par la couleur. Le seul dessin est le bandeau de crêtes de la vue « Aujourd'hui », une ligne par projet tracée d'après ses commits des 12 semaines. Il n'y a plus d'animation d'arrivée.
 
 ## Identité visuelle
-Couleurs relevées dans `public/styles.css` (thème clair / thème sombre).
+Couleurs relevées dans `public/styles.css` (thème sombre par défaut / thème clair).
 
 | Élément | Valeur | Usage |
 |---|---|---|
-| Couleur principale | `#2b59c3` / `#7ea3ff` | Accent : liens d'action, halo de fond au repos. |
-| Fond | `#f5f4f0` / `#121211` | Fond de page, ton papier chaud. |
-| Surface | `#fcfcfb` / `#1a1a19` | Cartes, champs, boutons. |
-| Texte | `#1c1c1a` / `#ecebe6` | Texte courant ; inversé pour les boutons et pastilles actifs. |
-| Texte secondaire | `#6d6c66` / `#9b9a93` | Légendes, titres de section. |
-| Filets | `#e3e1da` / `#2c2c2a` | Bordures, séparateurs. |
-| États | ok `#1d8f4e`, attention `#b86e00`, erreur `#c3352b` (sombre : `#3cc47a`, `#e3a13a`, `#f0675c`) | En cours, alertes, pannes. |
-| Stades | idée `#8b8a84`, proto `#8e4fc2`, MVP `#c27a12`, en ligne `#1d8f4e`, pause `#9aa0a6` | Pastille de stade des cartes. |
-| Palette des langages | `#2a78d6`, `#eb6834`, `#1baf7a`, `#eda100`, `#e87ba4`, `#008300`, `#6250d6`, autres `#b3b1aa` | Graphiques de langages, ordre fixe, validée pour les daltonismes (commentaire du CSS). |
-| Police des titres | Police système (`ui-sans-serif`, `system-ui`, `-apple-system`, `Segoe UI`, `Roboto`) | Titres en graisse 600 à 650, 17 px pour le titre de page. |
-| Police du texte | Même police système, 14 px, interligne 1,45 | Texte courant. |
-| Police à chasse fixe | `ui-monospace`, `SF Mono`, `Menlo`, `Consolas` | Chemins, commandes, logs, raccourcis. |
-| Arrondi | `12px` (cartes), `8px` (champs), pastilles en pilule | Forme générale. |
+| Accent | `#ff6a2b` / `#d9480f` | Projet sélectionné (sa crête), projets qui tournent. Rien d'autre. |
+| Fond | `#0e1013` / `#fafafa` | Fond de page. |
+| Texte | `#eceef1` | Texte courant (thème sombre). |
+| Texte secondaire | `#a3a8b0` | Légendes, métadonnées. |
+| Filets | `#2a2f36` et `#3a3f47` | Bordures, séparateurs. |
+| Police des titres | Instrument Serif (italique pour un mot) | Titres de page et de section. |
+| Police du texte | Geist | Texte courant et interface. |
+| Police des chiffres | Geist Mono | Chiffres, dates, chemins, métadonnées ; les chiffres du tableau tiennent sur une ligne. |
 
-Icônes : petites icônes SVG en ligne tirées de [Lucide](https://lucide.dev) (licence ISC), dans `public/js/icons.js`. Icône d'onglet dessinée en code (`public/js/favicon.js`) : quatre tuiles, avec un point vert quand un projet tourne. Figures du ciel dans `public/js/sky-figures.js`. Pas de logo.
+Les polices sont embarquées dans `public/vendor/fonts/` (licence SIL OFL 1.1, voir `public/vendor/README.md`) et servies par `src/http.js`. Le thème suit le système, ou est forcé par le bouton de l'en-tête. Les valeurs claires de texte, de texte secondaire et de filets, les couleurs d'état (erreur, attention) et les rayons sont à relever dans `public/styles.css` (à vérifier).
+
+Icônes : petites icônes SVG en ligne tirées de [Lucide](https://lucide.dev) (licence ISC), dans `public/js/icons.js`. Icône d’onglet : deux crêtes sur une tuile `#0e1013` (`public/favicon.svg`), celle de devant passe à l’orange quand un projet tourne (`public/js/favicon.js`). Pas de logo.
 
 ## Écrans
 | Écran | Rôle | État |
 |---|---|---|
-| Tableau de bord (`public/index.html`) | En-tête collant (recherche, Docs, thème, rescanner), pastilles de filtre, « À reprendre », tuiles de statistiques, cartes ou tableau des projets. | fait |
-| Vue tableau | Les projets en tableau triable, groupable par catégorie. | fait |
-| Fenêtres (logs, note de reprise, catégorie, guide de sauvegarde, aide clavier) | Actions sur un projet sans quitter la page. | fait |
+| En-tête commun | Aujourd'hui, Tous les projets, Docs, « Aller à un projet ⌘K », rescanner, thème. | fait |
+| Aujourd'hui (`public/index.html`, `#aujourdhui`) | Bandeau de crêtes, date et phrase de résumé, « Reprendre là où j'en étais », autres projets par stade, « À mettre à l'abri ». | fait |
+| Tous les projets (`#tous`) | Tableau : projet, stade, 12 semaines, dernier commit, non sauvegardé, suite prévue, actions ; menu ⋯ ; statistiques repliées sous « Statistiques ». | fait |
+| Fenêtres (logs, note, catégorie, réglages, guide de sauvegarde, aide clavier, aperçu) | Actions sur un projet sans quitter la page, ouvertes aussi par `/?p=<id>&open=note\|logs\|sheet\|category`. | fait |
 | Palette ⌘K | Recherche rapide d'un projet au clavier. | fait |
-| Formulaire `project.yaml` | Créer ou modifier la fiche d'un projet ; erreurs sous chaque champ. | en cours (non commité) |
-| Page Docs (`public/docs.html`) | Tuiles des projets par catégorie, recherche plein texte, filtres par type. | fait |
-| Fiche projet et lecture d'un document | Fiche d'une page, documents rendus (tableaux, Mermaid), export PDF et Markdown. | fait |
-| Page de panne (`src/broken-page.js`) | Message et bouton « Redémarrer » quand le serveur ne peut plus lire ses fichiers. | en cours (non commité) |
+| Page Docs (`public/docs.html`) | Les projets en lignes par catégorie, texte « 6/6 pages, N annexes », recherche plein texte, filtres par type. | fait |
+| Fiche projet (`docs.html?p=`) | Barre d'actions (site local, en ligne, Claude, note, logs, éditeur, repo, réglages, catégorie), documents rendus, export PDF et Markdown. | fait |
+| Page de panne (`src/broken-page.js`) | Message et bouton « Redémarrer » quand le serveur ne peut plus lire ses fichiers. | fait |
 
 ## Règles d'interface
-- **Composants** : cartes sur fond `--surface` à bordure fine ; boutons texte ou icône (`.icon-btn`, `.ghost`) ; pastilles de filtre en pilule, inversées quand actives (`aria-pressed`) ; sélecteurs segmentés ; titres de section discrets en gris. Styles rangés par sujet : `styles.css` (base), `overview.css`, `cards.css`, `dialogs.css`, `widgets.css`, `sky.css`, `docs.css`.
-- **Adaptation** : contenu centré, 1320 px au plus ; barres qui passent à la ligne ; ajustements sous 520 px (widgets) et 820 px (page Docs). Pensé d'abord pour le bureau.
-- **Thème sombre** : oui. Il suit le système, ou est forcé clair ou sombre par le bouton de l'en-tête (mémorisé dans le navigateur). L'impression et le PDF passent en clair, sans le ciel ni le menu.
-- **Accessibilité** : raccourcis clavier pour toutes les actions courantes (`/`, `⌘K`, `j`/`k`, `?`…) ; `aria-label` sur les boutons d'icône ; `prefers-reduced-motion` respecté. Contour de focus explicite seulement sur les cartes (à vérifier pour les autres contrôles) ; contrastes non mesurés (à vérifier).
+- **Un seul accent** : l'orange, jamais deux couleurs d'accent sur un écran ; plus de couleurs par stade.
+- **Composants** : lignes et filets plutôt que cartes ; plus de points médians dans les textes affichés. Styles rangés par sujet : `styles.css` (base), `controls.css`, `today.css`, `widgets.css`, `overview.css`, `dialogs.css`, `docs.css`.
+- **Crêtes** : tracées par `public/js/ridge-path.js` et `ridges.js` ; un clic sur un nom sélectionne le projet, sa crête passe en orange et un résumé s'affiche.
+- **Thème sombre** : par défaut ; le clair existe. L'impression et le PDF passent en clair.
+- **Raccourcis** : `a` Aujourd'hui, `t` Tous les projets, `/` recherche (passe au tableau), `⌘K`, `j`/`k` parcourent les projets de la vue, `?` aide.
+- **Accessibilité** : `aria-label` sur les boutons d'icône ; `prefers-reduced-motion` respecté pour le défilement des raccourcis. Contrastes non mesurés (à vérifier).
+- **Adaptation** : pensé d'abord pour le bureau ; ajustements sous 520, 720, 820, 900 et 1100 px (le tableau défile en largeur sous 1100 px).
 
 ## Ressources
-- Pas de maquette : le design est relevé dans le code (`public/*.css`).
+- Pas de maquette dans le dépôt : le design est relevé dans le code (`public/*.css`).
 - Captures : les aperçus de projets sont générés par le dashboard ; aucune capture du dashboard lui-même n'est versionnée.

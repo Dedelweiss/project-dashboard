@@ -12,12 +12,23 @@ import { renderInto, drawDiagrams } from './markdown.js';
 // Every sheet shows the same facts in the same order; a missing one says so.
 const fact = (label, value) => `<div class="fact"><dt>${label}</dt><dd>${value || '<span class="todo">à compléter</span>'}</dd></div>`;
 
-function links(p) {
+// Everything that can be done with the project. Dialogs (note, logs, settings, category) open on the main page.
+function actions(p) {
+  const dialog = (open, label) => `<a class="btn" href="/?p=${encodeURIComponent(p.id)}&open=${open}">${label}</a>`;
+  const out = (url, label, cls = 'btn') => `<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener">${label}</a>`;
+  const repo = safeUrl(p.repo) ?? safeUrl(p.git?.remote);
   const l = [
-    safeUrl(p.online) && `<a class="btn" href="${esc(p.online)}" target="_blank" rel="noopener">En ligne ↗</a>`,
-    safeUrl(p.repo ?? p.git?.remote) && `<a class="btn ghost" href="${esc(p.repo ?? p.git.remote)}" target="_blank" rel="noopener">Repo ↗</a>`,
+    safeUrl(p.localUrl) && out(p.localUrl, 'Site local', 'btn primary'),
+    safeUrl(p.online) && out(p.online, 'En ligne'),
+    p.dir && `<button data-act="claude" title="Ouvrir Terminal dans le dossier du projet, avec Claude Code">Claude</button>`,
+    p.dir && dialog('note', 'Note de reprise'),
+    p.dir && p.start && dialog('logs', 'Logs'),
+    p.editorUrl && `<a class="btn" href="${esc(p.editorUrl)}">Éditeur</a>`,
+    repo && out(repo, 'Repo'),
+    p.source === 'manifest' && p.dir && dialog('sheet', 'Réglages'),
+    dialog('category', 'Catégorie'),
   ].filter(Boolean);
-  return l.length ? `<div class="fiche-links">${l.join('')}</div>` : '';
+  return `<div class="fiche-actions actions no-print" data-id="${esc(p.id)}">${l.join('')}</div>`;
 }
 
 function facts(p) {
@@ -28,16 +39,16 @@ function facts(p) {
     ${fact('Stack', esc((s.stack ?? p.stack).join(', ')))}
     ${fact('Langages', s.languages ? `${langBar(s.languages, pal)}<span class="mono small">${langText(s.languages, pal)}</span>` : '')}
     ${fact('Taille', s.loc ? `${compact.format(s.loc)} lignes de code` : '')}
-    ${fact('Activité', act ? `${act.last30} commit${act.last30 > 1 ? 's' : ''} sur 30 jours · ${act.total} au total${h ? ` · ${esc(h.l)}` : ''}` : '')}
+    ${fact('Activité', act ? `${act.last30} commit${act.last30 > 1 ? 's' : ''} sur 30 jours, ${act.total} au total${h ? `, ${esc(h.l).toLowerCase()}` : ''}` : '')}
     ${fact('En ligne', safeUrl(p.online) ? `<a href="${esc(p.online)}" target="_blank" rel="noopener">${esc(p.online.replace(/^https?:\/\//, ''))}</a>` : (p.git ? '' : 'Non suivi par git'))}
-    ${fact('Dernier commit', p.git?.lastCommit ? `${ago(p.git.lastCommit.date)} — ${esc(p.git.lastCommit.message)}` : '')}
+    ${fact('Dernier commit', p.git?.lastCommit ? `${ago(p.git.lastCommit.date)} : ${esc(p.git.lastCommit.message)}` : '')}
   </dl>`;
 }
 
 // The planned steps live in the presentation when there is one: shown once.
 function extras(p, hasPres) {
   const next = !hasPres && p.next.length ? `<div class="fbox"><h3>Suite prévue</h3><ul>${p.next.map(n => `<li>${esc(n)}</li>`).join('')}</ul></div>` : '';
-  const note = p.note ? `<div class="fbox"><h3>Dernière note de reprise · ${ago(p.note.at)}</h3><p>${esc(p.note.text)}</p></div>` : '';
+  const note = p.note ? `<div class="fbox"><h3>Dernière note de reprise, ${ago(p.note.at)}</h3><p>${esc(p.note.text)}</p></div>` : '';
   return next || note ? `<div class="fboxes">${next}${note}</div>` : '';
 }
 
@@ -48,9 +59,9 @@ const NO_PRESENTATION = `<div class="fbox hint"><h3>Pas encore de présentation<
 export async function renderFiche(el, p, { dark }) {
   const pres = presentationOf(p.id);
   const lead = pres?.summary ?? p.description; // one summary, the presentation's when written
-  el.innerHTML = `<div class="fiche-head" style="--c:${stageOf(p.stage).c}">
-      <span class="kicker">Fiche projet</span><h1>${esc(p.name)}</h1>
-      ${lead ? `<p class="lead">${esc(lead)}</p>` : ''}${links(p)}
+  el.innerHTML = `<div class="fiche-head">
+      <h1 class="serif">${esc(p.name)}</h1>
+      ${lead ? `<p class="lead">${esc(lead)}</p>` : ''}${actions(p)}
     </div>
     ${facts(p)}${extras(p, Boolean(pres))}${pagesHtml(p)}
     <section class="prose fpres" id="fpres">${pres ? '<p class="muted">Chargement de la présentation…</p>' : NO_PRESENTATION}</section>
