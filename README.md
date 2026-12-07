@@ -1,249 +1,129 @@
+---
+type: Technique
+maj: 2026-12-07
+---
 # Dashboard projets
 
-Un mini-dashboard **local** pour voir tous vos projets au même endroit. Il permet :
+> Un mini-dashboard local pour voir tous vos projets au même endroit, les lancer et les arrêter, et suivre leur stade, leur état git et leur version en ligne.
 
-- de lancer et arrêter un projet local en un clic, avec ses logs ;
-- d'ouvrir la version locale ou la version en ligne (Vercel ou autre) ;
-- de voir le stade de chaque projet et la suite prévue ;
-- de voir l'état git : branche, dernier commit, modifications non commitées.
+## En bref
 
-Il fonctionne sous macOS, Linux et Windows. Il demande Node 18 ou plus et n'a **aucune dépendance** : pas besoin de `npm install`.
+| | |
+|---|---|
+| **Stade** | mvp |
+| **Stack** | Node.js 18+ sans dépendance, HTML/CSS et modules JavaScript natifs (sans outil de construction) |
+| **Plateformes** | Web local (navigateur), serveur sous macOS, Linux et Windows |
+| **En ligne** | — (appli locale, sur http://localhost:4321) |
+| **Présentation** | [PRESENTATION.md](PRESENTATION.md) |
 
-## Installation
+## Démarrer
+
+### Prérequis
+- Node.js 18 ou plus (`engines` de `package.json`).
+- Node 22 ou plus et un Chrome, Chromium, Brave ou Edge installé, pour les aperçus et l'export PDF (facultatif).
+- Git, pour l'état des projets.
+
+### Installation
+Aucune dépendance : pas besoin de `npm install`.
 
 ```bash
 cd project-dashboard
-npm start        # ou : node server.js
 ```
 
-Ouvrez ensuite **http://localhost:4321**.
+Au premier lancement, le fichier `dashboard.config.json` est créé à partir de `dashboard.config.example.json`. Adaptez-le (voir [Configuration](#configuration)).
 
-Au premier lancement, le fichier `dashboard.config.json` est créé à partir de l'exemple. Adaptez-le.
-
-## 1. Indiquer où sont vos projets
-
-Le fichier `dashboard.config.json` ressemble à ceci :
-
-```json
-{
-  "port": 4321,
-  "roots": ["~/dev", "~/perso"],
-  "scanDepth": 2,
-  "editorScheme": "vscode",
-  "projects": [
-    { "name": "Portfolio", "stage": "en ligne", "online": "https://mon-portfolio.vercel.app" }
-  ]
-}
+### Lancer
+```bash
+npm start        # ou : node server.js ; puis ouvrir http://localhost:4321
 ```
 
-| Champ | Rôle |
-|---|---|
-| `roots` | Dossiers scannés à la recherche de fichiers `project.yaml`. |
-| `scanDepth` | Profondeur du scan. Avec `2`, `~/dev/client/projet` est trouvé. |
-| `editorScheme` | Éditeur ouvert par le bouton « Éditeur » : `vscode`, `cursor` ou `windsurf`. |
-| `projects` | Projets sans dossier local (en ligne uniquement), ou situés hors des `roots`. Ils acceptent les mêmes champs que `project.yaml`, plus `dir` si besoin. |
+Si le dashboard tourne déjà, un second `npm start` s'arrête proprement au lieu de planter.
 
-Le fichier de config est relu à chaque rafraîchissement : vous n'avez pas besoin de redémarrer.
+## Utilisation
 
-## 2. Ajouter un `project.yaml` dans chaque projet
+1. Indiquez dans `dashboard.config.json` les dossiers où sont vos projets (`roots`).
+2. Ajoutez un `project.yaml` dans chaque projet (nom, stade, commande `start`, `port`, adresse `online`, étapes `next`). Le fichier `project.example.yaml` est un modèle commenté.
+3. Ouvrez http://localhost:4321 : chaque projet a sa carte, avec Lancer / Arrêter, logs, version locale et en ligne, état git, sauvegarde, dernier déploiement et aperçu.
 
-```yaml
-name: Fonte
-description: Jeu idle sur la fonte de la banquise
-stage: prototype        # idée | prototype | mvp | en ligne | en pause | archivé
-tags: [jeu, web]
-start: npm run dev
-port: 5173
-online: https://fonte.vercel.app
-next:
-  - Équilibrer la courbe 1950-2000
-  - Écran de fin
+Le détail de chaque fonction est dans le [guide d'utilisation](docs/guide.md) :
+
+- [Indiquer où sont vos projets](docs/guide.md#indiquer-où-sont-vos-projets) et [ajouter un `project.yaml`](docs/guide.md#ajouter-un-projectyaml-dans-chaque-projet) ;
+- statistiques, ce qui est automatique, dernier déploiement (Netlify, Vercel), aperçus ;
+- arrêter un projet, projets archivés, ports, démarrage automatique ;
+- catégories, docs et fiches projet, ouvrir Claude Code, palette ⌘K ;
+- sauvegarde et guide de sauvegarde, notes de reprise, ciel de constellations, « À reprendre » ;
+- groupes, tout arrêter, notifications, raccourcis clavier, panne du dashboard.
+
+### Bon à savoir
+- Quand vous arrêtez le dashboard (Ctrl+C), il arrête aussi les projets qu'il a lancés.
+- Les logs affichent les 400 dernières lignes de sortie de chaque projet lancé depuis le dashboard.
+
+## Architecture
+
+Un serveur Node.js sans dépendance lit la configuration, cherche les `project.yaml` dans les dossiers indiqués, interroge git, les ports, les sites en ligne et les API Netlify et Vercel, puis sert une page en modules JavaScript natifs. Pas d'outil de construction : tout est servi tel quel.
+
+```
+server.js          point d'entrée (config, démarrage du serveur HTTP)
+src/               un module par sujet : config, manifest (lecture de project.yaml), discovery, git, stack,
+                   stats, online, processes, ports, notes, chrome et previews (aperçus), deploys, netlify
+                   et vercel (dernier déploiement), selfcheck, health-routes et broken-page (auto-contrôle
+                   et redémarrage), group-routes (groupes, tout arrêter), notify (notification système),
+                   http et routes (API)
+public/index.html  structure de la page ; styles rangés par sujet (styles.css la base, overview.css,
+                   cards.css, dialogs.css, widgets.css, sky.css)
+public/js/         modules JavaScript natifs, un par écran ou responsabilité (main.js est l'entrée)
+public/vendor/     marked, DOMPurify et Mermaid embarqués (voir public/vendor/README.md)
+tools/agent.js     démarrage automatique (launchd sous macOS, systemd sous Linux)
+test/              tests automatiques (node --test)
+templates/         modèles de docs communs à tous les projets
 ```
 
-Seul `name` est utile, et même lui est facultatif : sans `name`, c'est le nom du dossier qui est affiché. Tout le reste est optionnel :
+### Sécurité
+Le serveur n'écoute que sur `127.0.0.1`. Il refuse les requêtes qui n'arrivent pas par `localhost`, et les actions de lancement exigent un en-tête qu'un site tiers ne peut pas envoyer. Il n'exécute que les commandes écrites dans vos propres `project.yaml`. Les jetons Netlify et Vercel ne quittent jamais le serveur local.
 
-- **sans `start`**, il n'y a pas de bouton Lancer ;
-- **sans `port`**, le dashboard ne peut pas savoir si un projet lancé ailleurs tourne ;
-- **sans `online`**, la carte n'affiche pas de statut en ligne.
+## Configuration
 
-Le fichier `project.example.yaml` est un modèle commenté.
+| Variable / fichier | Rôle | Obligatoire |
+|---|---|---|
+| `dashboard.config.json` | Configuration personnelle (non versionnée), créée depuis `dashboard.config.example.json` : `port`, `roots`, `scanDepth`, `editorScheme`, `groups`, `projects`, `tokens`, `vercelTeam`, `chromePath`, `previews`. Détail dans le [guide](docs/guide.md#indiquer-où-sont-vos-projets). | oui (créé seul) |
+| `project.yaml` | Fiche de chaque projet suivi (modèle : `project.example.yaml`). | non |
+| `categories.json` | Catégories choisies sur les cartes (non versionné, créé par le dashboard). | non |
+| `DASHBOARD_CONFIG` | Chemin d'un autre fichier de configuration. | non |
+| `NETLIFY_AUTH_TOKEN` | Jeton Netlify, si `tokens.netlify` est absent de la config. Le démarrage automatique ne le voit pas. | non |
+| `VERCEL_TOKEN` | Jeton Vercel, si `tokens.vercel` est absent de la config. Le démarrage automatique ne le voit pas. | non |
 
-Le dashboard lit un **YAML simple**, sans dépendance externe. Il comprend `clé: valeur`, les listes `[a, b]` ou en tirets `- item`, les chaînes entre guillemets et les commentaires `#`. Les objets imbriqués et les textes multilignes (`|`, `>`) ne sont pas pris en charge, mais ce format n'en a pas besoin. En cas d'erreur, la carte du projet affiche la ligne en cause.
+Le fichier de config est relu à chaque rafraîchissement : pas besoin de redémarrer.
 
-> **Conseil.** Commitez `project.yaml` avec le projet et mettez à jour `stage` et `next` dans le même commit que le travail. C'est ce qui évite au dashboard de mentir. Gardez `next` à deux ou trois lignes.
-
-## Statistiques (automatiques)
-
-En haut de la page, la vue d'ensemble affiche :
-- **6 indicateurs** :
-  - projets actifs cette semaine ;
-  - commits sur 30 jours ;
-  - projets **dormants** (stade idée, prototype ou MVP sans commit depuis 30 jours) ;
-  - projets **à sauvegarder** (voir [Sauvegarde](#sauvegarde)) ;
-  - projets **à vérifier** : site introuvable ou injoignable, dernier déploiement en échec, stade « en ligne » sans adresse, ou dernier commit poussé mais pas encore déployé (plus récent de 15 min que le dernier déploiement en production, sur la même branche) ;
-  - lignes de code.
-
-  Un clic sur « Actifs », « Dormants », « À sauvegarder » ou « À vérifier » n'affiche que ces projets ; un second clic, ou le ✕ de la pastille, réaffiche tout.
-- **L'activité** : commits par semaine sur 12 semaines, tous projets confondus. Au survol, on voit quels projets ont avancé.
-- **Les langages** : répartition en lignes de code, avec la même couleur pour un langage partout.
-- **Les stacks** : chaque techno avec son nombre de projets. Un clic filtre les projets.
-
-Sur chaque projet : stack, barre de langages, mini-graphique des 12 dernières semaines, commits sur 30 jours et un indicateur d'activité (**Actif** < 7 j, **Ralenti** < 30 j, **Dormant** au-delà). Les projets en pause ou abandonnés n'ont pas d'indicateur. Le bouton **Tableau** affiche tous les projets en lignes, triables par lignes de code, commits ou dernier commit.
-
-Comment c'est calculé :
-- **Stack** : lue dans `package.json` (Next, React, Expo, Phaser, Supabase, Tailwind…), et via la présence de `Cargo.toml`, `build.sbt`, `pubspec.yaml`, `requirements.txt`, `Dockerfile`, `vercel.json`, etc. Le dashboard regarde la racine du projet et ses sous-dossiers directs, donc un `frontend/` + `backend/` est couvert. Le champ `stack:` du `project.yaml` permet d'ajouter ce qui ne se détecte pas.
-- **Langages** : lignes des fichiers de code suivis par git (ou non ignorés). Les lockfiles, fichiers minifiés et `.d.ts` sont exclus.
-- **Cache** : les stats sont recalculées après un nouveau commit ou une modification, et au plus tard toutes les 10 minutes.
-
-> Les lignes de code donnent une idée de la taille, pas de la valeur. L'indicateur le plus utile au quotidien, c'est « dormants ».
-
-## Ce qui est automatique
-
-- **Git** : branche, date et message du dernier commit, nombre de fichiers modifiés, lien vers le repo (déduit du remote `origin`).
-- **En ligne** : l'URL `online` est vérifiée toutes les minutes. Un code de réponse inférieur à 500 compte comme « en ligne », y compris un 401 dû à la protection Vercel.
-- **Local** : le port est testé toutes les 2 secondes. Un projet lancé depuis votre terminal est donc détecté aussi.
-- **Tri** : les projets sont classés du plus récemment actif au moins actif, d'après le dernier commit.
-
-## Dernier déploiement (Netlify, Vercel)
-
-La carte affiche l'état du dernier déploiement **en production** : déployé (avec la date), en cours, échec (avec le message d'erreur) ou annulé. Le bouton « Déploiement ↗ » ouvre la page du déploiement chez l'hébergeur.
-
-L'hébergeur est déduit tout seul quand c'est possible :
-
-- l'URL `online` se termine par `.netlify.app` ou `.vercel.app` ;
-- ou le projet a été relié avec `vercel link` (fichier `.vercel/project.json`).
-
-Sinon, par exemple avec un nom de domaine personnalisé, indiquez-le dans `project.yaml` :
-
-```yaml
-netlify: mon-site        # nom du site Netlify (ou son ID)
-vercel: mon-projet       # nom du projet Vercel (ou son ID)
+## Tests et qualité
+```bash
+npm test         # node --test test/*.test.js
 ```
+Tests unitaires sans dépendance (`node --test`) : catégories, déploiements, docs, reprise, git, groupes, écriture de `project.yaml`, état en ligne, auto-contrôle, figures du ciel, synchronisation, terminal, projets non suivis.
 
-Il faut un **jeton d'accès** par hébergeur, dans `dashboard.config.json` (ce fichier n'est pas versionné) :
+## Déploiement
+Pas de déploiement en ligne : appli locale uniquement.
 
-```json
-"tokens": { "netlify": "nfp_…", "vercel": "…" },
-"vercelTeam": "team_…"
-```
-
-- Netlify : User settings › Applications › Personal access tokens.
-- Vercel : Account settings › Tokens. `vercelTeam` n'est utile que pour les projets d'une équipe.
-- À défaut, les variables d'environnement `NETLIFY_AUTH_TOKEN` et `VERCEL_TOKEN` sont lues. Attention : le démarrage automatique ne les voit pas.
-
-Les jetons ne quittent jamais le serveur local : ils servent uniquement aux appels vers `api.netlify.com` et `api.vercel.com`. L'état est rafraîchi toutes les minutes, et toutes les 10 secondes pendant une construction. Sans jeton, la carte affiche « jeton manquant ».
-
-## Aperçus
-
-Chaque carte affiche une capture d'écran du projet, faite avec le Chrome (ou Chromium, Brave, Edge) déjà installé. Il faut Node 22 ou plus.
-- **Capture automatique** : 5 secondes après le démarrage d'un projet en local (elle est refaite au plus toutes les 6 heures), ou une fois depuis l'URL `online` si le projet ne tourne pas.
-- **Format** : les apps Expo, React Native ou Flutter sont capturées en format téléphone.
-- **Cache** : les captures sont gardées dans `.previews/`. On voit donc à quoi ressemble un projet sans le lancer.
-- **Agrandir ou recapturer** : clic sur la vignette, puis « Recapturer ».
-- **Désactiver pour un projet** (API sans interface, par exemple) : `preview: false`.
-- **Utiliser votre propre image** : `preview: docs/capture.png`, avec un chemin relatif au projet.
-- **Navigateur introuvable** : renseignez `"chromePath"` dans `dashboard.config.json`. `"previews": false` coupe les aperçus partout.
-
-Les liens d'artifact claude.ai ne sont pas capturés : ils demandent une connexion, et la vignette montrerait la page de login.
-
-## Arrêter un projet
-
-« ■ Arrêter » fonctionne aussi pour un projet lancé hors du dashboard (terminal, éditeur). Le dashboard cherche le processus qui écoute sur le `port` du projet et ne l'arrête **que s'il tourne dans le dossier de ce projet**. Sinon, il refuse et l'explique. Cette fonction est disponible sur macOS et Linux.
-
-## Projets archivés
-
-Mettez `stage: archivé` pour un projet que vous ne comptez plus toucher. Il disparaît de « Tous » et des statistiques (indicateurs, activité, langages, stacks), sans être supprimé : la pastille **Archivé** le réaffiche.
-
-## Ports
-
-Deux projets qui utilisent le même port (par exemple deux Next.js sur 3000) ne peuvent pas tourner en même temps, et le dashboard les croirait tous deux lancés. Donnez un port distinct à chacun dans `start` (par exemple `npm run dev -- -p 3001`) et dans `port`.
-
-## Démarrage automatique
-
+### Démarrage automatique
 ```bash
 npm run agent:install     # démarre le dashboard à chaque ouverture de session (macOS : launchd, Linux : systemd)
 npm run agent:status      # état
 npm run agent:uninstall   # désactive (et arrête le dashboard)
 ```
 
-- **PATH** : l'agent garde le `PATH` de votre terminal au moment de l'installation, pour retrouver `npm`, `npx`, `python3` et `git`. Si vous changez de version de Node (nvm…), relancez `npm run agent:install`.
-- **Logs** : `~/Library/Logs/project-dashboard.log`.
-- **macOS et ~/Documents** : lancé en arrière-plan, Node peut se voir refuser l'accès à `~/Documents`. Le dashboard l'affiche alors en bandeau rouge. Pour corriger : Réglages Système › Confidentialité et sécurité › Fichiers et dossiers (ou Accès complet au disque), autorisez **node**, puis relancez `npm run agent:install`.
-- **Double lancement** : si le dashboard tourne déjà, un second `npm start` s'arrête proprement au lieu de planter.
+Détails (PATH, logs, accès à `~/Documents` sous macOS) dans le [guide](docs/guide.md#démarrage-automatique).
 
-## Catégories
-
-Chaque carte affiche sa catégorie à côté des tags. Le bouton **▤ Par catégorie** range les cartes (et le tableau) en sections ; les filtres et la recherche restent actifs, et la recherche trouve aussi la catégorie.
-
-- **Devinée** (bordure en pointillés) d'après les tags et la description : Portfolio, Jeux, Outils, Applis mobiles, Sites et applis web.
-- **Choisie** : un clic sur la catégorie d'une carte permet d'en prendre une existante, d'en créer une (« Créer et choisir »), de supprimer une catégorie à vous (✕) ou de revenir à la catégorie devinée.
-- Vos choix sont enregistrés dans `categories.json`, à côté de `dashboard.config.json` (hors du dépôt), sans toucher aux projets. Une clé `category:` dans `project.yaml` marche aussi ; le choix fait sur la carte passe avant.
-
-## Docs et fiches projet
-
-Le bouton **Docs** de l'en-tête ouvre la page de toutes les docs : chaque projet actif en tuile (rangé par catégorie), une recherche dans le texte de tous les documents (accents ignorés), et des filtres par type. « Fiche & docs » sur une carte ouvre directement la **fiche** du projet.
-
-La **fiche projet** explique le projet en une page : stade, catégorie, stack, langages, taille, activité, dernier commit, suite prévue, dernière note de reprise, puis le texte de son `PRESENTATION.md` (le problème, pour qui, ce que fait l'application, comment elle marche avec un schéma, où elle en est), et la liste de ses documents. **⬇ PDF** sur la fiche donne un one-pager à envoyer. Sans `PRESENTATION.md`, la fiche indique quoi y écrire.
-
-Les documents sont rangés par type : **Présentation, Cahier des charges, Marketing, Commercial, Design, Technique, Autres**.
-
-- **Fichiers lus** : les `.md` à la racine, les `README.md` des sous-dossiers directs, et tout ce qui se trouve dans `docs/`, `doc/`, `documentation/`, `spec/`, `specs/`, `marketing/`, `commercial/`, `business/` ou `design/` (3 niveaux). `CLAUDE.md`, `AGENTS.md`, `CHANGELOG.md`, `LICENSE.md`, `CONTRIBUTING.md` et `.reprise.md` sont ignorés.
-- **Type** : deviné d'après le nom du fichier et son titre. Pour le fixer (ou créer votre propre type), commencez le fichier par :
-  ```
-  ---
-  type: Cahier des charges
-  ---
-  ```
-- **Schémas** : un bloc ` ```mermaid ` devient un schéma (parcours, séquence, planning Gantt, camembert…), aux couleurs du dashboard. Un schéma invalide affiche son erreur et sa source.
-- **Images** : les liens relatifs (`![](img/archi.png)`) sont affichés ; les liens vers un autre `.md` du projet s'ouvrent dans la page.
-- **Export** : **⬇ PDF** (A4, thème clair, sans le menu, via le Chrome des aperçus), **⬇ Markdown** (le fichier d'origine) et **Imprimer**.
-
-Le Markdown est rendu par [marked](https://github.com/markedjs/marked), nettoyé par [DOMPurify](https://github.com/cure53/DOMPurify), et les schémas dessinés par [Mermaid](https://mermaid.js.org/), copiés dans `public/vendor/` (versions et empreintes dans `public/vendor/README.md`). Seuls les fichiers de la liste ci-dessus peuvent être lus, et seules les images du projet peuvent être servies.
-
-## Ouvrir Claude Code
-
-« ✳ Claude » sur une carte ouvre Terminal dans le dossier du projet et y lance `claude` (macOS). Comme `atelier claude`, la commande retire `ANTHROPIC_API_KEY` et `ANTHROPIC_AUTH_TOKEN` : Claude Code passe par l'abonnement claude.ai, jamais par une facturation à l'usage.
-
-## Palette ⌘K
-
-**⌘K** (ou Ctrl+K) ouvre une recherche rapide des projets. Tapez quelques lettres (`bour`), puis :
-- **↵** lance l'action principale : ouvrir en local si le projet tourne, sinon le lancer, sinon ouvrir la version en ligne ;
-- **⇧↵** ouvre la version en ligne ;
-- **⌥↵** ouvre le projet dans l'éditeur ;
-- **⌘↵** ouvre la note de reprise.
-
-## Sauvegarde
-
-Chaque carte signale ce qui n'est pas en sécurité, et l'indicateur **À sauvegarder** les compte :
-- **Pas de git / Aucun remote** : rien n'existe en dehors de ce Mac. Pour corriger : `gh repo create --private --source . --push`.
-- **N commits non poussés** : commits présents sur aucune branche distante, toutes branches confondues.
-- **Modifs non commitées depuis N j** : des fichiers modifiés depuis plus de 7 jours sans commit.
-
-Le dashboard ne fait pas de `git fetch` : l'état distant est celui du dernier fetch ou push.
-
-Un `project.yaml` non suivi par git n'est pas compté comme une modification : c'est la fiche du dashboard, pas du travail en cours.
-
-## Notes de reprise
-
-« ✎ Note » sur une carte enregistre où vous en étiez. La dernière note s'affiche sur la carte, et les précédentes restent visibles dans la fenêtre de note. Elles sont stockées dans `.reprise.md` à la racine du projet (50 entrées au plus). Commitez ce fichier pour le retrouver sur une autre machine.
-
-## Bon à savoir
-
-- Quand vous arrêtez le dashboard (Ctrl+C), il arrête aussi les projets qu'il a lancés.
-- Les logs affichent les 400 dernières lignes de sortie de chaque projet lancé depuis le dashboard.
-- **Sécurité** : le serveur n'écoute que sur `127.0.0.1`. Il refuse les requêtes qui n'arrivent pas par `localhost`, et les actions de lancement exigent un en-tête qu'un site tiers ne peut pas envoyer. Il n'exécute que les commandes écrites dans vos propres `project.yaml`.
-
-## Le lancer au démarrage (optionnel)
-
+### Autres façons de le lancer au démarrage
 - **macOS / Linux** : ajoutez un alias `alias projets="cd ~/chemin/project-dashboard && npm start"`, ou utilisez `pm2 start server.js --name dashboard`.
 - **Windows** : créez un raccourci vers `npm start` dans le dossier de démarrage (`shell:startup`).
 
-## Organisation du code
-
-- `server.js` : point d'entrée (config, démarrage du serveur HTTP).
-- `src/` : un module par sujet — `config`, `manifest` (lecture de project.yaml), `discovery`, `git`, `stack`, `stats`, `online`, `processes`, `ports`, `notes`, `chrome` et `previews` (aperçus), `deploys`, `netlify` et `vercel` (dernier déploiement), `http` et `routes` (API).
-- `public/index.html` : la structure de la page ; `public/styles.css` : les styles ; `public/js/` : modules JavaScript natifs, un par écran ou responsabilité (`main.js` est l'entrée).
-
-- `test/` : tests automatiques, `npm test` (sans dépendance, avec `node --test`).
-
-Pas d'outil de construction : tout est servi tel quel.
+## Documentation
+| Document | Contenu |
+|---|---|
+| [PRESENTATION.md](PRESENTATION.md) | Le projet en une page : problème, public, fonctions, état. |
+| [docs/guide.md](docs/guide.md) | Guide d'utilisation détaillé : configuration, `project.yaml`, chaque fonction du dashboard. |
+| [docs/cahier-des-charges.md](docs/cahier-des-charges.md) | Cahier des charges : utilisateurs, fonctions et leur état, règles métier, contraintes. |
+| [docs/design.md](docs/design.md) | Design : couleurs, polices, écrans et règles d'interface relevés dans le CSS. |
+| [docs/feuille-de-route.md](docs/feuille-de-route.md) | Feuille de route : jalons, prochaines étapes, décisions prises. |
+| [docs/marketing.md](docs/marketing.md) | Marketing : public, message, canaux, alternatives. |
+| [templates/](templates/) | Modèles de docs communs à tous les projets. |
+| [public/vendor/README.md](public/vendor/README.md) | Bibliothèques embarquées : versions, sources, licences et empreintes. |

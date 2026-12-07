@@ -1,0 +1,67 @@
+// Keyboard shortcuts of the main page. They are ignored while typing in a field or when a dialog is open
+// (⌘K, the palette, is handled by palette.js).
+
+import { $, esc } from './util.js';
+import { state } from './state.js';
+import { render } from './render.js';
+import { openNote } from './notes.js';
+
+const KEYS = [
+  ['/', 'Rechercher'], ['⌘K', 'Aller à un projet'], ['c', 'Vue cartes'], ['t', 'Vue tableau'], ['r', 'Rescanner'],
+  ['j  →', 'Carte suivante'], ['k  ←', 'Carte précédente'], ['n', 'Note de la carte active'], ['d', 'Docs de la carte active'],
+  ['Échap', 'Effacer la recherche et les filtres'], ['?', 'Cette aide'],
+];
+
+const busy = e => e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input, textarea, select, [contenteditable]') || document.querySelector('dialog[open]');
+const activeCard = () => document.activeElement?.closest?.('.card');
+
+// Moves the keyboard focus to the next or previous card, and brings it into view.
+function moveCard(step) {
+  const cards = [...document.querySelectorAll('#list .card')];
+  if (!cards.length) return;
+  const i = cards.indexOf(activeCard());
+  const next = cards[i < 0 ? 0 : Math.max(0, Math.min(cards.length - 1, i + step))];
+  next.tabIndex = -1;
+  next.focus({ preventScroll: true });
+  next.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}
+
+function clearFilters() {
+  if (state.filter === 'all' && !state.query && !state.stackFilter) return;
+  state.filter = 'all'; state.query = ''; state.stackFilter = null;
+  $('#search').value = '';
+  render();
+}
+
+function help() {
+  let d = $('#keys');
+  if (!d) {
+    d = Object.assign(document.createElement('dialog'), { id: 'keys' });
+    d.innerHTML = `<div class="dlg-head"><strong>Raccourcis clavier</strong><button data-close>Fermer</button></div>
+      <dl class="keys">${KEYS.map(([k, l]) => `<dt><span class="kbd">${esc(k)}</span></dt><dd>${esc(l)}</dd>`).join('')}</dl>`;
+    d.addEventListener('click', e => { if (e.target.closest('[data-close]') || e.target === d) d.close(); });
+    document.body.append(d);
+  }
+  d.showModal();
+}
+
+const ACTIONS = {
+  '/': () => $('#search').focus(),
+  c: () => document.querySelector('[data-view="cards"]').click(),
+  t: () => document.querySelector('[data-view="table"]').click(),
+  r: () => $('#rescan').click(),
+  j: () => moveCard(1), ArrowRight: () => moveCard(1),
+  k: () => moveCard(-1), ArrowLeft: () => moveCard(-1),
+  n: () => { const c = activeCard(); if (c) openNote(c.dataset.id); },
+  d: () => { const c = activeCard(); if (c) location.href = `/docs.html?p=${c.dataset.id}`; },
+  Escape: clearFilters,
+  '?': help,
+};
+
+export function initShortcuts() {
+  document.addEventListener('keydown', e => {
+    if (busy(e) || !ACTIONS[e.key]) return;
+    e.preventDefault();
+    ACTIONS[e.key]();
+  });
+}

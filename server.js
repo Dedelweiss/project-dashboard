@@ -5,11 +5,13 @@
 
 import http from 'node:http';
 import { loadConfig } from './src/config.js';
-import { installShutdownHandlers } from './src/processes.js';
+import { installShutdownHandlers, shutdown } from './src/processes.js';
 import { initPreviews, chromeFound } from './src/previews.js';
 import { createHandler } from './src/routes.js';
+import { saveRunning, resumeProjects } from './src/resume.js';
+import { startWatchdog, supervised, mayAutoRestart } from './src/selfcheck.js';
 
-installShutdownHandlers();
+installShutdownHandlers(saveRunning);
 const config = await loadConfig();
 await initPreviews(config);
 
@@ -23,10 +25,21 @@ server.on('error', e => {
   throw e;
 });
 
-server.listen(config.port, '127.0.0.1', () => {
+// macOS can withdraw the access to the dashboard's folder while it runs: restart instead of answering errors.
+startWatchdog({
+  onBroken: r => {
+    const restart = supervised() && mayAutoRestart();
+    console.error(`Accès refusé à ${r.path} (${r.code}) : le dashboard ne peut plus lire ses fichiers.${restart ? ' Redémarrage.' : ''}`);
+    if (restart) shutdown(1);
+  },
+});
+
+server.listen(config.port, '127.0.0.1', async () => {
   const chromePath = chromeFound();
   console.log(`Dashboard projets : http://localhost:${config.port}`);
   console.log(`Dossiers scannés : ${config.roots.join(', ') || '(aucun — voir dashboard.config.json)'}`);
   console.log(`Aperçus : ${chromePath ? `via ${chromePath}`
     : typeof WebSocket === 'undefined' ? `désactivés (Node 22 ou plus requis, vous avez ${process.version})` : 'désactivés (aucun Chrome trouvé)'}`);
+  const resumed = await resumeProjects(config);
+  if (resumed.length) console.log(`Projets relancés après le redémarrage : ${resumed.join(', ')}`);
 });

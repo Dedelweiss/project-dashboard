@@ -1,5 +1,6 @@
 ---
 type: Présentation
+maj: 2026-12-07
 ---
 # Dashboard projets
 
@@ -43,12 +44,10 @@ flowchart LR
 
 ## Où en est le projet
 - Stade : **MVP**, version 0.4.0. L'outil est utilisé au quotidien (il tourne sur `http://localhost:4321/`).
-- L'historique git commence le 6 novembre 2026, avec un premier commit qui reprend une version 0.4.0 déjà avancée, puis une série d'ajouts le même jour : découpage du code en modules, déploiements Netlify et Vercel, sites introuvables, tuiles cliquables, catégories, bouton Claude Code, page des docs.
-- Des tests automatiques existent (`npm test`, 7 fichiers de tests).
-- La page « Docs » est en cours de modification (fichiers modifiés et nouveaux modules non encore commités).
+- L'historique git commence le 6 novembre 2026 (version 0.4.0 déjà avancée, puis modules, déploiements Netlify et Vercel, catégories, bouton Claude Code, page Docs). Un mois de travail en plus est livré le 7 décembre 2026 : fiches projet et recherche dans la page Docs, formulaire d'écriture du `project.yaml`, auto-contrôle avec page de panne et redémarrage, groupes et « Tout arrêter », notification système, notes de reprise et « À reprendre », guide de sauvegarde, projets non suivis, ciel de constellations, thème clair ou sombre, modèles de docs (`templates/`).
+- Des tests automatiques existent (`npm test`, 16 fichiers de tests, 55 tests au 7 décembre 2026).
 - Certaines fonctions sont limitées à un système : « Arrêter » sur macOS et Linux, bouton Claude Code sur macOS ; les aperçus demandent Node 22.
 
 ## Prochaines étapes
-Aucune étape n'est inscrite dans la fiche du projet (`next` absent) ; à vérifier avec l'auteur. Pistes visibles dans le code :
-- Terminer et commiter le travail en cours sur la page « Docs ».
+- Refonte de l'interface : vues Aujourd'hui, Tous les projets, fiche projet et Docs (maquette validée le 07/12/2026).
 - Compléter les `project.yaml` des projets suivis, dont beaucoup ont encore des champs « à vérifier » ou « à remplir ».

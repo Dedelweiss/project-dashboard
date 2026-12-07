@@ -23,6 +23,8 @@
 .pdocs { display: flex; flex-direction: column; margin: 0 0 6px 10px; padding-left: 8px; border-left: 1px solid var(--line); }
 .pdocs a, .dresult { flex-direction: column; gap: 1px; padding: 5px 10px; }
 .pdocs .t, .dresult .t { font-size: 13px; }
+.pdocs a.annex { margin-left: 12px; }
+.pdocs a.annex .t::before { content: '↳ '; color: var(--muted); }
 .pdocs .p, .dresult .p { color: var(--muted); font-size: 11px; }
 .dresult .s { color: var(--muted); font-size: 12px; line-height: 1.4; margin-top: 2px; }
 .dresult mark { background: color-mix(in srgb, var(--warn) 30%, transparent); color: inherit; border-radius: 2px; }
@@ -32,9 +34,13 @@
 
 /* ---------- Main ---------- */
 .dmain { margin: 0; max-width: none; display: block; min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px 40px 40px; }
-.dmeta { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; color: var(--muted); font-size: 12px; margin-bottom: 18px; }
-.dmeta a { color: var(--text); font-weight: 600; text-decoration: none; }
-.dtype { background: var(--chip); color: var(--text); border-radius: 5px; padding: 1px 7px; }
+/* Document header band: project and type, title, summary, date and path. */
+.doc-head { border-bottom: 1px solid var(--line); padding-bottom: 16px; margin-bottom: 22px; max-width: 76ch; }
+.doc-head .kicker a { color: inherit; text-decoration: none; }
+.doc-head .kicker a:hover { color: var(--text); }
+.doc-head h1 { font-size: 28px; margin: 6px 0 8px; letter-spacing: -.02em; line-height: 1.2; }
+.doc-head .lead { margin: 0 0 10px; }
+.doc-meta { display: flex; gap: 12px; flex-wrap: wrap; color: var(--muted); font-size: 12px; margin: 0; }
 .dhome h1, .fiche-head h1 { font-size: 28px; margin: 0 0 6px; letter-spacing: -.02em; }
 .lead { color: var(--muted); font-size: 15.5px; margin: 0 0 22px; max-width: 76ch; }
 .dcat { margin-top: 22px; }
@@ -46,14 +52,24 @@
 .dtile .stage { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted); white-space: nowrap; }
 .dtile .stage .dot { background: var(--c); }
 .dtile .desc { color: var(--muted); font-size: 13px; }
-.tchips { display: flex; flex-wrap: wrap; gap: 4px; font-size: 12px; }
-.dtile .pres { font-size: 12px; color: var(--muted); margin-top: auto; }
-.dtile .pres.ok { color: var(--ok); }
+/* Six marks per tile: one per standard page (written, not applicable, missing). */
+.pmarks { display: flex; align-items: center; gap: 4px; margin-top: auto; font-size: 12px; color: var(--muted); }
+.pmarks { flex-wrap: wrap; }
+.pmarks span, .pmarks em { white-space: nowrap; }
+.pmarks span { margin-left: 6px; font-variant-numeric: tabular-nums; }
+.pmarks.full span { color: var(--ok); }
+.pmarks em { font-style: normal; margin-left: 2px; }
+.pm { width: 14px; height: 6px; border-radius: 3px; background: var(--line); }
+.pm.ok { background: var(--ok); }
+.pm.na { background: repeating-linear-gradient(135deg, var(--muted) 0 2px, transparent 2px 4px); opacity: .6; }
 .dlist { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin-bottom: 14px; }
 .dlist a { display: flex; flex-direction: column; gap: 2px; padding: 9px 14px; text-decoration: none; border-top: 1px solid var(--line); }
 .dlist a:first-child { border-top: 0; }
 .dlist a:hover { background: var(--chip); }
 .dlist .p { color: var(--muted); font-size: 12px; }
+.dlist .s { font-size: 13px; color: var(--muted); line-height: 1.45; }
+.fact .todo { color: var(--muted); font-style: italic; }
+.fact dd a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ---------- Project sheet ---------- */
 .fiche-head { border-left: 4px solid var(--c); padding-left: 16px; margin-bottom: 22px; }
@@ -71,6 +87,23 @@
 .fbox p { margin: 0; white-space: pre-line; } .fbox ul { margin: 0; padding-left: 18px; }
 .fbox.hint { max-width: 76ch; }
 .fpres { margin-bottom: 30px; }
+.fpages { margin: 0 0 26px; }
+.fpages h2 { font-size: 19px; margin: 0 0 10px; }
+.fpages h2 .n { color: var(--muted); font-weight: 450; font-size: 15px; }
+.pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+.pcard { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 8px; align-content: start; padding: 11px 13px; border: 1px solid var(--line); border-radius: 10px; text-decoration: none; color: var(--text); }
+a.pcard:hover { border-color: var(--muted); }
+.pcard .pnum { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.pcard .t { font-weight: 600; font-size: 14px; }
+.pcard .pstate { font-size: 11px; border-radius: 5px; padding: 1px 6px; background: var(--chip); color: var(--muted); white-space: nowrap; }
+.pcard.ok .pstate { color: var(--ok); }
+.pcard .s, .pcard .p, .pcard .btn, .pcard .pannex { grid-column: 1 / -1; }
+.pcard .pannex { font-size: 11.5px; color: var(--text); opacity: .8; }
+.pcard .s { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+.pcard .p { font-size: 11px; color: var(--muted); }
+.pcard.missing { border-style: dashed; }
+.pcard.na { opacity: .75; }
+.pcard .btn { justify-self: start; margin-top: 4px; font-size: 12px; padding: 3px 9px; }
 .fdocs { border-top: 1px solid var(--line); padding-top: 18px; max-width: 76ch; }
 .fdocs h2 { font-size: 19px; margin: 0 0 10px; }
 .fdocs h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 14px 0 6px; }
@@ -91,12 +124,13 @@
 .prose code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .86em; background: var(--chip); border-radius: 4px; padding: .1em .35em; }
 .prose pre { background: var(--chip); border-radius: 8px; padding: 12px 14px; overflow: auto; line-height: 1.5; }
 .prose pre code { background: none; padding: 0; font-size: 13px; }
+.prose table.kv td:first-child { white-space: nowrap; width: 1%; font-weight: 600; }
 .prose blockquote { border-left: 3px solid var(--line); padding: 2px 0 2px 14px; color: var(--muted); }
 .prose hr { border: 0; border-top: 1px solid var(--line); margin: 2em 0; }
 .prose img { max-width: 100%; height: auto; border-radius: 8px; }
 .prose .table-wrap { overflow-x: auto; margin: 0 0 1em; }
 .prose table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 0; }
-.prose th, .prose td { border: 1px solid var(--line); padding: 6px 10px; white-space: normal; position: static; vertical-align: top; }
+.prose th, .prose td { border: 1px solid var(--line); padding: 6px 10px; white-space: normal; position: static; vertical-align: top; overflow-wrap: break-word; }
 .prose th { background: var(--chip); color: var(--text); font-size: 13px; }
 /* Forms to fill in: empty cells and bullets keep the height of a line to write on. */
 .prose tbody tr:last-child td { border-bottom: 1px solid var(--line); } /* the dashboard table drops it */
@@ -124,10 +158,11 @@
 @media print {
   :root { --bg: #ffffff; --surface: #ffffff; --text: #1c1c1a; --muted: #5d5c57; --line: #dddbd4; --chip: #f1efea; --accent: #2b59c3; color-scheme: light; }
   body { background: #fff; }
-  header, .dside, .dmeta, .fiche-links, #toast { display: none !important; }
+  header, .dside, .fiche-links, #toast { display: none !important; }
   .dlayout { display: block; padding: 0; max-width: none; }
   .dmain { border: 0; padding: 0; border-radius: 0; }
-  .facts, .fboxes, .fdocs { break-inside: avoid; }
+  .facts, .fboxes, .fdocs, .pcard { break-inside: avoid; }
+  .pcard .btn { display: none; }
   .fiche-head { border-left-color: var(--c); }
   .prose { max-width: none; font-size: 11pt; }
   .prose h1, .prose h2, .prose h3 { break-after: avoid; }

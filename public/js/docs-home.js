@@ -2,18 +2,17 @@
 
 import { esc } from './util.js';
 import { stageOf } from './model.js';
-import { activeProjects, docsOf, presentationOf, project, typeCounts } from './docs-data.js';
+import { activeProjects, docsOf, project, pagesOf, annexCount } from './docs-data.js';
+import { pageMarks } from './docs-pages.js';
 
 const NO_CATEGORY = 'Sans catégorie';
 
 function tile(p) {
-  const st = stageOf(p.stage), docs = docsOf(p.id);
-  const types = Map.groupBy(docs.filter(d => d.type !== 'Présentation'), d => d.type);
+  const st = stageOf(p.stage);
   return `<a class="dtile" href="?p=${p.id}" data-go="${p.id}" style="--c:${st.c}">
     <span class="top"><strong>${esc(p.name)}</strong><span class="stage"><span class="dot"></span>${esc(st.label)}</span></span>
     <span class="desc">${esc(p.description || '—')}</span>
-    <span class="tchips">${[...types].map(([t, l]) => `<span class="tag">${esc(t)} ${l.length}</span>`).join('') || '<span class="muted">Pas d’autre document</span>'}</span>
-    <span class="pres ${presentationOf(p.id) ? 'ok' : ''}">${presentationOf(p.id) ? '✓ Présentation rédigée' : 'Pas encore de présentation'}</span>
+    ${pageMarks(p)}
   </a>`;
 }
 
@@ -33,11 +32,12 @@ function typeList(type) {
 }
 
 export function homeHtml(type) {
-  const total = activeProjects().reduce((n, p) => n + docsOf(p.id).length, 0);
-  const counts = typeCounts().map(([t, n]) => `${n} ${esc(t.toLowerCase())}`).join(' · ');
+  const projects = activeProjects();
+  const pages = projects.reduce((n, p) => n + pagesOf(p.id).filter(pg => pg.state !== 'missing').length, 0);
+  const annexes = projects.reduce((n, p) => n + annexCount(p.id), 0);
   if (type) return `<h1>${esc(type)}</h1>${typeList(type)}`;
   return `<h1>Toutes les docs</h1>
-    <p class="lead">${total} document${total > 1 ? 's' : ''} dans ${activeProjects().length} projets${counts ? ` — ${counts}` : ''}.
-    Chaque projet a sa fiche : ce qu’il fait, où il en est, et ses documents.</p>
+    <p class="lead">${projects.length} projets, chacun avec les mêmes 6 pages : présentation, guide technique, cahier des charges, design, feuille de route et marketing
+    (${pages} pages rédigées ou sans objet, ${annexes} annexes).</p>
     ${projectGrid()}`;
 }

@@ -3,13 +3,13 @@
 import path from 'node:path';
 import { readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
-import { loadConfig, rootsHealth } from './config.js';
+import { loadConfig } from './config.js';
 import { discover } from './discovery.js';
 import { gitInfo } from './git.js';
 import { projectStats } from './stats.js';
 import { onlineStatus } from './online.js';
 import { deployStatus } from './deploys.js';
-import { procs, startProject, stopProject, portOpen } from './processes.js';
+import { procs, startProject, stopProject, restartProject, isStale, portOpen } from './processes.js';
 import { portOwner, stopExternal } from './ports.js';
 import { readNotes, addNote } from './notes.js';
 import { readCategories, categoryOf, setCategory, addCategory, deleteCategory } from './categories.js';
@@ -17,7 +17,11 @@ import { PREVIEW_DIR, chromeFound, previewSource, retryCapture, autoPreview, pre
 import { send, readBody, serveStatic } from './http.js';
 import { openClaude } from './terminal.js';
 import { listDocs } from './docs.js';
-import { docList, docRead, docPdf, docFile, allDocs, docSearch } from './doc-routes.js';
+import { docList, docRead, docPdf, docFile, allDocs, docSearch, docPageCreate } from './doc-routes.js';
+import { untracked, addUntracked } from './untracked-routes.js';
+import { getManifest, saveManifest } from './manifest-routes.js';
+import { health, restart } from './health-routes.js';
+import { listGroups, startGroup, stopAll } from './group-routes.js';
 
 const ID = '([a-f0-9]{10})';
 const IMAGE_TYPES = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif' };
@@ -43,19 +47,28 @@ export function createHandler(config) {
 const ROUTES = [
   ['GET', /^\/api\/projects$/, (ctx, req, res) => listProjects(ctx, res)],
   ['GET', /^\/api\/health$/, (ctx, req, res) => health(res)],
+  ['POST', /^\/api\/restart$/, (ctx, req, res) => restart(req, res)],
+  ['GET', /^\/api\/groups$/, (ctx, req, res) => listGroups(res)],
+  ['POST', /^\/api\/groups\/start$/, (ctx, req, res) => startGroup(req, res)],
+  ['POST', /^\/api\/stop-all$/, (ctx, req, res) => stopAll(req, res)],
   ['GET', /^\/api\/stats$/, (ctx, req, res) => stats(ctx, res)],
   ['GET', /^\/api\/status$/, (ctx, req, res) => status(ctx, res)],
   [null, /^\/api\/categories$/, categories],
+  ['GET', /^\/api\/untracked$/, (ctx, req, res) => untracked(ctx, res)],
+  ['POST', new RegExp(`^/api/untracked/${ID}$`), addUntracked],
   ['GET', /^\/api\/docs$/, async (ctx, req, res) => allDocs(res, await knownProjects(ctx))],
   ['GET', /^\/api\/docs\/search$/, async (ctx, req, res) => docSearch(req, res, await knownProjects(ctx))],
   ['POST', new RegExp(`^/api/projects/${ID}/category$`), projectCategory],
   [null, new RegExp(`^/api/projects/${ID}/notes$`), notes],
+  ['GET', new RegExp(`^/api/projects/${ID}/manifest$`), (ctx, req, res, id) => withProject(ctx, res, id, p => getManifest(res, p))],
+  ['POST', new RegExp(`^/api/projects/${ID}/manifest$`), (ctx, req, res, id) => withProject(ctx, res, id, async p => { await saveManifest(req, res, p); ctx.known = await discover(await loadConfig()); })],
   ['GET', new RegExp(`^/api/projects/${ID}/preview\\.png$`), (ctx, req, res, id) => previewImage(ctx, res, id)],
   ['GET', new RegExp(`^/api/projects/${ID}/docs$`), (ctx, req, res, id) => withProject(ctx, res, id, p => docList(res, p))],
   ['GET', new RegExp(`^/api/projects/${ID}/doc$`), (ctx, req, res, id) => withProject(ctx, res, id, p => docRead(req, res, p))],
   ['GET', new RegExp(`^/api/projects/${ID}/doc\\.pdf$`), (ctx, req, res, id) => withProject(ctx, res, id, p => docPdf(ctx, req, res, p))],
   ['GET', new RegExp(`^/api/projects/${ID}/file$`), (ctx, req, res, id) => withProject(ctx, res, id, p => docFile(req, res, p))],
-  [null, new RegExp(`^/api/projects/${ID}/(start|stop|logs|preview|claude)$`), projectAction],
+  ['POST', new RegExp(`^/api/projects/${ID}/doc-page$`), (ctx, req, res, id) => withProject(ctx, res, id, p => docPageCreate(req, res, p))],
+  [null, new RegExp(`^/api/projects/${ID}/(start|stop|restart|logs|preview|claude)$`), projectAction],
 ];
 
 // Returns true when a route handled the request.
@@ -99,10 +112,6 @@ async function listProjects(ctx, res) {
   send(res, 200, list);
 }
 
-async function health(res) {
-  send(res, 200, { roots: await rootsHealth(await loadConfig()), previews: !!chromeFound(), node: process.version });
-}
-
 async function stats(ctx, res) {
   if (!ctx.known.length) ctx.known = await discover(await loadConfig());
   const out = {};
@@ -121,6 +130,7 @@ async function projectStatus(ctx, p, cfg) {
     portOwner: owner,
     portUsers: users,
     managed: !!e?.running,
+    stale: isStale(p),
     startedAt: e?.running ? e.startedAt : null,
     exitCode: e && !e.running ? e.exitCode : null,
     portOpen: open,
@@ -214,7 +224,8 @@ async function projectAction(ctx, req, res, id, action) {
   if (req.headers['x-dashboard'] !== '1') return send(res, 403, { error: 'En-tête manquant' });
   if (action === 'preview') return capturePreview(res, p);
   if (action === 'claude') return claudeTerminal(res, p);
-  if (action === 'start') startProject(p);
+  if (action === 'restart') await restartProject(p);
+  else if (action === 'start') startProject(p);
   else if (procs.get(id)?.running) stopProject(id);
   else await stopExternal(p);
   send(res, 200, { ok: true });

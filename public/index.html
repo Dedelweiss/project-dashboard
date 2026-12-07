@@ -5,28 +5,49 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mes projets</title>
 <link rel="icon" id="favicon" type="image/svg+xml" href="">
+<script src="/js/theme-boot.js"></script>
 <link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/overview.css">
+<link rel="stylesheet" href="/cards.css">
+<link rel="stylesheet" href="/dialogs.css">
+<link rel="stylesheet" href="/widgets.css">
+<link rel="stylesheet" href="/sky.css">
 <script type="module" src="/js/main.js"></script>
 </head>
 <body>
 <header>
   <div class="bar">
     <h1>Mes projets <small id="count"></small></h1>
-    <input id="search" class="search" type="search" placeholder="Rechercher…" autocomplete="off">
+    <div class="searchbox">
+      <input id="search" class="search" type="search" placeholder="Rechercher…" autocomplete="off" aria-label="Rechercher un projet">
+      <button id="open-palette" class="kbd-btn" title="Lancer ou ouvrir un projet au clavier · ? pour tous les raccourcis" aria-label="Aller à un projet au clavier"><span class="kbd">⌘K</span></button>
+    </div>
     <div class="seg" role="group" aria-label="Affichage">
       <button data-view="cards" aria-pressed="true">Cartes</button>
       <button data-view="table" aria-pressed="false">Tableau</button>
     </div>
-    <button id="group" aria-pressed="false" title="Ranger les projets par catégorie">▤ Par catégorie</button>
-    <a class="btn" href="/docs.html" title="Fiches et documents de tous les projets">Docs</a>
-    <button id="open-palette" title="Lancer ou ouvrir un projet au clavier">Aller à… <span class="kbd">⌘K</span></button>
-    <button id="rescan" title="Relire les project.yaml et recalculer les stats">↻ Rescanner</button>
+    <a class="btn ghost" href="/docs.html" title="Fiches et documents de tous les projets">Docs</a>
+    <button id="theme" class="icon-btn"></button>
+    <button id="rescan" class="icon-btn" title="Rescanner : relire les project.yaml et recalculer les stats" aria-label="Rescanner"></button>
   </div>
   <div class="chips" id="chips"></div>
 </header>
+<div id="sky" aria-hidden="true"></div>
 <main>
+  <div id="server-state"></div>
   <div id="health"></div>
+  <div id="untracked"></div>
+  <section id="pickup" aria-label="À reprendre"></section>
   <section id="overview" aria-label="Vue d'ensemble"></section>
+  <div class="sec-head" id="list-head">
+    <h2>Projets</h2>
+    <button id="backup-guide" hidden title="Projet par projet : ce qui manque et la commande qui le règle">Guide de sauvegarde</button>
+    <details class="more" id="groups" hidden><summary class="tool" title="Lancer plusieurs projets ensemble (clé groups de dashboard.config.json)">Groupes</summary><div class="menu"></div></details>
+    <label class="sort">Trier par
+      <select id="sort"><option value="last">Activité récente</option><option value="name">Nom</option><option value="stage">Stade</option><option value="last30">Commits sur 30 j</option><option value="loc">Taille du code</option></select>
+    </label>
+    <button id="group" aria-pressed="false" title="Ranger les projets par catégorie">Par catégorie</button>
+  </div>
   <section id="list"></section>
 </main>
 
@@ -53,6 +74,26 @@
     <form id="cat-new" class="cat-new"><input id="cat-name" placeholder="Nouvelle catégorie (ex. Portfolio)…" maxlength="40" autocomplete="off" aria-label="Nouvelle catégorie"><button class="primary">Créer et choisir</button></form>
     <div id="cat-foot" class="cat-foot"></div>
   </div>
+</dialog>
+<dialog id="add-project" aria-labelledby="ut-title">
+  <div class="dlg-head"><strong id="ut-title"></strong><button id="ut-close">Fermer</button></div>
+  <form id="ut-form" class="ut-form">
+    <label class="wide">Nom <input name="name" required maxlength="80" autocomplete="off"></label>
+    <label class="wide">Description <textarea name="description" rows="3" maxlength="300"></textarea></label>
+    <label>Stade <select name="stage"><option>idée</option><option>prototype</option><option>mvp</option><option>en ligne</option><option>en pause</option><option>archivé</option></select></label>
+    <label>Tags <input name="tags" placeholder="web, outil" autocomplete="off"></label>
+    <label class="wide">Commande de lancement <input name="start" placeholder="npm run dev" autocomplete="off" spellcheck="false"></label>
+    <label>Port local <input name="port" inputmode="numeric" pattern="[0-9]*" placeholder="5173" autocomplete="off"></label>
+    <label>Adresse en ligne <input name="online" type="url" placeholder="https://…" autocomplete="off"></label>
+    <label class="wide">Sauvegarde <select name="backup"><option value="">Dépôt distant attendu (alerte s’il n’y en a pas)</option><option value="local">Local uniquement, volontairement</option></select></label>
+    <label class="wide">Constellation <select name="constellation"><option value="">Devinée d’après le projet</option></select></label>
+    <label class="wide">Prochaines étapes <textarea name="next" rows="3" placeholder="Une étape par ligne"></textarea></label>
+    <div class="wide ut-foot"><span id="ut-dir"></span><button id="ut-save" class="primary">Enregistrer</button></div>
+  </form>
+</dialog>
+<dialog id="backup" aria-labelledby="backup-title">
+  <div class="dlg-head"><strong id="backup-title"></strong><button id="backup-close">Fermer</button></div>
+  <div id="backup-body" class="bk-list"></div>
 </dialog>
 <dialog id="palette" aria-label="Aller à un projet">
   <input id="pal-input" placeholder="Projet à lancer ou ouvrir…" autocomplete="off" spellcheck="false">

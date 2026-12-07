@@ -1,0 +1,51 @@
+/* Table view, dialog shell, tooltip, toast, and the narrow-screen and reduced-motion adjustments. */
+
+/* ---------- Tableau ---------- */
+.tablewrap { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; white-space: nowrap; }
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr:hover { background: color-mix(in srgb, var(--chip) 60%, transparent); }
+th { font-size: 12px; font-weight: 600; color: var(--muted); background: var(--surface); position: sticky; top: 0; }
+th[data-sort] { cursor: pointer; user-select: none; }
+th[data-sort]:hover { color: var(--text); }
+th .arrow { opacity: .8; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+td .lbar { width: 120px; }
+td .stackcell { display: flex; gap: 4px; }
+td .stackcell .tag { white-space: nowrap; }
+
+.empty { text-align: center; color: var(--muted); padding: 60px 20px; border: 1px dashed var(--line); border-radius: var(--radius); }
+.empty code { background: var(--chip); padding: 1px 6px; border-radius: 4px; }
+.loading { color: var(--muted); font-size: 13px; }
+
+dialog { border: 1px solid var(--line); border-radius: var(--radius); padding: 0; width: min(900px, 94vw);
+  background: var(--surface); color: var(--text); }
+dialog::backdrop { background: rgb(0 0 0 / .45); }
+.dlg-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.dlg-head strong { flex: 1; }
+#logs-body { margin: 0; padding: 14px 16px; height: min(60vh, 520px); overflow: auto; white-space: pre-wrap; word-break: break-word; background: var(--bg); }
+
+#tip { position: fixed; z-index: 20; pointer-events: none; background: var(--text); color: var(--bg); font-size: 12px;
+  padding: 6px 9px; border-radius: 6px; max-width: 260px; line-height: 1.35; }
+#toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg);
+  padding: 9px 14px; border-radius: 8px; font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; max-width: 90vw; }
+#toast.show { opacity: 1; }
+
+@media (max-width: 520px) {
+  .grid { grid-template-columns: 1fr; }
+  .searchbox { order: 3; flex-basis: 100%; }
+  .search { min-width: 0; width: 100%; }
+  .bar, .chips, main { padding-left: 16px; padding-right: 16px; }
+  .kpis { grid-template-columns: 1fr 1fr; }
+  .panels { grid-template-columns: 1fr; }
+  .kpi .value { font-size: 22px; }
+  .ut-form { grid-template-columns: 1fr; }
+  .ut-foot { flex-direction: column; align-items: stretch; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before { animation: none !important; transition: none !important; }
+  .card:hover { transform: none; }
+  .card:hover .thumb img { transform: none; }
+}

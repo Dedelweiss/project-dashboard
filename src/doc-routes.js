@@ -5,7 +5,8 @@ import { readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { listDocs, readDoc, searchDocs, DOC_TYPES } from './docs.js';
 import { findChrome, printPdf } from './chrome.js';
-import { send } from './http.js';
+import { send, readBody } from './http.js';
+import { publicPages, createPage } from './doc-pages.js';
 
 const IMAGE_TYPES = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.svg': 'image/svg+xml' };
 const param = (req, name) => new URL(req.url, 'http://localhost').searchParams.get(name) ?? '';
@@ -17,7 +18,17 @@ export async function docList(res, p) {
 // Every project's documents, for the docs page: { types, projects: { id: docs } }.
 export async function allDocs(res, projects) {
   const lists = await Promise.all(projects.map(async p => [p.id, await listDocs(p.dir)]));
-  send(res, 200, { types: DOC_TYPES, projects: Object.fromEntries(lists) });
+  send(res, 200, { types: DOC_TYPES, pages: publicPages(), projects: Object.fromEntries(lists) });
+}
+
+// POST { page }: creates a missing standard page from its model (same header as the PDF export).
+export async function docPageCreate(req, res, p) {
+  if (req.headers['x-dashboard'] !== '1') return send(res, 403, { error: 'En-tête manquant' });
+  if (!p.dir) return send(res, 409, { error: 'Ce projet n’a pas de dossier local.' });
+  let key;
+  try { key = JSON.parse(await readBody(req, 2_000)).page; } catch { return send(res, 400, { error: 'Requête invalide' }); }
+  try { send(res, 201, { path: await createPage(p.dir, p.name, key) }); }
+  catch (e) { send(res, e.status ?? 500, { error: e.message }); }
 }
 
 export async function docSearch(req, res, projects) {

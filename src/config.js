@@ -28,6 +28,7 @@ export async function loadConfig() {
     scanDepth: raw.scanDepth ?? 2,
     editorScheme: raw.editorScheme ?? 'vscode',
     projects: raw.projects ?? [],
+    groups: raw.groups ?? {}, // { "Nom du groupe": ["Projet A", "Projet B"] }: projects started together
     chromePath: raw.chromePath ?? null,
     previews: raw.previews ?? true,
     // Host API tokens: never sent to the page. Same variables as the Netlify and Vercel CLIs.

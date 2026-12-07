@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { state } from '../public/js/state.js';
-import { attention, focusList } from '../public/js/focus.js';
+import { attention, focusList, pickupList } from '../public/js/focus.js';
 
 const H = 3600e3;
 const iso = msAgo => new Date(Date.now() - msAgo).toISOString();
@@ -30,4 +30,18 @@ test('focus lists skip archived projects', () => {
   state.projects = [project({ id: 'a', online: null }), project({ id: 'b', stage: 'archivé', online: null })];
   state.status = {};
   assert.deepEqual(focusList('check').map(p => p.id), ['a']);
+});
+
+test('projects to pick up: local, recently touched, latest first, a note counting as work', () => {
+  const D = 24 * H, at = days => ({ branch: 'main', lastCommit: { date: iso(days * D) }, sync: {} });
+  const list = [
+    project({ id: 'old', git: at(40) }),
+    project({ id: 'week', git: at(6) }),
+    project({ id: 'noted', git: at(40), note: { at: iso(1 * D), text: 'x' } }),
+    project({ id: 'paused', stage: 'en pause', git: at(1) }),
+    project({ id: 'remote', dir: null, git: at(1) }),
+    project({ id: 'today', git: at(0.1) }),
+  ];
+  assert.deepEqual(pickupList(list).map(p => p.id), ['today', 'noted', 'week']);
+  assert.deepEqual(pickupList(list, 1).map(p => p.id), ['today']);
 });

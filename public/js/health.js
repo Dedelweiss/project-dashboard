@@ -8,7 +8,7 @@ const banner = r => (r.code === 'EPERM' || r.code === 'EACCES'
 
 export async function loadHealth() {
   try {
-    const { roots } = await (await fetch('/api/health')).json();
+    const { roots = [] } = await (await fetch('/api/health')).json();
     $('#health').innerHTML = roots.filter(r => !r.ok).map(banner).join('');
   } catch { /* server stopped */ }
 }

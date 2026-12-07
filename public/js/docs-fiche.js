@@ -5,9 +5,12 @@ import { state } from './state.js';
 import { stageOf, heat } from './model.js';
 import { langPalette, langBar, langText } from './indicators.js';
 import { docsOf, presentationOf, fetchDoc } from './docs-data.js';
+import { pagesHtml, annexesHtml } from './docs-pages.js';
+import { dropRenderedHead } from './docs-header.js';
 import { renderInto, drawDiagrams } from './markdown.js';
 
-const fact = (label, value) => (value ? `<div class="fact"><dt>${label}</dt><dd>${value}</dd></div>` : '');
+// Every sheet shows the same facts in the same order; a missing one says so.
+const fact = (label, value) => `<div class="fact"><dt>${label}</dt><dd>${value || '<span class="todo">à compléter</span>'}</dd></div>`;
 
 function links(p) {
   const l = [
@@ -26,22 +29,16 @@ function facts(p) {
     ${fact('Langages', s.languages ? `${langBar(s.languages, pal)}<span class="mono small">${langText(s.languages, pal)}</span>` : '')}
     ${fact('Taille', s.loc ? `${compact.format(s.loc)} lignes de code` : '')}
     ${fact('Activité', act ? `${act.last30} commit${act.last30 > 1 ? 's' : ''} sur 30 jours · ${act.total} au total${h ? ` · ${esc(h.l)}` : ''}` : '')}
+    ${fact('En ligne', safeUrl(p.online) ? `<a href="${esc(p.online)}" target="_blank" rel="noopener">${esc(p.online.replace(/^https?:\/\//, ''))}</a>` : (p.git ? '' : 'Non suivi par git'))}
     ${fact('Dernier commit', p.git?.lastCommit ? `${ago(p.git.lastCommit.date)} — ${esc(p.git.lastCommit.message)}` : '')}
   </dl>`;
 }
 
-function extras(p) {
-  const next = p.next.length ? `<div class="fbox"><h3>Suite prévue</h3><ul>${p.next.map(n => `<li>${esc(n)}</li>`).join('')}</ul></div>` : '';
+// The planned steps live in the presentation when there is one: shown once.
+function extras(p, hasPres) {
+  const next = !hasPres && p.next.length ? `<div class="fbox"><h3>Suite prévue</h3><ul>${p.next.map(n => `<li>${esc(n)}</li>`).join('')}</ul></div>` : '';
   const note = p.note ? `<div class="fbox"><h3>Dernière note de reprise · ${ago(p.note.at)}</h3><p>${esc(p.note.text)}</p></div>` : '';
   return next || note ? `<div class="fboxes">${next}${note}</div>` : '';
-}
-
-function docList(p) {
-  const docs = docsOf(p.id).filter(d => d.type !== 'Présentation');
-  if (!docs.length) return '';
-  const groups = Map.groupBy(docs, d => d.type);
-  return `<section class="fdocs"><h2>Documents du projet</h2>${[...groups].map(([t, l]) => `<h3>${esc(t)}</h3><div class="dlist">${l.map(d =>
-    `<a href="?p=${p.id}&f=${encodeURIComponent(d.path)}" data-go="${p.id}" data-f="${esc(d.path)}"><span class="t">${esc(d.title)}</span><span class="p mono">${esc(d.path)}</span></a>`).join('')}</div>`).join('')}</section>`;
 }
 
 const NO_PRESENTATION = `<div class="fbox hint"><h3>Pas encore de présentation</h3>
@@ -50,17 +47,18 @@ const NO_PRESENTATION = `<div class="fbox hint"><h3>Pas encore de présentation<
 // Fills `el` with the sheet; resolves once the presentation and its diagrams are drawn.
 export async function renderFiche(el, p, { dark }) {
   const pres = presentationOf(p.id);
+  const lead = pres?.summary ?? p.description; // one summary, the presentation's when written
   el.innerHTML = `<div class="fiche-head" style="--c:${stageOf(p.stage).c}">
       <span class="kicker">Fiche projet</span><h1>${esc(p.name)}</h1>
-      ${p.description ? `<p class="lead">${esc(p.description)}</p>` : ''}${links(p)}
+      ${lead ? `<p class="lead">${esc(lead)}</p>` : ''}${links(p)}
     </div>
-    ${facts(p)}${extras(p)}
+    ${facts(p)}${extras(p, Boolean(pres))}${pagesHtml(p)}
     <section class="prose fpres" id="fpres">${pres ? '<p class="muted">Chargement de la présentation…</p>' : NO_PRESENTATION}</section>
-    ${docList(p)}`;
+    ${annexesHtml(p)}`;
   if (!pres) return;
   const doc = await fetchDoc(p.id, pres.path);
   const box = el.querySelector('#fpres');
   renderInto(box, doc.text, { projectId: p.id, docPath: doc.path, known: new Set(docsOf(p.id).map(d => d.path)) });
-  box.querySelector('h1')?.remove(); // the sheet already shows the name
+  dropRenderedHead(box); // the sheet already shows the name and the summary
   await drawDiagrams(box, { dark });
 }

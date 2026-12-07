@@ -1,0 +1,61 @@
+/* Top of the page: the "À reprendre" tiles and the overview (figures, charts, stacks).
+   Loaded after styles.css; the files keep the order of the former single stylesheet. */
+
+/* ---------- À reprendre ---------- */
+#pickup { display: grid; gap: 10px; }
+#pickup:empty { display: none; }
+.picks { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+.pick { background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--c); border-radius: var(--radius); padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.pick .top { font-size: 12px; }
+.pick h3 { margin: 0; font-size: 14px; font-weight: 650; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pick p { margin: 0; font-size: 13px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pick .left { color: var(--muted); }
+.pick p b { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; margin-right: 6px; }
+.pick .actions { margin-top: auto; padding-top: 4px; }
+
+/* ---------- Vue d'ensemble ---------- */
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+.kpi .label { font-size: 12px; color: var(--muted); }
+.kpi .value { font-size: 28px; font-weight: 650; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1.2; margin-top: 2px; }
+.kpi .sub { font-size: 12px; color: var(--muted); }
+button.kpi { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; width: 100%; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+button.kpi:disabled { cursor: default; }
+button.kpi:not(:disabled):hover { border-color: var(--muted); }
+button.kpi[aria-pressed="true"] { border-color: var(--text); box-shadow: inset 0 0 0 1px var(--text); }
+.kpi.check:not(:disabled) .value { color: var(--bad); }
+.panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; min-width: 0; }
+.panel h3 { font-size: 13px; margin: 0 0 12px; font-weight: 600; display: flex; justify-content: space-between; gap: 8px; }
+.panel h3 span { color: var(--muted); font-weight: 450; }
+.panel.wide { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 6px 16px; flex-wrap: wrap; padding: 10px 16px; }
+.panel.wide h3 { margin: 0; flex: none; gap: 8px; }
+.panel.wide .stacks { flex: 1; min-width: 240px; }
+
+.bars { position: relative; height: 120px; margin: 18px 0 0 30px; display: flex; gap: 2px; align-items: stretch; border-bottom: 1px solid var(--line); }
+.bars .col { flex: 1; display: flex; align-items: flex-end; cursor: default; }
+.bars .col .b { width: 100%; background: var(--series-1); border-radius: 4px 4px 0 0; min-height: 0; position: relative; }
+.bars .col:hover .b { filter: brightness(1.12); }
+#overview.intro .bars .b { transform-origin: bottom; animation: grow .55s ease-out calc(var(--i) * 25ms) backwards; }
+@keyframes grow { from { transform: scaleY(0); } }
+.bars .col.nil .b { background: transparent; }
+/* Scale: dashed lines at the maximum and its half, figures in the left margin. */
+.bars .gl { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--line); font-size: 11px; color: var(--muted); pointer-events: none; }
+.bars .gl span { position: absolute; right: calc(100% + 6px); top: -6px; line-height: 1; font-variant-numeric: tabular-nums; }
+.xlabels { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin: 6px 0 0 30px; }
+
+.lbar { display: flex; gap: 2px; border-radius: 4px; overflow: hidden; height: 8px; }
+.lbar span { min-width: 2px; }
+.lbar.big { height: 14px; margin-bottom: 12px; }
+.legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+.legend li { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.legend li .name { flex: 1; }
+.legend li .v { font-variant-numeric: tabular-nums; color: var(--muted); }
+.legend .dot { border-radius: 2px; }
+
+.stacks { display: flex; flex-wrap: wrap; gap: 6px; }
+.schip { font: inherit; font-size: 12px; border: 1px solid var(--line); background: transparent; color: var(--text);
+  border-radius: 6px; padding: 2px 8px; cursor: pointer; display: inline-flex; gap: 5px; align-items: center; }
+.schip:hover { border-color: var(--muted); }
+.schip[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+.schip .n { opacity: .6; }

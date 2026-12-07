@@ -26,7 +26,7 @@ export function groupByCategory(list) {
 export function categoryButton(p) {
   const label = p.category ?? 'Choisir une catégorie';
   const tip = p.categoryGuessed ? (p.category ? 'Catégorie devinée d’après les tags. Cliquer pour choisir.' : 'Cliquer pour choisir une catégorie.') : 'Cliquer pour changer de catégorie.';
-  return `<button class="cat ${p.categoryGuessed ? 'guess' : ''}" data-act="category" ${tipAttr(tip)}>▤ ${esc(label)}</button>`;
+  return `<button class="cat ${p.categoryGuessed ? 'guess' : ''}" data-act="category" ${tipAttr(tip)}>${esc(label)}</button>`;
 }
 
 function listHtml(p) {

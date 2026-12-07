@@ -7,7 +7,7 @@ import { existsSync } from 'node:fs';
 import { expandHome } from './config.js';
 import { parseManifest } from './manifest.js';
 
-const MANIFEST_NAMES = ['project.yaml', 'project.yml'];
+export const MANIFEST_NAMES = ['project.yaml', 'project.yml'];
 export const SKIP_DIRS = new Set(['node_modules', 'dist', 'build', 'out', 'target', 'vendor', '.next', '.nuxt', '.venv', 'venv', '__pycache__']);
 
 async function findManifests(dir, depth) {
@@ -23,7 +23,7 @@ async function findManifests(dir, depth) {
   return nested.flat();
 }
 
-const idOf = key => crypto.createHash('sha1').update(key).digest('hex').slice(0, 10);
+export const idOf = key => crypto.createHash('sha1').update(key).digest('hex').slice(0, 10);
 const asList = v => (Array.isArray(v) ? v.map(String) : v ? [String(v)] : []);
 
 function normalize(m, dir, source) {
@@ -45,6 +45,8 @@ function normalize(m, dir, source) {
     netlify: m.netlify ?? null, // Netlify site name or ID, when the online URL does not tell
     vercel: m.vercel ?? null,   // Vercel project name or ID, idem
     next: asList(m.next),
+    constellation: m.constellation ? String(m.constellation) : null, // figure drawn in the page's sky
+    backup: m.backup === 'local' ? 'local' : null, // 'local' = no remote on purpose, not an alert
     preview: m.preview ?? null, // false = no preview; string = project image to show
     dir: dir ?? null,
     error: null,

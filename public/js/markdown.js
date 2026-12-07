@@ -48,8 +48,11 @@ function rewrite(root, projectId, docPath, known) {
 }
 
 // Wide tables scroll on their own instead of widening the page.
+// A table with an empty header (`| | |`) is a label/value table: no header row, labels kept on one line.
 function wrapTables(root) {
   for (const t of root.querySelectorAll('table')) {
+    const head = t.querySelector('thead');
+    if (head && !head.textContent.trim()) { head.remove(); t.classList.add('kv'); }
     const w = document.createElement('div');
     w.className = 'table-wrap';
     t.replaceWith(w);

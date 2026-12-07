@@ -19,6 +19,11 @@ export const stageOf = s => STAGES[norm(s)] ?? { label: s || '—', c: 'var(--mu
 
 export const portTaken = p => !!(state.status[p.id]?.portOpen && state.status[p.id]?.portOwner === 'other');
 export const isRunning = p => !!(state.status[p.id]?.managed || (state.status[p.id]?.portOpen && !portTaken(p)));
+// Up = it answers: started by the dashboard and its port open, or running from elsewhere.
+export function isUp(p) {
+  const s = state.status[p.id] ?? {};
+  return s.managed ? !s.stale && (!p.port || !!s.portOpen) : !!s.portOpen && !portTaken(p);
+}
 export const lastCommitTime = p => (p.git?.lastCommit ? new Date(p.git.lastCommit.date).getTime() : 0);
 export const daysSince = p => (lastCommitTime(p) ? (Date.now() - lastCommitTime(p)) / DAY : null);
 
@@ -30,14 +35,26 @@ export function heat(p) {
   return { k: 'serious', l: `Dormant · ${Math.floor(d)} j` };
 }
 
+const STALE_DAYS = 7; // unsaved work older than this is an alert, younger is work in progress
+const NO_REMOTE_TIP = 'Les commits n’existent que sur ce Mac. Si le disque lâche, ils sont perdus.<br>Ex. : <b>gh repo create --private --source . --push</b><br><br>Projet volontairement local ? Réglages › Sauvegarde.';
+
+// Days since the oldest uncommitted change, 0 when the work tree is clean.
+const dirtyDays = g => (g.dirty && g.sync?.dirtySince ? (Date.now() - new Date(g.sync.dirtySince)) / DAY : 0);
+
+// Backup state. k: 'serious' | 'warning' = work at risk (an alert), 'note' = worth knowing, 'ok'.
+// dirty: true when the label already tells about the uncommitted changes.
 export function syncState(p) {
   if (!p.dir || isArchived(p)) return null;
   const g = p.git;
   if (!g) return { k: 'serious', l: 'Pas de git', tip: 'Rien n’est versionné : aucun historique, aucune sauvegarde.' };
-  if (!g.sync?.hasRemote) return { k: 'serious', l: 'Aucun remote', tip: 'Les commits n’existent que sur ce Mac. Si le disque lâche, ils sont perdus.<br>Ex. : <b>gh repo create --private --source . --push</b>' };
-  if (g.sync.unpushed > 0) return { k: 'warning', l: `${g.sync.unpushed} commit${g.sync.unpushed > 1 ? 's' : ''} non poussé${g.sync.unpushed > 1 ? 's' : ''}`, tip: 'Présents sur aucune branche distante (état au dernier fetch).' };
-  const days = g.dirty && g.sync.dirtySince ? (Date.now() - new Date(g.sync.dirtySince)) / DAY : 0;
-  if (days >= 7) return { k: 'warning', l: `Modifs non commitées depuis ${Math.floor(days)} j`, tip: `${g.dirty} fichier${g.dirty > 1 ? 's' : ''} modifié${g.dirty > 1 ? 's' : ''} hors de tout commit.` };
+  const localOnly = !g.sync?.hasRemote && p.backup === 'local';
+  if (!g.sync?.hasRemote && !localOnly) return { k: 'serious', l: 'Aucun remote', tip: NO_REMOTE_TIP };
+  const unpushed = g.sync?.unpushed ?? 0, days = dirtyDays(g);
+  const toPush = `${unpushed} à pousser`;
+  if (unpushed > 0 && (daysSince(p) ?? 0) >= STALE_DAYS) return { k: 'warning', l: toPush, tip: `Commits présents sur aucune branche distante, et plus rien depuis ${Math.floor(daysSince(p))} j (état au dernier fetch).` };
+  if (days >= STALE_DAYS) return { k: 'warning', dirty: true, l: `Modifs depuis ${Math.floor(days)} j`, tip: `${g.dirty} fichier${g.dirty > 1 ? 's' : ''} modifié${g.dirty > 1 ? 's' : ''} hors de tout commit.` };
+  if (unpushed > 0) return { k: 'note', l: toPush, tip: 'Commits récents, présents sur aucune branche distante (état au dernier fetch).' };
+  if (localOnly) return { k: 'note', l: 'Local uniquement', tip: 'Projet déclaré sans dépôt distant (Réglages › Sauvegarde).' };
   return { k: 'ok' };
 }
 

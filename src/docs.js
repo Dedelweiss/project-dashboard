@@ -4,6 +4,8 @@
 import path from 'node:path';
 import { readFile, readdir, stat } from 'node:fs/promises';
 import { SKIP_DIRS } from './discovery.js';
+import { listTitle, summaryOf, updatedOn, frontValue } from './doc-header.js';
+import { annexOf } from './doc-pages.js';
 
 // Folders read in depth; elsewhere only the root files and the READMEs one level down.
 const DOC_DIRS = new Set(['docs', 'doc', 'documentation', 'spec', 'specs', 'marketing', 'commercial', 'business', 'design']);
@@ -11,9 +13,11 @@ const DOC_DIRS = new Set(['docs', 'doc', 'documentation', 'spec', 'specs', 'mark
 const IGNORED = new Set(['claude.md', 'agents.md', '.reprise.md', 'changelog.md', 'license.md', 'code_of_conduct.md', 'contributing.md']);
 const MAX_DEPTH = 3, MAX_DOCS = 100, MAX_SIZE = 2 * 1024 * 1024;
 
-export const DOC_TYPES = ['Présentation', 'Cahier des charges', 'Marketing', 'Commercial', 'Design', 'Technique', 'Autres'];
+export const DOC_TYPES = ['Présentation', 'Cahier des charges', 'Marketing', 'Commercial', 'Design', 'Feuille de route', 'Technique', 'Suivi', 'Autres'];
 const TYPE_WORDS = [
   ['Présentation', /\bpresentation\b/],
+  ['Suivi', /\brevue\b|\breprise\b|journal de bord/],
+  ['Feuille de route', /feuille de route|roadmap|jalons/],
   ['Cahier des charges', /cahier|\bcdc\b|spec|exigence|besoin|fonctionnel|requirement|brief/],
   ['Marketing', /marketing|persona|pitch|positionnement|communication|seo|landing|reseaux|social/],
   ['Commercial', /commercial|vente|devis|tarif|pricing|prix|offre|sales|prospect|client/],
@@ -69,7 +73,11 @@ export async function listDocs(dir) {
       const st = await stat(path.join(dir, rel));
       if (st.size > MAX_SIZE) return null;
       const text = await readFile(path.join(dir, rel), 'utf8');
-      return { path: rel, title: docTitle(rel, text), type: docType(rel, text), at: st.mtime.toISOString() };
+      const doc = { path: rel, title: listTitle(rel, docTitle(rel, text)), type: docType(rel, text), annex: frontValue(text, 'annexe') };
+      return {
+        ...doc, of: annexOf(doc), // the standard page this document is an annex of (null for a page)
+        summary: summaryOf(text), updated: updatedOn(text), status: frontValue(text, 'statut'), at: st.mtime.toISOString(),
+      };
     } catch { return null; }
   }));
   const rank = t => (DOC_TYPES.includes(t) ? DOC_TYPES.indexOf(t) : DOC_TYPES.length - 1.5);

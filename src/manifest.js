@@ -47,3 +47,4 @@ export function parseManifest(text) {
   for (const k of Object.keys(out)) if (Array.isArray(out[k]) && !out[k].length) out[k] = null;
   return out;
 }
+

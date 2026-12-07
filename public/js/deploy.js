@@ -1,6 +1,7 @@
 // Last deployment on the host (Netlify / Vercel): badge and link of a card.
 
 import { esc, ago, safeUrl } from './util.js';
+import { icon } from './icons.js';
 
 const NAMES = { netlify: 'Netlify', vercel: 'Vercel' };
 const TOKEN_HELP = {
@@ -33,5 +34,5 @@ export function deployBadge(d) {
 
 export function deployLink(d) {
   const url = safeUrl(d?.url);
-  return url ? `<a class="btn ghost" href="${esc(url)}" target="_blank" rel="noopener">Déploiement ↗</a>` : null;
+  return url ? `<a class="btn tool" href="${esc(url)}" target="_blank" rel="noopener">${icon('rocket')}Déploiement</a>` : null;
 }

@@ -5,9 +5,13 @@ import { esc, tipAttr, whole, weekLabel } from './util.js';
 import { state } from './state.js';
 import { isArchived } from './model.js';
 
-export const syncHtml = st => !st ? '' : st.k === 'ok'
-  ? `<span class="sync-ok" ${tipAttr('Tout est commité et poussé (état au dernier fetch).')}>☁ à jour</span>`
-  : `<span class="heat ${st.k}" ${tipAttr(st.tip)}><span class="dot"></span>${esc(st.l)}</span>`;
+// Backup state: alerts get a coloured dot, notes and "up to date" stay quiet.
+export function syncHtml(st) {
+  if (!st) return '';
+  if (st.k === 'ok') return `<span class="sync-ok" ${tipAttr('Tout est commité et poussé (état au dernier fetch).')}>à jour</span>`;
+  if (st.k === 'note') return `<span class="sync-note" ${tipAttr(st.tip)}>${esc(st.l)}</span>`;
+  return `<span class="heat ${st.k}" ${tipAttr(st.tip)}><span class="dot"></span>${esc(st.l)}</span>`;
+}
 export const heatHtml = h => (h ? `<span class="heat ${h.k}"><span class="dot"></span>${esc(h.l)}</span>` : '');
 
 // The 7 most used languages (all projects) get a fixed slot;

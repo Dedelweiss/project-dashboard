@@ -17,6 +17,8 @@ online: https://fonte.vercel.app   # version en ligne (optionnel)
 # netlify: mon-site   # dernier déploiement : nom du site Netlify, si l'URL en ligne ne le dit pas
 # vercel: mon-projet  # idem pour un projet Vercel (domaine personnalisé…)
 # repo: https://github.com/moi/fonte   # sinon déduit du remote git
+# constellation: ours  # figure du projet dans le ciel du dashboard (ours, bière, chat, loupe, clap, coupe, cube, palette…), sinon devinée
+# backup: local       # projet volontairement sans dépôt distant : plus d'alerte « Aucun remote »
 
 next:                     # 2-3 items max, sinon ça ne sera jamais à jour
   - Équilibrer la courbe 1950-2000

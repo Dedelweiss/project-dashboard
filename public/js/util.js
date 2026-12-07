@@ -26,5 +26,12 @@ export function toast(msg) {
   clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 3500);
 }
 
+// JSON of a GET; throws on an error answer, so that an error body is never taken for data.
+export async function getJson(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(await apiError(r));
+  return r.json();
+}
+
 // Error message of a failed API answer.
-export const apiError = async r => (await r.json().catch(() => ({}))).error || 'Erreur';
+export async function apiError(r) { return (await r.json().catch(() => ({}))).error || 'Erreur'; }

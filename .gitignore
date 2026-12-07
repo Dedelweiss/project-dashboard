@@ -7,3 +7,7 @@ node_modules/
 *.log
 # Personal categories (created by the dashboard)
 categories.json
+.running.json
+# Secrets
+.env*
+!.env.example

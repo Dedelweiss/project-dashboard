@@ -1,12 +1,15 @@
 // Side panel of the docs page: full-text search, type filter, projects and their documents.
 
 import { esc, norm } from './util.js';
-import { activeProjects, archivedProjects, docsOf, typeCounts, project } from './docs-data.js';
+import { activeProjects, archivedProjects, docsOf, typeCounts, project, pagesOf } from './docs-data.js';
+
+const pagesDone = id => { const pages = pagesOf(id); return pages.length ? `${pages.filter(pg => pg.state !== 'missing').length}/${pages.length}` : ''; };
 
 const link = (p, f) => `?p=${p}${f ? `&f=${encodeURIComponent(f)}` : ''}`;
 
+// Annexes are indented under their page.
 function docItem(d, pid, current) {
-  return `<a href="${link(pid, d.path)}" data-go="${pid}" data-f="${esc(d.path)}" aria-current="${current.p === pid && current.f === d.path}">
+  return `<a class="${d.of ? 'annex' : ''}" href="${link(pid, d.path)}" data-go="${pid}" data-f="${esc(d.path)}" aria-current="${current.p === pid && current.f === d.path}">
     <span class="t">${esc(d.title)}</span><span class="p">${esc(d.type)}</span></a>`;
 }
 
@@ -17,7 +20,7 @@ function projectItem(p, view) {
   const open = type || current.p === p.id;
   return `<div class="dproj">
     <a class="pname" href="${link(p.id)}" data-go="${p.id}" aria-current="${current.p === p.id && !current.f}">
-      <span>${esc(p.name)}</span><span class="n">${docsOf(p.id).length || ''}</span></a>
+      <span>${esc(p.name)}</span><span class="n" title="Pages standard présentes">${pagesDone(p.id)}</span></a>
     ${open && docs.length ? `<div class="pdocs">${docs.map(d => docItem(d, p.id, current)).join('')}</div>` : ''}
   </div>`;
 }

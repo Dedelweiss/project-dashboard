@@ -1,12 +1,14 @@
 // Docs page: home (every project), project sheet (?p=), document (?p=&f=), search and type filter.
 
-import { $, esc, ago, toast } from './util.js';
-import { loadAll, project, docsOf, fetchDoc, searchDocs } from './docs-data.js';
+import { $, esc, toast } from './util.js';
+import { loadAll, project, docsOf, fetchDoc, searchDocs, createPage } from './docs-data.js';
 import { navHtml } from './docs-nav.js';
 import { homeHtml } from './docs-home.js';
 import { renderFiche } from './docs-fiche.js';
 import { renderInto, drawDiagrams } from './markdown.js';
 import { exportPdf, downloadMarkdown } from './docs-export.js';
+import { renderSky, initSky } from './sky.js';
+import { docHeadHtml, dropRenderedHead } from './docs-header.js';
 
 const printMode = new URLSearchParams(location.search).get('print') === '1';
 const dark = () => !printMode && matchMedia('(prefers-color-scheme: dark)').matches;
@@ -22,9 +24,9 @@ function tools(kind) {
 async function showDoc(p, path) {
   const doc = view.doc = await fetchDoc(p.id, path);
   document.title = `${doc.title} · ${p.name}`;
-  $('#dmain').innerHTML = `<div class="dmeta"><a href="?p=${p.id}" data-go="${p.id}">${esc(p.name)}</a><span class="dtype">${esc(doc.type)}</span>
-    <span class="mono">${esc(doc.path)}</span><span>modifié ${ago(doc.at)}</span></div><article class="prose" id="doc"></article>`;
+  $('#dmain').innerHTML = `${docHeadHtml(p, doc)}<article class="prose" id="doc"></article>`;
   renderInto($('#doc'), doc.text, { projectId: p.id, docPath: doc.path, known: new Set(docsOf(p.id).map(d => d.path)) });
+  dropRenderedHead($('#doc'));
   await drawDiagrams($('#doc'), { dark: dark() });
 }
 
@@ -71,7 +73,20 @@ function onSearch(value) {
 
 const closeNavOnPhone = () => { if (matchMedia('(max-width: 820px)').matches) $('#dside').open = false; };
 
+// A missing standard page: written from its model in the project, then opened.
+async function onCreate(button) {
+  button.disabled = true;
+  try {
+    const path = await createPage(view.current.p, button.dataset.create);
+    await loadAll();
+    toast(`${path} créé à partir du modèle`);
+    go(view.current.p, path);
+  } catch (err) { toast(err.message); button.disabled = false; }
+}
+
 function onClick(e) {
+  const c = e.target.closest('button[data-create]');
+  if (c) { onCreate(c); return; }
   const t = e.target.closest('[data-type]');
   if (t) { view.type = t.dataset.type; if (!view.current.f) go(view.type ? null : view.current.p, null); else drawNav(); return; }
   const a = e.target.closest('a[data-go], a[data-doc]');
@@ -86,7 +101,7 @@ function initEvents() {
   $('#dq').addEventListener('input', e => onSearch(e.target.value));
   $('#dpdf').addEventListener('click', () => {
     const p = project(view.current.p);
-    exportPdf(p.id, view.current.f, view.doc ? view.doc.title : `${p.name} - Fiche projet`);
+    exportPdf(p.id, view.current.f, view.doc ? `${p.name} - ${view.doc.title}` : `${p.name} - Fiche projet`);
   });
   $('#dmd').addEventListener('click', () => view.doc && downloadMarkdown(view.doc));
   $('#dprint').addEventListener('click', () => print());
@@ -97,8 +112,10 @@ if (printMode) document.body.classList.add('print');
 if (matchMedia('(max-width: 820px)').matches) $('#dside').open = false;
 readUrl();
 initEvents();
+initSky();
 loadAll()
   .then(render)
+  .then(renderSky)
   .then(() => { document.body.dataset.ready = '1'; })
   .catch(err => {
     document.body.dataset.ready = 'error';
