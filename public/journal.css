@@ -1,0 +1,42 @@
+/* Journal page and the "Quoi de neuf" block of "Aujourd'hui". */
+
+.j-main { max-width: 820px; margin: 0 auto; padding: var(--space-6) var(--space-5) var(--space-8); display: flex; flex-direction: column; gap: var(--space-4); }
+.j-main .page-title { margin: 0; }
+.j-intro { margin: 0; font-size: 17px; line-height: 1.5; }
+.j-main .toolbar { gap: var(--space-4); }
+.j-main .sort input[type="checkbox"] { margin: 0 var(--space-1) 0 0; }
+
+.j-day { border-top: 1px solid var(--line-strong); padding-top: var(--space-4); margin-top: var(--space-4); display: flex; flex-direction: column; gap: var(--space-5); }
+.j-day > h2 { margin: 0; font-size: 34px; line-height: 1; }
+.j-meta { margin: 0; display: flex; align-items: baseline; gap: var(--space-2); font-weight: 500; }
+.j-meta a { text-decoration: none; }
+.j-new { padding: var(--space-0) var(--space-2); border: 1px solid var(--line-strong); border-radius: var(--radius-2); font-size: 11px; font-weight: 400; color: var(--text); }
+
+.j-post { display: flex; flex-direction: column; gap: var(--space-2); }
+.j-post h3 { margin: 0; font-size: 28px; line-height: 1.1; }
+.j-post .prose { font-size: 16px; line-height: 1.6; }
+.j-post .prose > :first-child { margin-top: 0; }
+.j-post .prose > :last-child { margin-bottom: 0; }
+
+.j-entry { display: flex; flex-direction: column; gap: var(--space-1); }
+.j-facts { margin: 0; line-height: 1.5; }
+.j-docs { margin: 0; padding-left: var(--space-5); line-height: 1.6; }
+.j-commits { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--space-1); line-height: 1.45; }
+.j-more summary { cursor: pointer; color: var(--muted); font-size: 13px; width: fit-content; }
+.j-more .j-commits { margin-top: var(--space-1); }
+
+/* ---------- "Quoi de neuf" on "Aujourd'hui" ---------- */
+#news:not(:empty) { display: flex; flex-direction: column; gap: var(--space-2); }
+#news h2 { margin: 0; font-size: 26px; }
+#news p { margin: 0; line-height: 1.5; }
+#news ul { margin: 0; padding: 0; list-style: none; }
+#news li { display: grid; grid-template-columns: 1fr auto; gap: 0 var(--space-3); padding: var(--space-2) 0; border-bottom: 1px solid var(--line); }
+#news li a { text-decoration: none; font-weight: 500; }
+#news li .what { grid-column: 1 / -1; color: var(--muted); line-height: 1.45; overflow-wrap: anywhere; }
+#news li.fresh .what { color: var(--text); }
+#news li.fresh a::after { content: "nouveau"; margin-left: var(--space-2); padding: var(--space-0) var(--space-2); border: 1px solid var(--line-strong); border-radius: var(--radius-2); font-family: var(--mono); font-size: 11px; font-weight: 400; }
+#news .all { width: fit-content; }
+
+/* The count of new items beside "Journal" in the header. */
+#journal-link .n { margin-left: var(--space-1); font-family: var(--mono); font-size: 12px; color: var(--muted); }
+#journal-link .n:empty { display: none; }

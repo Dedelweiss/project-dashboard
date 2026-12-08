@@ -1,33 +1,30 @@
 # Passation
 
 ## Objectif
-Dashboard local de tous les projets perso (http://localhost:4321/) : lancer, suivre, documenter. Dernière évolution : voir dans quels projets chaque langage est utilisé.
+Dashboard local de tous les projets perso (http://localhost:4321/) : lancer, suivre, documenter. Dernière évolution : un Journal des nouveautés, façon blog, pour rendre le dashboard plus vivant.
 
 ## État actuel
-- Panneau « Langages » (Tous les projets → Statistiques) : chaque langage affiche son nombre de projets et se déplie en liste (projet, part du langage dans le projet, lignes). « Autre » nomme les petits langages par projet. L'ouverture survit au rafraîchissement auto.
-- Vérifié dans Chrome en bureau, thème sombre. 58 tests passent.
-- Playwright MCP installé en global (version figée 0.0.86, sans fenêtre, `--snapshot-mode none`) ; chargé seulement à partir de la prochaine session.
+- Branche `journal` (partie de `ui-focus-and-scale`, elle-même pas encore fusionnée dans `main`). **Rien de commité** : tout est dans l'arbre de travail, doc mise à jour par `doc-projet`, 62 tests passent.
+- Page `/journal.html` : fil par jour sur 60 jours (billets de `docs/journal.md` en tête, puis par projet : nouveau projet, changement de stade, docs créées en liens, nombre de docs mises à jour, 3 premiers commits, le reste replié). Filtre par projet et « Billets seulement ».
+- Sur « Aujourd'hui », bloc « Quoi de neuf » (5 dernières nouveautés) et compteur à côté de « Journal » dans l'en-tête. « Nouveau » = plus récent que la dernière visite du journal (`localStorage.journalSeen`, 7 jours par défaut).
+- Vérifié dans Playwright : bureau en clair et en sombre, téléphone 390 px sans débordement, aucune erreur console. Serveur redémarré.
 
 ## Fichiers clés
-- `public/js/lang-usage.js` : regroupement par langage (`languageUsage`), légende dépliable, mémoire des langages ouverts.
-- `public/js/overview.js` : vue d'ensemble, appelle `languageLegend`.
-- `public/overview.css` : styles `.lang-legend`, `.lang-projects`.
-- `test/lang-usage.test.js`.
-- Hors projet : `~/.claude/rules/best-practices.md` (leçons par sujet, chargé chaque session), `~/.claude/CLAUDE.md`.
+- `src/journal.js` (git : `parseLog`, `parseStages`, `buildEntries`, cache 60 s), `src/journal-posts.js` (`## AAAA-MM-JJ Titre`), `src/journal-routes.js` (`GET /api/journal`).
+- `public/js/journal-feed.js` (données, formulations, HTML partagé), `journal-page.js`, `today-news.js`, `public/journal.css`, `public/journal.html`.
+- `templates/journal.template.md`, `docs/journal.md` (2 premiers billets), `test/journal.test.js`.
+- Hors projet : `~/.claude/agents/doc-projet.md` (étape 5 : écrire un billet par évolution visible), `~/.claude/rules/best-practices.md`.
 
 ## Derniers changements
-- Fonctionnalité langages par projet (purement front : `/api/stats` donnait déjà les lignes par langage et par projet).
-- `~/.claude` : règle de nommage élargie (tout en anglais sauf le texte lu), fichier `best-practices.md`, outils Playwright `browser_run_code_unsafe` et `browser_file_upload` interdits.
-- `~/.zshrc` ligne 128 : export de `ANTHROPIC_API_KEY` mis en commentaire (Jarvis a ses propres clés dans ses `.env` et les secrets Supabase).
+- Fonctionnalité Journal (ci-dessus) ; lien Journal dans l'en-tête de index.html et docs.html ; `journal.html` ajouté à la liste blanche de `src/http.js`.
 
 ## Tentatives ratées et pistes écartées
-- `innerText` vide sur les listes : elles étaient dans le `<details class="stats-fold">` fermé ; utiliser `textContent` ou ouvrir le pli.
-- Colonnes désalignées : `.legend li` est en flex, le `<details>` rétrécissait ; `li` passé en `display: block`.
-- Agent `ux` laissé sur `capture.py` (moins coûteux que Playwright pour des captures sans clic).
+- git-cliff / conventional-changelog écartés : ils exigent des commits « conventional » et produisent un CHANGELOG pour développeurs ; lire `git log` suffit.
+- Pas d'accent orange pour « nouveau » : réservé au projet sélectionné et à ce qui tourne (`docs/design.md`).
+- HANDOFF.md et REVUE.md exclus des docs « mises à jour » (bruit de chaque session).
 
 ## Prochaines étapes
-1. Fait le 08/12, branche `ui-focus-and-scale` (2 commits, à fusionner dans `main`) : focus conservé (`public/js/paint.js`), débordement au téléphone, espacements de la vue d'ensemble ; puis tous les écarts et rayons passés à l'échelle de `~/.claude/rules/spacing-shape.md` (variables `--space-*`, `--radius-*` dans `styles.css`). Reste : tri du tableau au clavier ; tableau qui déborde entre 1100 et ~1400 px ; redémarrer le serveur (lancé le 20/11 : 404 sur polices et favicon) ; lancer stylelint-scales (commande dans la règle, refusée en mode automatique).
-2. Décision en attente : reformuler la règle de facturation du `CLAUDE.md` global (pas de surcoût team ; clé API perso prépayée permise pour mes applis, dans leur `.env`).
-3. Option : filtrer le tableau par langage (comme les stacks, `state.stackFilter` dans `public/js/filters.js`).
-4. Option : restructuration à part pour passer en anglais les noms encore en français (agents `doc-projet`, `utilisateur` ; docs `cahier-des-charges.md`, `feuille-de-route.md`), avec modèles, hook `docs_gate` et `/revue`.
-5. Option : mettre `~/.claude` sous git.
+1. Commiter sur `journal` (à valider par Lucas), puis fusionner `ui-focus-and-scale` et `journal` dans `main`.
+2. Option : regrouper dans « Quoi de neuf » les lignes d'un même projet le même jour (aujourd'hui, Dashboard projets peut y apparaître 3 fois).
+3. Option : écrire un `docs/journal.md` pour les autres projets (doc-projet le fera à la prochaine évolution de chacun).
+4. Reste de la session précédente : tri du tableau au clavier ; stylelint-scales ; règle de facturation du `CLAUDE.md` global à reformuler.

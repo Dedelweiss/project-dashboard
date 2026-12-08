@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { shellQuote, claudeCommand, terminalScript } from '../src/terminal.js';
+import { shellQuote, claudeCommand, terminalScript, inFolder } from '../src/terminal.js';
 
 const tricky = `/tmp/l'atelier "projets" $(rm -rf x) é`;
 
@@ -20,4 +20,8 @@ test('the AppleScript compiles and carries the exact command', { skip: process.p
   execFileSync('osacompile', ['-e', script, '-o', '/dev/null']);
   const back = execFileSync('osascript', ['-e', `return ${script.match(/do script (".*")/)[1]}`]).toString().trimEnd();
   assert.equal(back, claudeCommand(tricky));
+});
+
+test('a backup command runs in the quoted project folder', () => {
+  assert.equal(inFolder(tricky, 'git push --all -u origin'), `cd ${shellQuote(tricky)} && git push --all -u origin`);
 });

@@ -25,7 +25,7 @@ Un développeur qui mène de nombreux projets personnels perd le fil : quel proj
 | Détection « en cours » | Port testé toutes les 2 secondes. | indispensable | fait |
 | Ouvrir | Version locale, version en ligne, éditeur (`vscode`, `cursor`, `windsurf`), Claude Code dans Terminal (macOS). | indispensable | fait |
 | État git | Branche, dernier commit, fichiers modifiés, lien vers le dépôt. | indispensable | fait |
-| Sauvegarde et guide de sauvegarde | Alertes « Pas de git », « Aucun remote », commits non poussés, modifications de plus de 7 jours ; commande à copier pour chaque cas. | indispensable | fait |
+| Sauvegarde et guide de sauvegarde | Alertes « Pas de git », « Aucun remote », commits non poussés, modifications de plus de 7 jours ; commande à copier d'un clic pour chaque cas ; « Lancer dans Terminal » pour les cas sans décision (push, création du dépôt distant). | indispensable | fait |
 | En ligne et déploiements | Adresse en ligne vérifiée chaque minute (404/410 = « Introuvable ») ; dernier déploiement en production Netlify ou Vercel. | utile | fait |
 | Vue « Aujourd'hui » | Bandeau de crêtes (une par projet, d'après les commits des 12 semaines), date et phrase de résumé, « Reprendre là où j'en étais », autres projets par stade, « À mettre à l'abri ». | indispensable | fait |
 | Vue « Tous les projets » | Tableau triable (projet, stade, 12 semaines, dernier commit, non sauvegardé, suite prévue, actions) avec menu ⋯ ; vue mémorisée, `/#tous` et `/#aujourdhui`. | indispensable | fait |

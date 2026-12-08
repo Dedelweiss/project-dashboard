@@ -8,7 +8,7 @@ import { brokenPage } from './broken-page.js';
 
 const PUBLIC_DIR = path.join(ROOT, 'public');
 // Closed list of servable paths: the pages, their stylesheets, JS modules, vendored libraries and fonts (no traversal possible).
-const STATIC = /^\/(?:[a-z0-9-]+\.css|docs\.html|favicon\.svg|js\/[a-z0-9-]+\.js|vendor\/[a-z0-9-]+\.js|vendor\/fonts\/[a-z0-9-]+\.woff2)$/;
+const STATIC = /^\/(?:[a-z0-9-]+\.css|docs\.html|journal\.html|favicon\.svg|js\/[a-z0-9-]+\.js|vendor\/[a-z0-9-]+\.js|vendor\/fonts\/[a-z0-9-]+\.woff2)$/;
 const STATIC_TYPES = { '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.html': 'text/html; charset=utf-8', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
 
 export function send(res, code, body, type = 'application/json; charset=utf-8') {

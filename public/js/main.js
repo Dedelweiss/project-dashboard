@@ -20,6 +20,7 @@ import { initBackupGuide } from './backup-guide.js';
 import { initShortcuts } from './shortcuts.js';
 import { icon } from './icons.js';
 import { trackLanguageToggles } from './lang-usage.js';
+import { initNews } from './today-news.js';
 
 const EXTERNAL_STOP = 'Ce projet a été lancé en dehors du dashboard (terminal, éditeur…). L’arrêter quand même ?';
 
@@ -116,6 +117,7 @@ initTheme();
 initGroups();
 initBackupGuide();
 initShortcuts();
+initNews();
 initServerState(refresh);
 // #tous opens "Tous les projets" and #aujourdhui "Aujourd'hui" (bookmarkable); otherwise the last view used.
 try { state.view = location.hash === '#tous' ? 'table' : location.hash === '#aujourdhui' ? 'today' : localStorage.getItem('view') === 'table' ? 'table' : 'today'; state.group = !!localStorage.getItem('group'); state.hidePanels = !!localStorage.getItem('hidePanels');

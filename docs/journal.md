@@ -1,0 +1,25 @@
+---
+type: Suivi
+maj: 2026-12-08
+---
+# Journal
+
+> Les nouveautés du dashboard, la plus récente en haut. Il les affiche lui-même dans son Journal et dans « Quoi de neuf ».
+
+## 2026-12-08 Guide de sauvegarde : copier d'un clic, lancer dans Terminal
+
+Dans le guide de sauvegarde, un clic sur le texte de la commande la copie ; le bouton « Copier la commande » a disparu. Un nouveau bouton « Lancer dans Terminal » apparaît pour les seuls cas sans décision : commits non poussés (`git push --all -u origin`) et absence de dépôt distant (`gh repo create <dossier> --private --source . --push`). Les commits passent toujours par « Ouvrir dans Claude ».
+
+Le tableau « Tous les projets » ne déborde plus à droite, et le contour orange des lignes et des cartes « Aujourd'hui » n'apparaît plus qu'au clavier.
+
+## 2026-12-08 Un journal des nouveautés
+
+Le dashboard a maintenant une page **Journal** (dans l'en-tête, à côté de Docs) : jour par jour, ce qui a bougé dans chaque projet, avec les commits, les docs créées ou mises à jour, les changements de stade et les nouveaux projets, lus dans git.
+
+Quand un projet a un fichier `docs/journal.md`, ses billets passent en tête de leur journée : c'est là qu'on explique un changement en français, pour quelqu'un qui n'a pas lu les commits. L'agent `doc-projet` en écrit un à chaque évolution visible.
+
+Sur « Aujourd'hui », le bloc **Quoi de neuf** reprend les cinq dernières nouveautés, et le nombre à côté de « Journal » compte ce qui est arrivé depuis la dernière lecture.
+
+## 2026-12-08 Les langages projet par projet
+
+Dans « Tous les projets », sous Statistiques, chaque langage se déplie pour montrer les projets qui l'utilisent, avec sa part dans chacun et son nombre de lignes.

@@ -4,7 +4,7 @@
 #table-view { display: flex; flex-direction: column; gap: var(--space-5); }
 .page-title { margin: 0; font-size: 56px; line-height: 1; letter-spacing: -.02em; }
 .page-title small { font-family: var(--mono); font-size: 13px; letter-spacing: 0; color: var(--muted); margin-left: var(--space-2); }
-.tablewrap { position: relative; border-top: 1px solid var(--line-strong); } /* keeps the absolute .sr labels inside the scroll box */
+.tablewrap { position: relative; overflow-x: auto; border-top: 1px solid var(--line-strong); } /* relative: keeps the absolute .sr labels inside the scroll box */
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
 th, td { text-align: left; padding: var(--space-3); border-bottom: 1px solid var(--line); vertical-align: top; white-space: nowrap; }
 th:first-child, td:first-child { padding-left: 0; }
@@ -14,9 +14,10 @@ th[data-sort] { cursor: pointer; user-select: none; }
 th[data-sort]:hover { color: var(--text); }
 td.name a { font-weight: 600; text-decoration: none; }
 td.name .badges { margin-top: var(--space-1); font-size: 12px; }
-td.wrap { white-space: normal; max-width: 300px; line-height: 1.4; }
-td.next { min-width: 240px; }
-td .clip { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 280px; }
+/* The two text columns share what the others leave: max-width 0 stops their text from setting the table's width. */
+td.wrap { white-space: normal; width: 24%; max-width: 0; line-height: 1.4; }
+td.next { min-width: 160px; }
+td .clip { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 td.act { text-align: right; }
 td.act .actions { justify-content: flex-end; flex-wrap: nowrap; }
 tr.grow th { font-family: var(--serif); font-size: 22px; font-weight: 400; color: var(--text); padding-top: var(--space-5); }
@@ -25,7 +26,7 @@ tr.grow th { font-family: var(--serif); font-size: 22px; font-weight: 400; color
 /* The statistics of the former overview, folded under the table. */
 .stats-fold > summary { cursor: pointer; color: var(--muted); padding: var(--space-2) 0; }
 .stats-fold[open] > summary { margin-bottom: var(--space-3); }
-@media (max-width: 1100px) { .tablewrap { overflow-x: auto; } table { min-width: 1000px; } }
+@media (max-width: 1100px) { table { min-width: 1000px; } }
 
 .empty { text-align: center; color: var(--muted); padding: var(--space-8) var(--space-5); border: 1px dashed var(--line); border-radius: var(--radius-4); }
 .empty code { background: var(--chip); padding: var(--space-0) var(--space-2); border-radius: var(--radius-2); }

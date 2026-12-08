@@ -15,13 +15,15 @@ import { readNotes, addNote } from './notes.js';
 import { readCategories, categoryOf, setCategory, addCategory, deleteCategory } from './categories.js';
 import { PREVIEW_DIR, chromeFound, previewSource, retryCapture, autoPreview, previewState } from './previews.js';
 import { send, readBody, serveStatic } from './http.js';
-import { openClaude } from './terminal.js';
+import { openClaude, runBackup } from './terminal.js';
+import { runnableBackup } from '../public/js/backup-commands.js';
 import { listDocs } from './docs.js';
 import { docList, docRead, docPdf, docFile, allDocs, docSearch, docPageCreate } from './doc-routes.js';
 import { untracked, addUntracked } from './untracked-routes.js';
 import { getManifest, saveManifest } from './manifest-routes.js';
 import { health, restart } from './health-routes.js';
 import { listGroups, startGroup, stopAll } from './group-routes.js';
+import { journal } from './journal-routes.js';
 
 const ID = '([a-f0-9]{10})';
 const IMAGE_TYPES = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif' };
@@ -58,6 +60,7 @@ const ROUTES = [
   ['POST', new RegExp(`^/api/untracked/${ID}$`), addUntracked],
   ['GET', /^\/api\/docs$/, async (ctx, req, res) => allDocs(res, await knownProjects(ctx))],
   ['GET', /^\/api\/docs\/search$/, async (ctx, req, res) => docSearch(req, res, await knownProjects(ctx))],
+  ['GET', /^\/api\/journal$/, async (ctx, req, res) => journal(res, await knownProjects(ctx))],
   ['POST', new RegExp(`^/api/projects/${ID}/category$`), projectCategory],
   [null, new RegExp(`^/api/projects/${ID}/notes$`), notes],
   ['GET', new RegExp(`^/api/projects/${ID}/manifest$`), (ctx, req, res, id) => withProject(ctx, res, id, p => getManifest(res, p))],
@@ -68,7 +71,7 @@ const ROUTES = [
   ['GET', new RegExp(`^/api/projects/${ID}/doc\\.pdf$`), (ctx, req, res, id) => withProject(ctx, res, id, p => docPdf(ctx, req, res, p))],
   ['GET', new RegExp(`^/api/projects/${ID}/file$`), (ctx, req, res, id) => withProject(ctx, res, id, p => docFile(req, res, p))],
   ['POST', new RegExp(`^/api/projects/${ID}/doc-page$`), (ctx, req, res, id) => withProject(ctx, res, id, p => docPageCreate(req, res, p))],
-  [null, new RegExp(`^/api/projects/${ID}/(start|stop|restart|logs|preview|claude)$`), projectAction],
+  [null, new RegExp(`^/api/projects/${ID}/(start|stop|restart|logs|preview|claude|backup)$`), projectAction],
 ];
 
 // Returns true when a route handled the request.
@@ -212,6 +215,14 @@ async function claudeTerminal(res, p) {
   send(res, 200, { ok: true });
 }
 
+// Runs in Terminal the backup command the project's git state calls for (push, or create the GitHub repo).
+async function backupTerminal(res, p) {
+  const run = runnableBackup(p, await gitInfo(p.dir));
+  if (!run) return send(res, 409, { error: 'Rien à lancer : ce cas demande un commit (passez par Claude).' });
+  await runBackup(p.dir, run.cmd);
+  send(res, 200, { ok: true, kind: run.kind });
+}
+
 async function projectAction(ctx, req, res, id, action) {
   const p = await findProject(ctx, id);
   if (!p) return send(res, 404, { error: 'Projet introuvable' });
@@ -224,6 +235,7 @@ async function projectAction(ctx, req, res, id, action) {
   if (req.headers['x-dashboard'] !== '1') return send(res, 403, { error: 'En-tête manquant' });
   if (action === 'preview') return capturePreview(res, p);
   if (action === 'claude') return claudeTerminal(res, p);
+  if (action === 'backup') return backupTerminal(res, p);
   if (action === 'restart') await restartProject(p);
   else if (action === 'start') startProject(p);
   else if (procs.get(id)?.running) stopProject(id);

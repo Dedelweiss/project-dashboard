@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Journal, mes projets</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<script src="/js/theme-boot.js"></script>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/controls.css">
+<link rel="stylesheet" href="/widgets.css">
+<link rel="stylesheet" href="/docs.css">
+<link rel="stylesheet" href="/journal.css">
+<script type="module" src="/js/journal-page.js"></script>
+</head>
+<body class="journal">
+<header>
+  <div class="bar">
+    <nav class="views" aria-label="Vues">
+      <a href="/#aujourdhui">Aujourd’hui</a>
+      <a href="/#tous">Tous les projets</a>
+      <a href="/docs.html">Docs</a>
+      <a href="/journal.html" aria-current="page">Journal</a>
+    </nav>
+  </div>
+</header>
+<main class="j-main">
+  <h1 class="serif page-title">Journal</h1>
+  <p class="j-intro muted" id="j-intro">Chargement…</p>
+  <div class="toolbar">
+    <label class="sort">Projet <select id="j-project"><option value="">Tous</option></select></label>
+    <label class="sort"><input type="checkbox" id="j-posts"> Billets seulement</label>
+  </div>
+  <div id="j-feed"></div>
+</main>
+<div id="toast"></div>
+</body>
+</html>

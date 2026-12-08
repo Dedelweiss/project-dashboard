@@ -1,6 +1,6 @@
 ---
 type: Design
-maj: 2026-12-07
+maj: 2026-12-08
 ---
 # Design
 
@@ -30,23 +30,24 @@ Icônes : petites icônes SVG en ligne tirées de [Lucide](https://lucide.dev) (
 ## Écrans
 | Écran | Rôle | État |
 |---|---|---|
-| En-tête commun | Aujourd'hui, Tous les projets, Docs, « Aller à un projet ⌘K », rescanner, thème. | fait |
-| Aujourd'hui (`public/index.html`, `#aujourdhui`) | Bandeau de crêtes, date et phrase de résumé, « Reprendre là où j'en étais », autres projets par stade, « À mettre à l'abri ». | fait |
+| En-tête commun | Aujourd'hui, Tous les projets, Docs, Journal, « Aller à un projet ⌘K », rescanner, thème. | fait |
+| Aujourd'hui (`public/index.html`, `#aujourdhui`) | Bandeau de crêtes, date et phrase de résumé, « Reprendre là où j'en étais », autres projets par stade, « À mettre à l'abri », bloc « Quoi de neuf » (5 dernières nouveautés). | fait |
 | Tous les projets (`#tous`) | Tableau : projet, stade, 12 semaines, dernier commit, non sauvegardé, suite prévue, actions ; menu ⋯ ; statistiques repliées sous « Statistiques ». | fait |
 | Fenêtres (logs, note, catégorie, réglages, guide de sauvegarde, aide clavier, aperçu) | Actions sur un projet sans quitter la page, ouvertes aussi par `/?p=<id>&open=note\|logs\|sheet\|category`. | fait |
 | Palette ⌘K | Recherche rapide d'un projet au clavier. | fait |
+| Page Journal (`public/journal.html`) | Fil par jour des commits, docs, changements de stade et billets ; filtre par projet, « Billets seulement », marque « nouveau » ; compteur dans l'en-tête. | fait |
 | Page Docs (`public/docs.html`) | Les projets en lignes par catégorie, texte « 6/6 pages, N annexes », recherche plein texte, filtres par type. | fait |
 | Fiche projet (`docs.html?p=`) | Barre d'actions (site local, en ligne, Claude, note, logs, éditeur, repo, réglages, catégorie), documents rendus, export PDF et Markdown. | fait |
 | Page de panne (`src/broken-page.js`) | Message et bouton « Redémarrer » quand le serveur ne peut plus lire ses fichiers. | fait |
 
 ## Règles d'interface
 - **Un seul accent** : l'orange, jamais deux couleurs d'accent sur un écran ; plus de couleurs par stade.
-- **Composants** : lignes et filets plutôt que cartes ; plus de points médians dans les textes affichés. Styles rangés par sujet : `styles.css` (base), `controls.css`, `today.css`, `widgets.css`, `overview.css`, `dialogs.css`, `docs.css`.
+- **Composants** : lignes et filets plutôt que cartes ; plus de points médians dans les textes affichés. Styles rangés par sujet : `styles.css` (base), `controls.css`, `today.css`, `widgets.css`, `overview.css`, `dialogs.css`, `docs.css`, `journal.css` (page Journal et bloc « Quoi de neuf »).
 - **Crêtes** : tracées par `public/js/ridge-path.js` et `ridges.js` ; un clic sur un nom sélectionne le projet, sa crête passe en orange et un résumé s'affiche.
 - **Thème sombre** : par défaut ; le clair existe. L'impression et le PDF passent en clair.
 - **Raccourcis** : `a` Aujourd'hui, `t` Tous les projets, `/` recherche (passe au tableau), `⌘K`, `j`/`k` parcourent les projets de la vue, `?` aide.
 - **Accessibilité** : `aria-label` sur les boutons d'icône ; `prefers-reduced-motion` respecté pour le défilement des raccourcis. Contrastes non mesurés (à vérifier).
-- **Adaptation** : pensé d'abord pour le bureau ; ajustements sous 520, 720, 820, 900 et 1100 px (le tableau défile en largeur sous 1100 px).
+- **Adaptation** : pensé d'abord pour le bureau ; ajustements sous 520, 720, 820, 900 et 1100 px (le tableau défile seul dans son conteneur quand l'écran est trop étroit ; « Dernier commit » et « Suite prévue » se partagent la place restante).
 
 ## Ressources
 - Pas de maquette dans le dépôt : le design est relevé dans le code (`public/*.css`).

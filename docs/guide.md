@@ -244,7 +244,7 @@ Dans la vue « Aujourd'hui », les projets touchés le plus récemment (moins de
 
 ## Guide de sauvegarde
 
-Dans la vue « Aujourd'hui », ouvrez « À mettre à l'abri » (ou la tuile « À sauvegarder » des statistiques, puis « Guide de sauvegarde ») : pour chaque projet, ce qui manque et la commande qui le règle (à copier, ou à lancer dans Claude Code). Le dashboard ne pousse ni ne commite jamais lui-même. « Local uniquement » retire l'alerte pour un projet volontairement sans dépôt distant.
+Dans la vue « Aujourd'hui », ouvrez « À mettre à l'abri » (ou la tuile « À sauvegarder » des statistiques, puis « Guide de sauvegarde ») : pour chaque projet, ce qui manque et la commande qui le règle. Un clic sur le texte de la commande la copie. Le bouton « Lancer dans Terminal » n'existe que pour les cas sans décision : commits non poussés (`git push --all -u origin`) et absence de dépôt distant (`gh repo create <dossier> --private --source . --push`). Les commits passent toujours par « Ouvrir dans Claude ». Le serveur choisit la commande d'après l'état git (`POST /api/projects/<id>/backup`, en-tête `X-Dashboard` requis) : le navigateur n'envoie jamais de commande. Le dashboard ne commite jamais lui-même. « Local uniquement » retire l'alerte pour un projet volontairement sans dépôt distant.
 
 ## Raccourcis clavier
 

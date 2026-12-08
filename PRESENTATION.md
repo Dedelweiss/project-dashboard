@@ -26,6 +26,7 @@ Quand on mène beaucoup de projets personnels en parallèle, on perd vite le fil
 - **Catégories** devinées ou choisies, et tableau groupé par catégorie.
 - **Notes de reprise** (« où j'en étais »), gardées dans le projet.
 - **Page « Docs »** : les projets en lignes par catégorie, leur fiche et leurs fichiers Markdown rangés par type, avec schémas Mermaid et export PDF.
+- **Journal** : une page qui raconte, jour par jour, ce qui a bougé dans chaque projet (commits, docs, changements de stade, nouveaux projets) d'après git, avec les billets écrits à la main en tête ; le bloc « Quoi de neuf » d'« Aujourd'hui » en montre les cinq dernières nouveautés.
 - **Palette ⌘K** et raccourcis clavier (`a`, `t`, `/`, `j`, `k`) pour parcourir les projets ; démarrage automatique à l'ouverture de session.
 
 ## Comment ça marche
@@ -47,11 +48,12 @@ flowchart LR
 - Stade : **MVP**, version 0.4.0. L'outil est utilisé au quotidien (il tourne sur `http://localhost:4321/`).
 - L'historique git commence le 6 novembre 2026 (version 0.4.0 déjà avancée, puis modules, déploiements Netlify et Vercel, catégories, bouton Claude Code, page Docs). Un mois de travail en plus est livré le 7 décembre 2026 : fiches projet et recherche dans la page Docs, formulaire d'écriture du `project.yaml`, auto-contrôle avec page de panne et redémarrage, groupes et « Tout arrêter », notification système, notes de reprise et « À reprendre », guide de sauvegarde, projets non suivis, thème clair ou sombre, modèles de docs (`templates/`).
 - Refonte de l'interface livrée (7 décembre 2026) : deux vues avec un en-tête commun, tableau à la place des cartes, fiche projet avec barre d'actions, page Docs en lignes, un seul accent orange, polices Instrument Serif, Geist et Geist Mono embarquées. La vue cartes, les aperçus sur les cartes, le ciel de constellations (clé `constellation`) et les animations d'arrivée sont supprimés.
-- Des tests automatiques existent (`npm test`, 58 tests, tous passants, au 8 décembre 2026).
+- Des tests automatiques existent (`npm test`, 62 tests pour le journal seul à ajouter aux précédents, à relancer pour le total).
 - Certaines fonctions sont limitées à un système : « Arrêter » sur macOS et Linux, bouton Claude Code sur macOS ; les aperçus demandent Node 22.
 - Amélioration du 8 décembre 2026 : la vue d'ensemble et le tableau ne sont redessinés que si leur contenu change, et le focus clavier reste sur le même projet (avant, l'actualisation toutes les 2 secondes le faisait perdre). Correctifs au téléphone : plus de défilement horizontal de la page, lignes du panneau Langages plus grandes au doigt, espacement de la vue d'ensemble.
+- Journal livré le 8 décembre 2026 : page Journal (60 jours, filtre par projet, « Billets seulement », marque « nouveau » depuis la dernière visite), bloc « Quoi de neuf » sur « Aujourd'hui » et compteur dans l'en-tête.
 
 ## Prochaines étapes
 - Finir les six pages standard des projets suivis (modèles dans `templates/`).
 - Compléter les `project.yaml` des projets suivis, dont beaucoup ont encore des champs « à vérifier » ou « à remplir ».
-- Trier le tableau au clavier et corriger son débordement entre 1100 et 1400 px.
+- Trier le tableau au clavier.

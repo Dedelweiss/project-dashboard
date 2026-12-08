@@ -1,4 +1,5 @@
-// Opens Terminal.app with Claude Code in a project folder (macOS), same command as `atelier claude`.
+// Opens Terminal.app in a project folder (macOS): with Claude Code (same command as `atelier claude`),
+// or to run a backup command chosen by the server.
 
 import { execFile } from 'node:child_process';
 
@@ -10,9 +11,16 @@ export const claudeCommand = dir => `cd ${shellQuote(dir)} && env -u ANTHROPIC_A
 // JSON string escaping (\" and \\) is valid AppleScript string escaping.
 export const terminalScript = command => `tell application "Terminal"\n  do script ${JSON.stringify(command)}\n  activate\nend tell`;
 
-export function openClaude(dir) {
+export const inFolder = (dir, command) => `cd ${shellQuote(dir)} && ${command}`;
+
+function runInTerminal(command) {
   if (process.platform !== 'darwin') return Promise.reject(new Error('Disponible sur macOS uniquement (Terminal).'));
   return new Promise((resolve, reject) =>
-    execFile('osascript', ['-e', terminalScript(claudeCommand(dir))], { timeout: 10_000 }, err =>
+    execFile('osascript', ['-e', terminalScript(command)], { timeout: 10_000 }, err =>
       (err ? reject(new Error('Impossible d’ouvrir Terminal.')) : resolve())));
 }
+
+export const openClaude = dir => runInTerminal(claudeCommand(dir));
+
+// The command comes from runnableBackup() on the server, never from the request.
+export const runBackup = (dir, command) => runInTerminal(inFolder(dir, command));

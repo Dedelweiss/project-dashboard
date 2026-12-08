@@ -43,9 +43,11 @@ Si le dashboard tourne déjà, un second `npm start` s'arrête proprement au lie
 
 1. Indiquez dans `dashboard.config.json` les dossiers où sont vos projets (`roots`).
 2. Ajoutez un `project.yaml` dans chaque projet (nom, stade, commande `start`, `port`, adresse `online`, étapes `next`). Le fichier `project.example.yaml` est un modèle commenté.
-3. Ouvrez http://localhost:4321. La page a deux vues, choisies dans l'en-tête (la dernière est mémorisée ; `/#aujourdhui` et `/#tous` ouvrent l'une ou l'autre directement) :
+3. Ouvrez http://localhost:4321. La page a deux vues, choisies dans l'en-tête, et une page **Journal** s'ouvre depuis le lien du même nom (la dernière est mémorisée ; `/#aujourdhui` et `/#tous` ouvrent l'une ou l'autre directement) :
    - **Aujourd'hui** : un bandeau de crêtes (une par projet, tracée d'après les commits des 12 semaines), la date, « Reprendre là où j'en étais » avec Claude, ouvrir, lancer ou arrêter et note, les autres projets par stade et « À mettre à l'abri » ;
    - **Tous les projets** : un tableau (projet, stade, 12 semaines, dernier commit, non sauvegardé, suite prévue, actions) ; le menu ⋯ de chaque ligne donne Claude, Note, Fiche et docs, Logs, Catégorie, Réglages, déploiement, Éditeur et Repo. Les statistiques sont repliées sous « Statistiques » ; dans « Langages », un clic sur un langage déplie les projets qui l'utilisent (part et lignes).
+4. **Journal** (`/journal.html`) : les nouveautés des 60 derniers jours, jour par jour, lues dans git : commits par projet, docs créées ou modifiées, changements de `stage:` dans `project.yaml`, nouveaux projets (`HANDOFF.md` et `REVUE.md` exclus). Un filtre par projet et « Billets seulement » ; les nouveautés depuis votre dernière visite sont marquées « nouveau » (mémorisé dans le navigateur, clé `journalSeen`). Sur « Aujourd'hui », le bloc « Quoi de neuf » reprend les 5 dernières, et un compteur s'affiche à côté de « Journal » dans l'en-tête.
+5. **Billets** : un projet qui a un `docs/journal.md` (sections `## AAAA-MM-JJ Titre`, modèle `templates/journal.template.md`) voit ses billets passer en tête de leur journée.
 
 Le détail de chaque fonction est dans le [guide d'utilisation](docs/guide.md) :
 
@@ -67,12 +69,12 @@ Un serveur Node.js sans dépendance lit la configuration, cherche les `project.y
 ```
 server.js          point d'entrée (config, démarrage du serveur HTTP)
 src/               un module par sujet : config, manifest (lecture de project.yaml), discovery, git, stack,
-                   stats, online, processes, ports, notes, chrome et previews (aperçus), deploys, netlify
+                   stats, online, journal (nouveautés lues dans git), journal-posts (billets de docs/journal.md) et journal-routes (`GET /api/journal`), processes, ports, notes, chrome et previews (aperçus), deploys, netlify
                    et vercel (dernier déploiement), selfcheck, health-routes et broken-page (auto-contrôle
                    et redémarrage), group-routes (groupes, tout arrêter), notify (notification système),
                    http et routes (API)
 public/index.html  structure de la page ; styles rangés par sujet (styles.css la base, controls.css, today.css,
-                   widgets.css, overview.css, dialogs.css, docs.css)
+                   widgets.css, overview.css, dialogs.css, docs.css, journal.css) ; journal.html est la page Journal
 public/js/         modules JavaScript natifs, un par écran ou responsabilité (main.js est l'entrée ;
                    paint.js ne redessine une vue que si son HTML change et garde le focus clavier)
 public/vendor/     marked, DOMPurify, Mermaid et les polices (fonts/) embarqués (voir public/vendor/README.md)
@@ -101,7 +103,7 @@ Le fichier de config est relu à chaque rafraîchissement : pas besoin de redém
 ```bash
 npm test         # node --test test/*.test.js
 ```
-58 tests unitaires sans dépendance (`node --test`) : catégories, déploiements, docs, reprise, git, groupes, écriture de `project.yaml`, état en ligne, auto-contrôle, synchronisation, terminal, projets non suivis, langages par projet.
+Tests unitaires sans dépendance (`node --test`) : catégories, déploiements, docs, reprise, git, groupes, écriture de `project.yaml`, état en ligne, auto-contrôle, synchronisation, terminal, commandes de sauvegarde, projets non suivis, langages par projet, journal (git, billets, regroupement par jour).
 
 ## Déploiement
 Pas de déploiement en ligne : appli locale uniquement.
@@ -127,6 +129,7 @@ Détails (PATH, logs, accès à `~/Documents` sous macOS) dans le [guide](docs/g
 | [docs/cahier-des-charges.md](docs/cahier-des-charges.md) | Cahier des charges : utilisateurs, fonctions et leur état, règles métier, contraintes. |
 | [docs/design.md](docs/design.md) | Design : couleurs, polices, écrans et règles d'interface relevés dans le CSS. |
 | [docs/feuille-de-route.md](docs/feuille-de-route.md) | Feuille de route : jalons, prochaines étapes, décisions prises. |
+| [docs/journal.md](docs/journal.md) | Journal : les nouveautés du dashboard, une section par date. |
 | [docs/marketing.md](docs/marketing.md) | Marketing : public, message, canaux, alternatives. |
 | [templates/](templates/) | Modèles de docs communs à tous les projets. |
 | [public/vendor/README.md](public/vendor/README.md) | Bibliothèques embarquées : versions, sources, licences et empreintes. |

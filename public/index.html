@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="/overview.css">
 <link rel="stylesheet" href="/dialogs.css">
 <link rel="stylesheet" href="/widgets.css">
+<link rel="stylesheet" href="/journal.css">
 <script type="module" src="/js/main.js"></script>
 </head>
 <body>
@@ -21,6 +22,7 @@
       <button data-view="today" aria-pressed="true">Aujourd’hui</button>
       <button data-view="table" aria-pressed="false">Tous les projets</button>
       <a href="/docs.html">Docs</a>
+      <a href="/journal.html" id="journal-link">Journal<span class="n"></span></a>
     </nav>
     <button id="open-palette" class="jump" title="Lancer ou ouvrir un projet au clavier (? pour tous les raccourcis)">Aller à un projet <span class="kbd">⌘K</span></button>
     <button id="rescan" class="icon-btn" title="Rescanner : relire les project.yaml et recalculer les stats (r)" aria-label="Rescanner"></button>
@@ -36,7 +38,7 @@
     <section id="today-head"></section>
     <div class="today-cols">
       <section id="pickup" aria-labelledby="pickup-title"></section>
-      <aside class="today-side"><section id="by-stage" aria-label="Les autres projets"></section><section id="backup-box" aria-label="À mettre à l’abri"></section></aside>
+      <aside class="today-side"><section id="news" aria-label="Quoi de neuf"></section><section id="by-stage" aria-label="Les autres projets"></section><section id="backup-box" aria-label="À mettre à l’abri"></section></aside>
     </div>
   </div>
   <div id="table-view" hidden>
