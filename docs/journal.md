@@ -6,6 +6,10 @@ maj: 2026-12-08
 
 > Les nouveautés du dashboard, la plus récente en haut. Il les affiche lui-même dans son Journal et dans « Quoi de neuf ».
 
+## 2026-12-08 « À reprendre » ignore les passes de doc
+
+Dans « Aujourd'hui », le bloc « À reprendre » date un projet par son dernier vrai travail, plus par son dernier commit. Les commits dont le message commence par `Docs:` et les modifications non commitées de fichiers `.md`, de `project.yaml` ou de `docs/` ne comptent plus, car une passe de doc touche tous les projets d'un coup. Le tri du tableau, les crêtes et la colonne « Dernier commit » restent inchangés. Même règle que la skill `/pickup`.
+
 ## 2026-12-08 Guide de sauvegarde : copier d'un clic, lancer dans Terminal
 
 Dans le guide de sauvegarde, un clic sur le texte de la commande la copie ; le bouton « Copier la commande » a disparu. Un nouveau bouton « Lancer dans Terminal » apparaît pour les seuls cas sans décision : commits non poussés (`git push --all -u origin`) et absence de dépôt distant (`gh repo create <dossier> --private --source . --push`). Les commits passent toujours par « Ouvrir dans Claude ».

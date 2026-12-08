@@ -51,6 +51,7 @@ flowchart LR
 - Des tests automatiques existent (`npm test`, 62 tests pour le journal seul à ajouter aux précédents, à relancer pour le total).
 - Certaines fonctions sont limitées à un système : « Arrêter » sur macOS et Linux, bouton Claude Code sur macOS ; les aperçus demandent Node 22.
 - Amélioration du 8 décembre 2026 : la vue d'ensemble et le tableau ne sont redessinés que si leur contenu change, et le focus clavier reste sur le même projet (avant, l'actualisation toutes les 2 secondes le faisait perdre). Correctifs au téléphone : plus de défilement horizontal de la page, lignes du panneau Langages plus grandes au doigt, espacement de la vue d'ensemble.
+- « À reprendre » classe désormais les projets par leur dernier vrai travail (8 décembre 2026) : les commits `Docs:` et les modifications de docs ne comptent plus. Le dépôt est sauvegardé sur GitHub (dépôt privé `Dedelweiss/project-dashboard`).
 - Journal livré le 8 décembre 2026 : page Journal (60 jours, filtre par projet, « Billets seulement », marque « nouveau » depuis la dernière visite), bloc « Quoi de neuf » sur « Aujourd'hui » et compteur dans l'en-tête.
 
 ## Prochaines étapes

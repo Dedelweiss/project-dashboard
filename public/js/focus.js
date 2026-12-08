@@ -53,8 +53,10 @@ export const focusList = key => current().filter(FOCUS[key].test);
 
 const PICKUP_DAYS = 21, DAY = 864e5;
 
-// Last time the project was worked on: its last commit or its last resume note.
-export const lastTouched = p => Math.max(lastCommitTime(p), p.note ? new Date(p.note.at).getTime() : 0);
+// Last time the project was worked on: its last real work (docs passes left out, see src/git.js)
+// or its last resume note.
+const lastWorkTime = p => (p.git?.lastWork ? new Date(p.git.lastWork).getTime() : lastCommitTime(p));
+export const lastTouched = p => Math.max(lastWorkTime(p), p.note ? new Date(p.note.at).getTime() : 0);
 
 // Projects to pick up: local, neither paused nor archived, touched in the last three weeks; latest first.
 export function pickupList(projects, max = 3, now = Date.now()) {

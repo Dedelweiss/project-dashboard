@@ -45,3 +45,8 @@ test('projects to pick up: local, recently touched, latest first, a note countin
   assert.deepEqual(pickupList(list).map(p => p.id), ['today', 'noted', 'week']);
   assert.deepEqual(pickupList(list, 1).map(p => p.id), ['today']);
 });
+
+test('a docs pass does not make a project look worked on', () => {
+  const D = 24 * H, git = { branch: 'main', lastCommit: { date: iso(1 * D), message: 'Docs: standard pages' }, lastWork: iso(300 * D), sync: {} };
+  assert.deepEqual(pickupList([project({ id: 'docs-only', git })]), []);
+});

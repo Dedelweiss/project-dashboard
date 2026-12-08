@@ -20,17 +20,27 @@ function toWebUrl(remote) {
   return remote.replace(/\.git$/, '').replace(/^https?:\/\/[^@/]+@/, 'https://');
 }
 
-// Date of the oldest uncommitted change (looking at 200 files at most).
-async function oldestChange(dir, list) {
-  const files = list.slice(0, 200);
-  let oldest = null;
-  for (const f of files) {
-    try {
-      const t = (await stat(path.join(dir, f))).mtimeMs;
-      if (oldest == null || t < oldest) oldest = t;
-    } catch { /* deleted */ }
+// Date of the oldest (or, with Math.max, newest) uncommitted change, looking at 200 files at most.
+async function changeTime(dir, list, pick = Math.min) {
+  const times = [];
+  for (const f of list.slice(0, 200)) {
+    try { times.push((await stat(path.join(dir, f))).mtimeMs); } catch { /* deleted */ }
   }
-  return oldest ? new Date(oldest).toISOString() : null;
+  return times.length ? new Date(pick(...times)).toISOString() : null;
+}
+
+// Docs passes often touch every project at once: their commits and files do not say where the work is.
+const DOCS_COMMIT = '^Docs:';
+const DOC_FILE = /(\.md$|(^|\/)project\.ya?ml$|^docs\/)/;
+
+// Last real work: newest commit that is not a docs commit (any branch), or newest edited code file.
+async function lastWork(dir, changedFiles) {
+  const [commit, edit] = await Promise.all([
+    git(dir, ['log', '-1', '--all', '--format=%cI', '--invert-grep', `--grep=${DOCS_COMMIT}`]),
+    changeTime(dir, changedFiles.filter(f => !DOC_FILE.test(f)), Math.max),
+  ]);
+  const times = [commit, edit].filter(Boolean).map(d => new Date(d).getTime());
+  return times.length ? new Date(Math.max(...times)).toISOString() : null;
 }
 
 // The dashboard's own manifest, while untracked, is not a change to save.
@@ -59,7 +69,8 @@ async function readGitInfo(dir) {
     lastCommit: date ? { date, message } : null,
     dirty: changes.length,
     remote: remote ? toWebUrl(remote) : null,
-    sync: { hasRemote, unpushed, dirtySince: await oldestChange(dir, changedFiles) },
+    lastWork: await lastWork(dir, changedFiles),
+    sync: { hasRemote, unpushed, dirtySince: await changeTime(dir, changedFiles) },
   };
 }
 
