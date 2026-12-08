@@ -1,34 +1,35 @@
 # Passation
 
 ## Objectif
-Dashboard local de tous les projets perso (http://localhost:4321/) : lancer, suivre, documenter, sauvegarder. Dernières évolutions : le Journal des nouveautés et un guide de sauvegarde qui lance lui-même les commandes sans risque.
+Dashboard local de tous les projets perso (http://localhost:4321/) : lancer, suivre, documenter, sauvegarder. Va avec la skill globale `/pickup` (`~/.claude/skills/pickup/`), qui conseille quel projet reprendre.
 
 ## État actuel
-- Branche `journal`, tout est commité (`b7ea0cc`), 68 tests passent, rien n'est poussé. `journal` part de `ui-focus-and-scale` ; aucune des deux n'est fusionnée dans `main` (3 commits d'avance).
-- Journal : `/journal.html` (fil par jour sur 60 jours, billets de `docs/journal.md` en tête) et bloc « Quoi de neuf » sur « Aujourd'hui ».
-- Guide de sauvegarde : un clic sur la commande la copie ; « Lancer dans Terminal » pour `git push --all -u origin` ou `gh repo create <dossier> --private --source . --push`. Les commits passent par « Ouvrir dans Claude ». Le serveur choisit la commande (`POST /api/projects/<id>/backup`, en-tête `X-Dashboard`) ; le navigateur n'envoie que l'id.
-- Contour orange des lignes et cartes : au clavier seulement (`:focus-visible`).
-- Tableau « Tous les projets » : ne déborde plus ; mesuré à 390, 1150, 1280, 1440, 1920 px (`scrollWidth` = largeur de l'écran). Sous ~1150 px, le tableau défile dans son cadre.
+- Tout est sur `main`, poussé sur le dépôt privé https://github.com/Dedelweiss/project-dashboard (créé le 08/12). Dernier commit `642597b`, 70 tests passent, aucune autre branche.
+- Journal : `/journal.html` (fil par jour sur 60 jours, billets de `docs/journal.md`) et bloc « Quoi de neuf » sur « Aujourd'hui ».
+- Guide de sauvegarde : un clic sur la commande la copie ; « Lancer dans Terminal » pour `git push --all -u origin` ou `gh repo create <dossier> --private --source . --push`. Le serveur choisit la commande (`POST /api/projects/<id>/backup`, en-tête `X-Dashboard`), le navigateur n'envoie que l'id. Les commits passent par « Ouvrir dans Claude ».
+- « À reprendre » : daté par `git.lastWork` (dernier commit non `Docs:` sur toutes les branches, ou dernier fichier de code modifié). Même règle que `/pickup`. Le reste du dashboard garde le dernier commit.
+- Contour orange au clavier seulement (`:focus-visible`) ; tableau « Tous les projets » sans débordement (mesuré à 390, 1150, 1280, 1440, 1920 px).
 
 ## Fichiers clés
-- Sauvegarde : `public/js/backup-commands.js` (partagé front/serveur, `runnableBackup`), `public/js/backup-guide.js`, `src/terminal.js` (`runBackup`, `inFolder`, `openClaude`), `src/routes.js` (`backupTerminal`), `test/backup-commands.test.js`.
-- Tableau : `public/widgets.css` (`td.wrap { width: 24%; max-width: 0 }`, `.tablewrap { overflow-x: auto }`), `public/js/table.js`.
-- Journal : `src/journal.js`, `src/journal-posts.js`, `src/journal-routes.js`, `public/js/journal-feed.js`, `journal-page.js`, `today-news.js`.
-- Hors projet : `~/.claude/agents/doc-projet.md` (Sonnet), `~/.claude/rules/best-practices.md`.
+- Sauvegarde : `public/js/backup-commands.js` (partagé front/serveur), `public/js/backup-guide.js`, `src/terminal.js`, `src/routes.js` (`backupTerminal`).
+- Activité : `src/git.js` (`lastWork`, `changeTime`, `DOCS_COMMIT`, `DOC_FILE`), `public/js/focus.js` (`lastTouched`, `pickupList`).
+- Journal : `src/journal*.js`, `public/js/journal-feed.js`, `journal-page.js`, `today-news.js`.
+- Tableau : `public/widgets.css`, `public/js/table.js`.
+- Hors projet : `~/.claude/skills/pickup/` (`gather.py`, `SKILL.md`), `~/.claude/agents/doc-projet.md` (Sonnet), `~/.claude/rules/best-practices.md`.
 
 ## Derniers changements
-- Commit `b7ea0cc` : Journal, guide de sauvegarde qui lance dans Terminal, contour au clavier seulement, tableau qui tient dans l'écran. Doc mise à jour par `doc-projet` (guide, cahier des charges, design, billet du 08/12).
-- `best-practices.md` : `:focus-visible` sur les éléments focalisables ; mesurer `scrollWidth` à plusieurs largeurs sur chaque vue ; astuce `max-width: 0` pour les colonnes avec « … » ; ne jamais tester une route qui agit avec une requête valide sur un vrai projet.
+- 08/12 : Journal ; guide de sauvegarde qui lance dans Terminal ; contour au clavier ; tableau qui tient dans l'écran ; « À reprendre » sur le vrai travail ; fusion dans `main` et création du dépôt GitHub.
+- Hors projet : skill `/pickup` inscrite dans l'atelier ; `HANDOFF.md` écrits pour Portfolio et Jarvis (non commités dans ces projets).
 
 ## Tentatives ratées et pistes écartées
-- Un test de la route `backup` avec l'en-tête valide a vraiment poussé les 3 commits d'ArtRachl sur GitHub (Lucas prévenu, pas annulé). Tester ces routes avec un id inconnu (404) ou sans en-tête (403) seulement.
-- Pré-remplir la commande dans Terminal sans l'exécuter : demande la permission Accessibility de macOS (System Events), écarté.
-- Lancer les commits depuis le guide : écarté (message à écrire, risque d'embarquer un `.env`).
+- Un test de la route `backup` avec l'en-tête valide a vraiment poussé les 3 commits d'ArtRachl (Lucas prévenu, pas annulé). Ces routes se testent avec un id inconnu (404) ou sans en-tête (403).
+- Pré-remplir la commande dans Terminal sans l'exécuter : demande la permission Accessibility (System Events), écarté. Lancer les commits depuis le guide : écarté (message, risque `.env`).
+- Haiku pour `doc-projet` : déconseillé (texte lu par Lucas, règles anti-IA).
 - git-cliff / conventional-changelog pour le Journal : écartés, `git log` suffit.
-- Haiku pour `doc-projet` : déconseillé (texte lu par Lucas, règles anti-IA) ; il reste sur Sonnet.
 
 ## Prochaines étapes
-1. Fusionner `ui-focus-and-scale` puis `journal` dans `main` (à valider par Lucas), puis pousser si un dépôt distant est créé : le dashboard lui-même n'a pas de remote (« Lancer dans Terminal » dans le guide le crée).
-2. Trier le tableau au clavier.
-3. Option : regrouper dans « Quoi de neuf » les lignes d'un même projet le même jour.
-4. Lancer stylelint-scales (commande dans `~/.claude/rules/spacing-shape.md`) ; reformuler la règle de facturation du `CLAUDE.md` global.
+1. Trier le tableau au clavier (les en-têtes `th[data-sort]` ne répondent qu'au clic).
+2. Option : regrouper dans « Quoi de neuf » les lignes d'un même projet le même jour.
+3. Lancer stylelint-scales (commande à jour dans `~/.claude/rules/spacing-shape.md`, avec `--config-basedir`).
+4. Compléter les champs « à vérifier » des `project.yaml` des autres projets (réponses de Lucas nécessaires).
+5. Option : « Actifs cette semaine » et « Dormants » se fient encore au dernier commit ; leur appliquer `lastWork` si une passe de doc les fausse.
