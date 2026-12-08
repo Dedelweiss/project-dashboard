@@ -26,7 +26,7 @@ Quand on mène beaucoup de projets personnels en parallèle, on perd vite le fil
 - **Catégories** devinées ou choisies, et tableau groupé par catégorie.
 - **Notes de reprise** (« où j'en étais »), gardées dans le projet.
 - **Page « Docs »** : les projets en lignes par catégorie, leur fiche et leurs fichiers Markdown rangés par type, avec schémas Mermaid et export PDF.
-- **Journal** : une page qui raconte, jour par jour, ce qui a bougé dans chaque projet (commits, docs, changements de stade, nouveaux projets) d'après git, avec les billets écrits à la main en tête ; le bloc « Quoi de neuf » d'« Aujourd'hui » en montre les cinq dernières nouveautés.
+- **Journal** : une page qui raconte, jour par jour, ce qui a bougé dans chaque projet (commits, docs, changements de stade, nouveaux projets) d'après git, avec les billets écrits à la main en tête ; le bloc « Quoi de neuf » d'« Aujourd'hui » en montre les cinq dernières, à raison d'une ligne par projet et par jour.
 - **Palette ⌘K** et raccourcis clavier (`a`, `t`, `/`, `j`, `k`) pour parcourir les projets ; démarrage automatique à l'ouverture de session.
 
 ## Comment ça marche
@@ -52,9 +52,9 @@ flowchart LR
 - Certaines fonctions sont limitées à un système : « Arrêter » sur macOS et Linux, bouton Claude Code sur macOS ; les aperçus demandent Node 22.
 - Amélioration du 8 décembre 2026 : la vue d'ensemble et le tableau ne sont redessinés que si leur contenu change, et le focus clavier reste sur le même projet (avant, l'actualisation toutes les 2 secondes le faisait perdre). Correctifs au téléphone : plus de défilement horizontal de la page, lignes du panneau Langages plus grandes au doigt, espacement de la vue d'ensemble.
 - « À reprendre » classe désormais les projets par leur dernier vrai travail (8 décembre 2026) : les commits `Docs:` et les modifications de docs ne comptent plus. Le dépôt est sauvegardé sur GitHub (dépôt privé `Dedelweiss/project-dashboard`).
+- Finitions du 8 décembre 2026 : le tableau « Tous les projets » se trie au clavier (bouton dans chaque en-tête, Entrée ou Espace) ; les tuiles « Actifs cette semaine » et « Dormants » datent un projet par son dernier vrai travail, comme « À reprendre ».
 - Journal livré le 8 décembre 2026 : page Journal (60 jours, filtre par projet, « Billets seulement », marque « nouveau » depuis la dernière visite), bloc « Quoi de neuf » sur « Aujourd'hui » et compteur dans l'en-tête.
 
 ## Prochaines étapes
 - Finir les six pages standard des projets suivis (modèles dans `templates/`).
 - Compléter les `project.yaml` des projets suivis, dont beaucoup ont encore des champs « à vérifier » ou « à remplir ».
-- Trier le tableau au clavier.

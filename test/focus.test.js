@@ -50,3 +50,14 @@ test('a docs pass does not make a project look worked on', () => {
   const D = 24 * H, git = { branch: 'main', lastCommit: { date: iso(1 * D), message: 'Docs: standard pages' }, lastWork: iso(300 * D), sync: {} };
   assert.deepEqual(pickupList([project({ id: 'docs-only', git })]), []);
 });
+
+test('"Actifs cette semaine" and "Dormants" follow the last real work, not a docs pass', () => {
+  const D = 24 * H, git = (last, work) => ({ branch: 'main', lastCommit: { date: iso(last * D) }, lastWork: iso(work * D), sync: {} });
+  state.projects = [
+    project({ id: 'docs-pass', stage: 'prototype', git: git(1, 200) }),
+    project({ id: 'working', stage: 'prototype', git: git(1, 2) }),
+  ];
+  state.status = {};
+  assert.deepEqual(focusList('active').map(p => p.id), ['working']);
+  assert.deepEqual(focusList('dormant').map(p => p.id), ['docs-pass']);
+});

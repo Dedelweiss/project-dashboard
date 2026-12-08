@@ -3,7 +3,7 @@
 
 import { norm, esc } from './util.js';
 import { state } from './state.js';
-import { isArchived, daysSince, IN_PROGRESS, needsBackup, lastCommitTime } from './model.js';
+import { isArchived, IN_PROGRESS, needsBackup, lastCommitTime } from './model.js';
 
 const DEPLOY_GRACE = 15 * 60_000; // time for the host to build a pushed commit
 
@@ -38,8 +38,13 @@ export function attention(p) {
 }
 
 const current = () => state.projects.filter(p => !isArchived(p));
-const active = p => daysSince(p) != null && daysSince(p) < 7;
-const dormant = p => IN_PROGRESS.has(norm(p.stage)) && daysSince(p) != null && daysSince(p) >= 30;
+const DAY = 864e5;
+// Last real work (docs passes left out, see src/git.js); the last commit when git did not say.
+const lastWorkTime = p => (p.git?.lastWork ? new Date(p.git.lastWork).getTime() : lastCommitTime(p));
+const workDays = p => (lastWorkTime(p) ? (Date.now() - lastWorkTime(p)) / DAY : null);
+
+const active = p => workDays(p) != null && workDays(p) < 7;
+const dormant = p => IN_PROGRESS.has(norm(p.stage)) && workDays(p) != null && workDays(p) >= 30;
 
 // Overview tiles that filter the list on click.
 export const FOCUS = {
@@ -51,11 +56,9 @@ export const FOCUS = {
 
 export const focusList = key => current().filter(FOCUS[key].test);
 
-const PICKUP_DAYS = 21, DAY = 864e5;
+const PICKUP_DAYS = 21;
 
-// Last time the project was worked on: its last real work (docs passes left out, see src/git.js)
-// or its last resume note.
-const lastWorkTime = p => (p.git?.lastWork ? new Date(p.git.lastWork).getTime() : lastCommitTime(p));
+// Last time the project was worked on: its last real work or its last resume note.
 export const lastTouched = p => Math.max(lastWorkTime(p), p.note ? new Date(p.note.at).getTime() : 0);
 
 // Projects to pick up: local, neither paused nor archived, touched in the last three weeks; latest first.

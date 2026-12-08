@@ -62,6 +62,22 @@ export function itemSummary(item) {
   return n === 1 ? item.commits[0].subject : `${n} commits, dont « ${item.commits[0].subject} »`;
 }
 
+// "Quoi de neuf" shows one line per project and day, newest first: [{ ...lead, at, more }]. The lead is
+// the day's newest written post (it reads better than a list of commits), else its git entry; at is the
+// time of the newest item; more holds the others.
+export function groupByProjectDay(items) {
+  const groups = new Map();
+  for (const item of items) {
+    const key = `${item.id}|${item.day}`;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(item);
+  }
+  return [...groups.values()].map(list => {
+    const lead = list.find(i => i.kind === 'post') ?? list[0];
+    return { ...lead, at: list[0].at, more: list.filter(i => i !== lead) };
+  });
+}
+
 const sheet = (id, f) => `/docs.html?p=${encodeURIComponent(id)}${f ? `&f=${encodeURIComponent(f)}` : ''}`;
 const newMark = fresh => (fresh ? '<span class="j-new mono">nouveau</span>' : '');
 

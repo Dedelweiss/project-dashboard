@@ -10,8 +10,8 @@ th, td { text-align: left; padding: var(--space-3); border-bottom: 1px solid var
 th:first-child, td:first-child { padding-left: 0; }
 th:last-child, td:last-child { padding-right: 0; }
 th { font-size: 12px; font-weight: 500; color: var(--muted); }
-th[data-sort] { cursor: pointer; user-select: none; }
-th[data-sort]:hover { color: var(--text); }
+th .sort { font: inherit; color: inherit; background: none; border: 0; border-radius: var(--radius-2); padding: 0; cursor: pointer; user-select: none; }
+th .sort:hover:not(:disabled) { color: var(--text); border: 0; }
 td.name a { font-weight: 600; text-decoration: none; }
 td.name .badges { margin-top: var(--space-1); font-size: 12px; }
 /* The two text columns share what the others leave: max-width 0 stops their text from setting the table's width. */

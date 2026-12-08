@@ -81,7 +81,7 @@ Le dashboard lit un **YAML simple**, sans dépendance externe. Il comprend `clé
 
 Dans la vue « Tous les projets », la section repliée « Statistiques » affiche :
 - **6 indicateurs** :
-  - projets actifs cette semaine ;
+  - projets actifs cette semaine (datés par le dernier vrai travail, sans les commits `Docs:` ni les fichiers de doc) ;
   - commits sur 30 jours ;
   - projets **dormants** (stade idée, prototype ou MVP sans commit depuis 30 jours) ;
   - projets **à sauvegarder** (voir [Sauvegarde](#sauvegarde)) ;

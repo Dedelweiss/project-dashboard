@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseLog, parseStages, buildEntries } from '../src/journal.js';
 import { parsePosts } from '../src/journal-posts.js';
+import { groupByProjectDay } from '../public/js/journal-feed.js';
 
 const RS = '\x1e', US = '\x1f';
 const p = { id: 'abc', name: 'Demo' };
@@ -43,4 +44,20 @@ test('parsePosts reads dated sections and ignores the rest', () => {
   assert.deepEqual(posts.map(x => [x.day, x.title]), [['2026-12-08', 'Le journal'], ['2026-12-01', 'Avant']]);
   assert.match(posts[0].body, /^Texte \*\*gras\*\*\.\n\n```\n## 2026-01-01 pas un billet\n```$/);
   assert.equal(posts[1].body, 'Corps');
+});
+
+test('"Quoi de neuf" shows one line per project and day, led by its written post', () => {
+  const items = [
+    { kind: 'entry', id: 'a', day: '2026-12-08', at: '2026-12-08T21:00:00Z', title: 'commits' },
+    { kind: 'post', id: 'a', day: '2026-12-08', at: '2026-12-08T20:00:00Z', title: 'post 2' },
+    { kind: 'post', id: 'a', day: '2026-12-08', at: '2026-12-08T18:00:00Z', title: 'post 1' },
+    { kind: 'entry', id: 'b', day: '2026-12-08', at: '2026-12-08T17:00:00Z', title: 'other project' },
+    { kind: 'entry', id: 'a', day: '2026-12-07', at: '2026-12-07T10:00:00Z', title: 'day before' },
+  ];
+  const lines = groupByProjectDay(items);
+  assert.deepEqual(lines.map(l => [l.title, l.more.length, l.at]), [
+    ['post 2', 2, '2026-12-08T21:00:00Z'], // the written post leads, at the time of the newest item
+    ['other project', 0, '2026-12-08T17:00:00Z'],
+    ['day before', 0, '2026-12-07T10:00:00Z'],
+  ]);
 });

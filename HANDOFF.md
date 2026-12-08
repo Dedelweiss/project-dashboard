@@ -28,8 +28,6 @@ Dashboard local de tous les projets perso (http://localhost:4321/) : lancer, sui
 - git-cliff / conventional-changelog pour le Journal : écartés, `git log` suffit.
 
 ## Prochaines étapes
-1. Trier le tableau au clavier (les en-têtes `th[data-sort]` ne répondent qu'au clic).
-2. Option : regrouper dans « Quoi de neuf » les lignes d'un même projet le même jour.
-3. Lancer stylelint-scales (commande à jour dans `~/.claude/rules/spacing-shape.md`, avec `--config-basedir`).
-4. Compléter les champs « à vérifier » des `project.yaml` des autres projets (réponses de Lucas nécessaires).
-5. Option : « Actifs cette semaine » et « Dormants » se fient encore au dernier commit ; leur appliquer `lastWork` si une passe de doc les fausse.
+1. Compléter les champs « à vérifier » des `project.yaml` des autres projets : questions posées à Lucas le 08/12 (stades de 9 projets, adresse en ligne de Portfolio et Worldcup Bets).
+2. Finir les six pages standard (modèles de `templates/`) des projets suivis.
+- Fait le 08/12 (branche `next-steps`) : tri au clavier (bouton dans chaque en-tête), « Quoi de neuf » à une ligne par projet et par jour, tuiles « Actifs » et « Dormants » sur `lastWork`, stylelint-scales sans écart.

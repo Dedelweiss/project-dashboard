@@ -11,7 +11,9 @@ const COLUMNS = 7;
 function th(key, label, cls = '') {
   const { sort } = state;
   if (!key) return `<th class="${cls}">${label}</th>`;
-  return `<th class="${cls}" data-sort="${key}" aria-sort="${sort.key === key ? (sort.dir > 0 ? 'ascending' : 'descending') : 'none'}">${label} ${sort.key === key ? `<span class="arrow">${sort.dir > 0 ? '↑' : '↓'}</span>` : ''}</th>`;
+  const on = sort.key === key;
+  // A real button in the header (WAI-ARIA APG sortable table): Enter and Space work, focus is kept across redraws.
+  return `<th class="${cls}" data-sort="${key}" aria-sort="${on ? (sort.dir > 0 ? 'ascending' : 'descending') : 'none'}"><button type="button" class="sort">${label}${on ? ` <span class="arrow" aria-hidden="true">${sort.dir > 0 ? '↑' : '↓'}</span>` : ''}</button></th>`;
 }
 
 function lastCommit(p) {
