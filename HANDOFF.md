@@ -31,5 +31,5 @@ Dashboard local de tous les projets perso (http://localhost:4321/) : lancer, sui
 - git-cliff / conventional-changelog pour le Journal : écartés, `git log` suffit.
 
 ## Prochaines étapes
-1. Compléter les champs « à vérifier » des `project.yaml` des autres projets, **en attente des réponses de Lucas** (questions posées le 08/12) : stades d'ArtRachl, Bars Explorer (« en pause » ?), Buddy Sports, Klub Busan, Personal Training, Pomoflow, Raccord, Worldcup Bets (en ligne ? adresse ?) et Portfolio (adresse, ou « prototype » s'il n'est pas déployé) ; suite prévue de Fonte (« Globe 3D avec les usines visibles ») ; vérifier le pas à pas du bot Telegram dans le README de Jarvis (faisable sans Lucas). Ces modifications se font dans le `project.yaml` de chaque projet, pas ici.
+1. Les champs « à vérifier » des `project.yaml` sont réglés (08/12, réponses de Lucas : tout exact, Portfolio en « prototype », Fonte gardé). README de Jarvis : pas à pas du bot Telegram ajouté, secret du webhook en `openssl rand -hex 32`. Ces fichiers ne sont pas commités dans leurs projets.
 2. Finir les six pages standard (modèles de `templates/`) des projets suivis.
