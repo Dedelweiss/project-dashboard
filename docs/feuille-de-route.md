@@ -1,6 +1,6 @@
 ---
 type: Feuille de route
-maj: 2026-12-07
+maj: 2026-12-08
 ---
 # Feuille de route
 
@@ -8,7 +8,7 @@ maj: 2026-12-07
 
 ## Où en est le projet
 - Stade : **mvp**, au 2026-11-20 (version 0.4.0 dans `package.json`).
-- Ce qui marche : découverte des projets, lancer / arrêter, état git et sauvegarde, en ligne et déploiements, statistiques, aperçus, catégories, page Docs avec fiches et PDF, palette ⌘K, démarrage automatique. 56 tests (`npm test`).
+- Ce qui marche : découverte des projets, lancer / arrêter, état git et sauvegarde, en ligne et déploiements, statistiques, aperçus, catégories, page Docs avec fiches et PDF, palette ⌘K, démarrage automatique. 58 tests (`npm test`).
 - Ce qui manque : plusieurs `project.yaml` de projets suivis ont encore des champs « à vérifier ».
 
 ## Jalons

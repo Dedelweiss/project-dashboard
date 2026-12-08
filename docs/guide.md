@@ -1,6 +1,6 @@
 ---
 type: Technique
-maj: 2026-12-07
+maj: 2026-12-08
 ---
 # Guide d'utilisation du dashboard
 
@@ -90,7 +90,7 @@ Dans la vue « Tous les projets », la section repliée « Statistiques » affic
 
   Un clic sur « Actifs », « Dormants », « À sauvegarder » ou « À vérifier » n'affiche que ces projets ; un second clic, ou le ✕ de la pastille, réaffiche tout.
 - **L'activité** : commits par semaine sur 12 semaines, tous projets confondus. Au survol, on voit quels projets ont avancé.
-- **Les langages** : répartition en lignes de code, avec la même couleur pour un langage partout.
+- **Les langages** : répartition en lignes de code, avec la même couleur pour un langage partout, et le nombre de projets qui l'utilisent. Un clic sur un langage déplie ses projets, du plus gros au plus petit, avec la part du langage dans le code du projet (%) et son nombre de lignes. La ligne « Autre » précise les petits langages de chaque projet (Shell, Swift…). Les langages dépliés restent ouverts à chaque rafraîchissement automatique de la page.
 - **Les stacks** : chaque techno avec son nombre de projets. Un clic filtre les projets.
 
 Sur chaque projet : stack, mini-graphique des 12 dernières semaines, commits sur 30 jours et un indicateur d'activité (**Actif** < 7 j, **Ralenti** < 30 j, **Dormant** au-delà). Les projets en pause ou abandonnés n'ont pas d'indicateur. Le tableau est triable (par exemple par dernier commit).

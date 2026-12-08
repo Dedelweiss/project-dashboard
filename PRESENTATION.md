@@ -1,6 +1,6 @@
 ---
 type: Présentation
-maj: 2026-12-07
+maj: 2026-12-08
 ---
 # Dashboard projets
 
@@ -21,7 +21,7 @@ Quand on mène beaucoup de projets personnels en parallèle, on perd vite le fil
 - **Sauvegarde** : signale les projets sans git, sans dépôt distant, avec des commits non poussés ou des modifications anciennes non commitées.
 - **En ligne et déploiements** : vérifie l'adresse en ligne chaque minute et affiche le dernier déploiement en production sur Netlify ou Vercel.
 - **Aujourd'hui** : un bandeau de crêtes (une par projet, tracée d'après les commits des 12 semaines), la date, « Reprendre là où j'en étais » (Claude, ouvrir, lancer ou arrêter, note), les autres projets par stade et ce qu'il faut mettre à l'abri.
-- **Tous les projets** : un tableau triable (stade, 12 semaines, dernier commit, non sauvegardé, suite prévue, actions), avec les statistiques (activité, langages, stacks) repliées dessous.
+- **Tous les projets** : un tableau triable (stade, 12 semaines, dernier commit, non sauvegardé, suite prévue, actions), avec les statistiques (activité, langages dépliables par projet, stacks) repliées dessous.
 - **Aperçus** : capture d'écran de chaque projet, faite avec le Chrome installé, visible dans la fenêtre d'aperçu.
 - **Catégories** devinées ou choisies, et tableau groupé par catégorie.
 - **Notes de reprise** (« où j'en étais »), gardées dans le projet.

@@ -4,7 +4,8 @@ import { $, esc, tipAttr, compact, whole, shortDate, weekStart, weekLabel } from
 import { state } from './state.js';
 import { isArchived, syncState } from './model.js';
 import { FOCUS, focusList, attention } from './focus.js';
-import { langPalette, langGroups, langBar, langColor } from './indicators.js';
+import { langPalette } from './indicators.js';
+import { languageLegend } from './lang-usage.js';
 
 // n: the raw number, fmt: 'whole' | 'compact' (how the first-load count-up writes it).
 const kpi = (label, n, fmt, sub) =>
@@ -49,13 +50,6 @@ function activityBars(all) {
     <div class="xlabels"><span>${shortDate(weekStart(0))}</span><span>${shortDate(weekStart(4))}</span><span>${shortDate(weekStart(8))}</span><span>aujourd’hui</span></div>`;
 }
 
-function languageLegend(langTotals, pal) {
-  const { total, segs } = langGroups(langTotals, pal);
-  if (!segs.length) return '<div class="loading">Aucun code local analysé.</div>';
-  return `${langBar(langTotals, pal, 'big')}<ul class="legend">${[...segs].sort((a, b) => b[1] - a[1]).map(([l, n]) =>
-    `<li><span class="dot" style="--c:${langColor(l, pal)}"></span><span class="name">${esc(l)}</span><span class="v">${Math.round(n / total * 100)} %</span><span class="v mono">${compact.format(n)}</span></li>`).join('')}</ul>`;
-}
-
 function stackList(all) {
   const stackCount = {};
   for (const { s } of all) for (const t of s.stack ?? []) stackCount[t] = (stackCount[t] ?? 0) + 1;
@@ -77,7 +71,7 @@ export function renderOverview() {
     ${kpis(all, current, Object.keys(langTotals).length)}
     ${state.hidePanels ? '' : `<div class="panels">
       <div class="panel"><h3>Activité <span>commits par semaine, 12 sem.</span></h3>${activityBars(all)}</div>
-      <div class="panel"><h3>Langages <span>lignes de code</span></h3>${languageLegend(langTotals, pal)}</div>
+      <div class="panel"><h3>Langages <span>lignes de code, cliquer pour voir les projets</span></h3>${languageLegend(all, langTotals, pal)}</div>
       <div class="panel wide"><h3>Stacks <span>cliquer pour filtrer</span></h3>${stackList(all)}</div>
     </div>`}`;
 }

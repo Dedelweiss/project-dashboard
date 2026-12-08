@@ -1,6 +1,6 @@
 ---
 type: Cahier des charges
-maj: 2026-12-07
+maj: 2026-12-08
 ---
 # Cahier des charges
 
@@ -29,7 +29,7 @@ Un développeur qui mène de nombreux projets personnels perd le fil : quel proj
 | En ligne et déploiements | Adresse en ligne vérifiée chaque minute (404/410 = « Introuvable ») ; dernier déploiement en production Netlify ou Vercel. | utile | fait |
 | Vue « Aujourd'hui » | Bandeau de crêtes (une par projet, d'après les commits des 12 semaines), date et phrase de résumé, « Reprendre là où j'en étais », autres projets par stade, « À mettre à l'abri ». | indispensable | fait |
 | Vue « Tous les projets » | Tableau triable (projet, stade, 12 semaines, dernier commit, non sauvegardé, suite prévue, actions) avec menu ⋯ ; vue mémorisée, `/#tous` et `/#aujourdhui`. | indispensable | fait |
-| Statistiques | Projets actifs, dormants, à sauvegarder, à vérifier ; activité sur 12 semaines ; langages et stacks ; repliées sous « Statistiques ». | utile | fait |
+| Statistiques | Projets actifs, dormants, à sauvegarder, à vérifier ; activité sur 12 semaines ; langages (projets qui les utilisent, dépliables avec part et lignes) et stacks ; repliées sous « Statistiques ». | utile | fait |
 | Aperçus | Capture d'écran de chaque projet avec le Chrome installé (Node 22), visible dans la fenêtre d'aperçu. | utile | fait |
 | Catégories | Devinées d'après tags et description, ou choisies dans le tableau ; tableau groupé. | utile | fait |
 | Notes de reprise | « Où j'en étais », stockées dans `.reprise.md` du projet (50 entrées au plus). | utile | fait |

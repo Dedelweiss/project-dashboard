@@ -1,6 +1,6 @@
 ---
 type: Technique
-maj: 2026-12-07
+maj: 2026-12-08
 ---
 # Dashboard projets
 
@@ -45,7 +45,7 @@ Si le dashboard tourne déjà, un second `npm start` s'arrête proprement au lie
 2. Ajoutez un `project.yaml` dans chaque projet (nom, stade, commande `start`, `port`, adresse `online`, étapes `next`). Le fichier `project.example.yaml` est un modèle commenté.
 3. Ouvrez http://localhost:4321. La page a deux vues, choisies dans l'en-tête (la dernière est mémorisée ; `/#aujourdhui` et `/#tous` ouvrent l'une ou l'autre directement) :
    - **Aujourd'hui** : un bandeau de crêtes (une par projet, tracée d'après les commits des 12 semaines), la date, « Reprendre là où j'en étais » avec Claude, ouvrir, lancer ou arrêter et note, les autres projets par stade et « À mettre à l'abri » ;
-   - **Tous les projets** : un tableau (projet, stade, 12 semaines, dernier commit, non sauvegardé, suite prévue, actions) ; le menu ⋯ de chaque ligne donne Claude, Note, Fiche et docs, Logs, Catégorie, Réglages, déploiement, Éditeur et Repo. Les statistiques sont repliées sous « Statistiques ».
+   - **Tous les projets** : un tableau (projet, stade, 12 semaines, dernier commit, non sauvegardé, suite prévue, actions) ; le menu ⋯ de chaque ligne donne Claude, Note, Fiche et docs, Logs, Catégorie, Réglages, déploiement, Éditeur et Repo. Les statistiques sont repliées sous « Statistiques » ; dans « Langages », un clic sur un langage déplie les projets qui l'utilisent (part et lignes).
 
 Le détail de chaque fonction est dans le [guide d'utilisation](docs/guide.md) :
 
@@ -100,7 +100,7 @@ Le fichier de config est relu à chaque rafraîchissement : pas besoin de redém
 ```bash
 npm test         # node --test test/*.test.js
 ```
-56 tests unitaires sans dépendance (`node --test`) : catégories, déploiements, docs, reprise, git, groupes, écriture de `project.yaml`, état en ligne, auto-contrôle, synchronisation, terminal, projets non suivis.
+58 tests unitaires sans dépendance (`node --test`) : catégories, déploiements, docs, reprise, git, groupes, écriture de `project.yaml`, état en ligne, auto-contrôle, synchronisation, terminal, projets non suivis, langages par projet.
 
 ## Déploiement
 Pas de déploiement en ligne : appli locale uniquement.

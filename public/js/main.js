@@ -19,6 +19,7 @@ import { initGroups } from './groups.js';
 import { initBackupGuide } from './backup-guide.js';
 import { initShortcuts } from './shortcuts.js';
 import { icon } from './icons.js';
+import { trackLanguageToggles } from './lang-usage.js';
 
 const EXTERNAL_STOP = 'Ce projet a été lancé en dehors du dashboard (terminal, éditeur…). L’arrêter quand même ?';
 
@@ -99,6 +100,7 @@ function initEvents() {
   $('#rescan').addEventListener('click', refresh);
   $('#sort').addEventListener('change', e => { setSort(e.target.value); render(); });
   window.addEventListener('focus', refresh);
+  trackLanguageToggles($('#overview'));
 }
 
 initLogs();
