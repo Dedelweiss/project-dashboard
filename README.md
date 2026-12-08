@@ -73,7 +73,8 @@ src/               un module par sujet : config, manifest (lecture de project.ya
                    http et routes (API)
 public/index.html  structure de la page ; styles rangés par sujet (styles.css la base, controls.css, today.css,
                    widgets.css, overview.css, dialogs.css, docs.css)
-public/js/         modules JavaScript natifs, un par écran ou responsabilité (main.js est l'entrée)
+public/js/         modules JavaScript natifs, un par écran ou responsabilité (main.js est l'entrée ;
+                   paint.js ne redessine une vue que si son HTML change et garde le focus clavier)
 public/vendor/     marked, DOMPurify, Mermaid et les polices (fonts/) embarqués (voir public/vendor/README.md)
 tools/agent.js     démarrage automatique (launchd sous macOS, systemd sous Linux)
 test/              tests automatiques (node --test)

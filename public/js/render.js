@@ -11,6 +11,7 @@ import { renderPickup } from './pickup.js';
 import { renderRidges } from './ridges.js';
 import { renderToday } from './today.js';
 import { groupByCategory } from './categories.js';
+import { paint } from './paint.js';
 
 const EMPTY_SETUP = '<div class="empty">Aucun projet trouvé.<br><br>Ajoutez un <code>project.yaml</code> à la racine de vos projets,<br>et vérifiez les dossiers <code>roots</code> dans <code>dashboard.config.json</code>.</div>';
 
@@ -35,10 +36,9 @@ function draw() {
   $('#backup-guide').hidden = state.filter !== 'focus:backup';
   const list = visible();
   if (!list.length) {
-    $('#list').innerHTML = state.projects.length ? '<div class="empty">Aucun projet ne correspond.</div>' : EMPTY_SETUP;
-    return;
+    return paint($('#list'), state.projects.length ? '<div class="empty">Aucun projet ne correspond.</div>' : EMPTY_SETUP);
   }
-  $('#list').innerHTML = table(list, state.group ? groupByCategory(list) : null);
+  paint($('#list'), table(list, state.group ? groupByCategory(list) : null));
 }
 
 function drawToday() {

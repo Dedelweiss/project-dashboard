@@ -63,7 +63,7 @@ Un développeur qui mène de nombreux projets personnels perd le fil : quel proj
 - [ ] « Lancer » démarre le projet, ses logs s'affichent, et sa ligne passe « en cours » ; « Arrêter » l'arrête.
 - [ ] Un projet sans remote ou avec des commits non poussés est compté dans « À sauvegarder ».
 - [ ] La fiche d'un projet s'exporte en PDF.
-- [ ] `npm test` passe (56 tests).
+- [ ] `npm test` passe (58 tests).
 
 ## Hors périmètre
 - Hébergement en ligne ou accès depuis une autre machine : l'outil reste local.

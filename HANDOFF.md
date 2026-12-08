@@ -26,7 +26,7 @@ Dashboard local de tous les projets perso (http://localhost:4321/) : lancer, sui
 - Agent `ux` laissé sur `capture.py` (moins coûteux que Playwright pour des captures sans clic).
 
 ## Prochaines étapes
-1. Avec Playwright MCP : vérifier le panneau des langages en thème clair, au téléphone (390 px) et au clavier (Tab, Entrée sur un langage).
+1. Fait le 08/12 (non commité) : panneau des langages vérifié (clair, 390 px, clavier). Corrigés : focus perdu à chaque re-rendu dans la vue d'ensemble et le tableau (`public/js/paint.js`), débordement horizontal au téléphone (`.tablewrap` positionné), lignes des langages trop petites au doigt, blocs de la vue d'ensemble collés (`#overview` en grille, 12 px). Reste : tableau qui déborde entre 1100 et ~1400 px ; en-têtes de tri du tableau inaccessibles au clavier (`th` sans bouton) ; redémarrer le serveur (lancé le 20/11 : 404 sur `vendor/fonts/*.woff2` et `favicon.svg`). Puis agent `doc-projet` et commit.
 2. Décision en attente : reformuler la règle de facturation du `CLAUDE.md` global (pas de surcoût team ; clé API perso prépayée permise pour mes applis, dans leur `.env`).
 3. Option : filtrer le tableau par langage (comme les stacks, `state.stackFilter` dans `public/js/filters.js`).
 4. Option : restructuration à part pour passer en anglais les noms encore en français (agents `doc-projet`, `utilisateur` ; docs `cahier-des-charges.md`, `feuille-de-route.md`), avec modèles, hook `docs_gate` et `/revue`.

@@ -6,6 +6,7 @@ import { isArchived, syncState } from './model.js';
 import { FOCUS, focusList, attention } from './focus.js';
 import { langPalette } from './indicators.js';
 import { languageLegend } from './lang-usage.js';
+import { paint } from './paint.js';
 
 // n: the raw number, fmt: 'whole' | 'compact' (how the first-load count-up writes it).
 const kpi = (label, n, fmt, sub) =>
@@ -59,19 +60,19 @@ function stackList(all) {
 }
 
 export function renderOverview() {
-  if (!state.projects.length) { $('#overview').innerHTML = ''; return; }
-  if (!state.statsLoaded) { $('#overview').innerHTML = '<div class="loading">Analyse des projets (stacks, langages, activité)…</div>'; return; }
+  if (!state.projects.length) return paint($('#overview'), '');
+  if (!state.statsLoaded) return paint($('#overview'), '<div class="loading">Analyse des projets (stacks, langages, activité)…</div>');
   const pal = langPalette();
   const current = state.projects.filter(p => !isArchived(p));
   const all = current.map(p => ({ p, s: state.stats[p.id] ?? {} }));
   const langTotals = Object.fromEntries(pal.ranked);
   const toggle = `<button class="ghost" data-toggle-panels aria-expanded="${!state.hidePanels}">${state.hidePanels ? 'Afficher les graphiques' : 'Masquer les graphiques'}</button>`;
-  $('#overview').innerHTML = `
+  paint($('#overview'), `
     <div class="sec-head"><h2>Vue d’ensemble</h2>${toggle}</div>
     ${kpis(all, current, Object.keys(langTotals).length)}
     ${state.hidePanels ? '' : `<div class="panels">
       <div class="panel"><h3>Activité <span>commits par semaine, 12 sem.</span></h3>${activityBars(all)}</div>
       <div class="panel"><h3>Langages <span>lignes de code, cliquer pour voir les projets</span></h3>${languageLegend(all, langTotals, pal)}</div>
       <div class="panel wide"><h3>Stacks <span>cliquer pour filtrer</span></h3>${stackList(all)}</div>
-    </div>`}`;
+    </div>`}`);
 }
