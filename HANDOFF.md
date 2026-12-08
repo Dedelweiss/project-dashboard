@@ -1,30 +1,34 @@
 # Passation
 
 ## Objectif
-Dashboard local de tous les projets perso (http://localhost:4321/) : lancer, suivre, documenter. Dernière évolution : un Journal des nouveautés, façon blog, pour rendre le dashboard plus vivant.
+Dashboard local de tous les projets perso (http://localhost:4321/) : lancer, suivre, documenter, sauvegarder. Dernières évolutions : le Journal des nouveautés et un guide de sauvegarde qui lance lui-même les commandes sans risque.
 
 ## État actuel
-- Branche `journal` (partie de `ui-focus-and-scale`, elle-même pas encore fusionnée dans `main`). **Rien de commité** : tout est dans l'arbre de travail, doc mise à jour par `doc-projet`, 62 tests passent.
-- Page `/journal.html` : fil par jour sur 60 jours (billets de `docs/journal.md` en tête, puis par projet : nouveau projet, changement de stade, docs créées en liens, nombre de docs mises à jour, 3 premiers commits, le reste replié). Filtre par projet et « Billets seulement ».
-- Sur « Aujourd'hui », bloc « Quoi de neuf » (5 dernières nouveautés) et compteur à côté de « Journal » dans l'en-tête. « Nouveau » = plus récent que la dernière visite du journal (`localStorage.journalSeen`, 7 jours par défaut).
-- Vérifié dans Playwright : bureau en clair et en sombre, téléphone 390 px sans débordement, aucune erreur console. Serveur redémarré.
+- Branche `journal`, tout est commité (`b7ea0cc`), 68 tests passent, rien n'est poussé. `journal` part de `ui-focus-and-scale` ; aucune des deux n'est fusionnée dans `main` (3 commits d'avance).
+- Journal : `/journal.html` (fil par jour sur 60 jours, billets de `docs/journal.md` en tête) et bloc « Quoi de neuf » sur « Aujourd'hui ».
+- Guide de sauvegarde : un clic sur la commande la copie ; « Lancer dans Terminal » pour `git push --all -u origin` ou `gh repo create <dossier> --private --source . --push`. Les commits passent par « Ouvrir dans Claude ». Le serveur choisit la commande (`POST /api/projects/<id>/backup`, en-tête `X-Dashboard`) ; le navigateur n'envoie que l'id.
+- Contour orange des lignes et cartes : au clavier seulement (`:focus-visible`).
+- Tableau « Tous les projets » : ne déborde plus ; mesuré à 390, 1150, 1280, 1440, 1920 px (`scrollWidth` = largeur de l'écran). Sous ~1150 px, le tableau défile dans son cadre.
 
 ## Fichiers clés
-- `src/journal.js` (git : `parseLog`, `parseStages`, `buildEntries`, cache 60 s), `src/journal-posts.js` (`## AAAA-MM-JJ Titre`), `src/journal-routes.js` (`GET /api/journal`).
-- `public/js/journal-feed.js` (données, formulations, HTML partagé), `journal-page.js`, `today-news.js`, `public/journal.css`, `public/journal.html`.
-- `templates/journal.template.md`, `docs/journal.md` (2 premiers billets), `test/journal.test.js`.
-- Hors projet : `~/.claude/agents/doc-projet.md` (étape 5 : écrire un billet par évolution visible), `~/.claude/rules/best-practices.md`.
+- Sauvegarde : `public/js/backup-commands.js` (partagé front/serveur, `runnableBackup`), `public/js/backup-guide.js`, `src/terminal.js` (`runBackup`, `inFolder`, `openClaude`), `src/routes.js` (`backupTerminal`), `test/backup-commands.test.js`.
+- Tableau : `public/widgets.css` (`td.wrap { width: 24%; max-width: 0 }`, `.tablewrap { overflow-x: auto }`), `public/js/table.js`.
+- Journal : `src/journal.js`, `src/journal-posts.js`, `src/journal-routes.js`, `public/js/journal-feed.js`, `journal-page.js`, `today-news.js`.
+- Hors projet : `~/.claude/agents/doc-projet.md` (Sonnet), `~/.claude/rules/best-practices.md`.
 
 ## Derniers changements
-- Fonctionnalité Journal (ci-dessus) ; lien Journal dans l'en-tête de index.html et docs.html ; `journal.html` ajouté à la liste blanche de `src/http.js`.
+- Commit `b7ea0cc` : Journal, guide de sauvegarde qui lance dans Terminal, contour au clavier seulement, tableau qui tient dans l'écran. Doc mise à jour par `doc-projet` (guide, cahier des charges, design, billet du 08/12).
+- `best-practices.md` : `:focus-visible` sur les éléments focalisables ; mesurer `scrollWidth` à plusieurs largeurs sur chaque vue ; astuce `max-width: 0` pour les colonnes avec « … » ; ne jamais tester une route qui agit avec une requête valide sur un vrai projet.
 
 ## Tentatives ratées et pistes écartées
-- git-cliff / conventional-changelog écartés : ils exigent des commits « conventional » et produisent un CHANGELOG pour développeurs ; lire `git log` suffit.
-- Pas d'accent orange pour « nouveau » : réservé au projet sélectionné et à ce qui tourne (`docs/design.md`).
-- HANDOFF.md et REVUE.md exclus des docs « mises à jour » (bruit de chaque session).
+- Un test de la route `backup` avec l'en-tête valide a vraiment poussé les 3 commits d'ArtRachl sur GitHub (Lucas prévenu, pas annulé). Tester ces routes avec un id inconnu (404) ou sans en-tête (403) seulement.
+- Pré-remplir la commande dans Terminal sans l'exécuter : demande la permission Accessibility de macOS (System Events), écarté.
+- Lancer les commits depuis le guide : écarté (message à écrire, risque d'embarquer un `.env`).
+- git-cliff / conventional-changelog pour le Journal : écartés, `git log` suffit.
+- Haiku pour `doc-projet` : déconseillé (texte lu par Lucas, règles anti-IA) ; il reste sur Sonnet.
 
 ## Prochaines étapes
-1. Commiter sur `journal` (à valider par Lucas), puis fusionner `ui-focus-and-scale` et `journal` dans `main`.
-2. Option : regrouper dans « Quoi de neuf » les lignes d'un même projet le même jour (aujourd'hui, Dashboard projets peut y apparaître 3 fois).
-3. Option : écrire un `docs/journal.md` pour les autres projets (doc-projet le fera à la prochaine évolution de chacun).
-4. Reste de la session précédente : tri du tableau au clavier ; stylelint-scales ; règle de facturation du `CLAUDE.md` global à reformuler.
+1. Fusionner `ui-focus-and-scale` puis `journal` dans `main` (à valider par Lucas), puis pousser si un dépôt distant est créé : le dashboard lui-même n'a pas de remote (« Lancer dans Terminal » dans le guide le crée).
+2. Trier le tableau au clavier.
+3. Option : regrouper dans « Quoi de neuf » les lignes d'un même projet le même jour.
+4. Lancer stylelint-scales (commande dans `~/.claude/rules/spacing-shape.md`) ; reformuler la règle de facturation du `CLAUDE.md` global.
