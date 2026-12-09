@@ -140,3 +140,7 @@ Détails (PATH, logs, accès à `~/Documents` sous macOS) dans le [guide](docs/g
 | [docs/marketing.md](docs/marketing.md) | Marketing : public, message, canaux, alternatives. |
 | [templates/](templates/) | Modèles de docs communs à tous les projets. |
 | [public/vendor/README.md](public/vendor/README.md) | Bibliothèques embarquées : versions, sources, licences et empreintes. |
+
+## Licence
+
+MIT : voir [LICENSE](LICENSE). Libre d'utiliser, de modifier et de redistribuer, en gardant la mention de copyright.
