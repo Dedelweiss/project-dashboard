@@ -3,7 +3,7 @@
 
 import { $, esc, norm, safeUrl, toast, apiError } from './util.js';
 import { state } from './state.js';
-import { stageOf, isArchived, isRunning, portTaken, lastCommitTime } from './model.js';
+import { stageOf, isArchived, isRunning, portTaken, lastWorkTime } from './model.js';
 import { loadStatus } from './render.js';
 import { openNote } from './notes.js';
 import { sheetUrl } from './actions.js';
@@ -45,7 +45,7 @@ function renderPalette() {
   // A match in the name counts double a match in the tags or the stack.
   palItems = state.projects.map(p => ({ p, sc: Math.max(2 * fuzzy(q, p.name), fuzzy(q, `${p.tags.join(' ')} ${(state.stats[p.id]?.stack ?? []).join(' ')}`)) }))
     .filter(x => x.sc > 0)
-    .sort((a, b) => (isArchived(a.p) - isArchived(b.p)) || b.sc - a.sc || lastCommitTime(b.p) - lastCommitTime(a.p))
+    .sort((a, b) => (isArchived(a.p) - isArchived(b.p)) || b.sc - a.sc || lastWorkTime(b.p) - lastWorkTime(a.p))
     .slice(0, 12).map(x => x.p);
   palSel = Math.min(palSel, Math.max(0, palItems.length - 1));
   $('#pal-list').innerHTML = palItems.length ? palItems.map(itemHtml).join('') : '<li class="muted">Aucun projet</li>';

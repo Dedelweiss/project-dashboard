@@ -2,7 +2,7 @@
 
 import { esc, ago } from './util.js';
 import { state } from './state.js';
-import { stageOf, heat, syncState } from './model.js';
+import { stageOf, heat, syncState, workCommit } from './model.js';
 import { heatHtml, syncHtml, spark } from './indicators.js';
 import { mainActions, toolsMenu, badges, sheetUrl } from './actions.js';
 
@@ -17,7 +17,7 @@ function th(key, label, cls = '') {
 }
 
 function lastCommit(p) {
-  const c = p.git?.lastCommit;
+  const c = workCommit(p);
   if (!c) return '<span class="muted">—</span>';
   return `<div><span class="time">${ago(c.date)}</span> ${heatHtml(heat(p)?.k === 'serious' ? heat(p) : null)}</div><div class="muted clip" title="${esc(c.message)}">${esc(c.message)}</div>`;
 }

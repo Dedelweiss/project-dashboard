@@ -20,6 +20,8 @@ Captures : `before/` et `after/`, `desktop-full.jpeg` (1440 px) et `phone-full.j
 - Docs et Journal : même bouton de thème et mêmes touches a/t ; Journal aligné sur l'en-tête.
 
 ## Ce qui reste (seconde critique)
+Traités le 09/12 au soir : dates par le dernier vrai travail partout (tri, crêtes, tableau, « Reprendre », indicateur d'activité), touche `c` à presser deux fois, rouge plus froid (`#b8203f` en clair, `#f25676` en sombre) et légende des formes dans `?`.
+
 - P1 : les dates et les crêtes sont faussées par les passes `Docs:` (« il y a 16 h » partout). Il faut dater par `lastWork` partout, comme « À reprendre ».
 - P1 : la touche `c` ouvre Claude sans confirmation.
 - P1 : en thème clair, l'accent `#c8420d` et le rouge `#c3352b` sont trop proches. Il faut un rouge plus froid et une légende des formes dans `?`.

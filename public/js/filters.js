@@ -2,7 +2,7 @@
 
 import { $, esc, norm } from './util.js';
 import { state } from './state.js';
-import { isArchived, isRunning, stageOf, lastCommitTime } from './model.js';
+import { isArchived, isRunning, stageOf, lastWorkTime } from './model.js';
 import { updateTabIcon } from './favicon.js';
 import { FOCUS } from './focus.js';
 import { icon } from './icons.js';
@@ -12,7 +12,7 @@ const SORT_KEYS = {
   stage: p => stageOf(p.stage).o,
   loc: p => state.stats[p.id]?.loc ?? -1,
   last30: p => state.stats[p.id]?.activity?.last30 ?? -1,
-  last: p => lastCommitTime(p),
+  last: p => lastWorkTime(p),
 };
 
 function matchesFilter(p) {

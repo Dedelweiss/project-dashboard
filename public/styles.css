@@ -8,12 +8,12 @@
 /* One accent (orange): the selected ridge and what is running; every other colour states a problem. */
 :root {
   --bg: #0e1013; --surface: #14171b; --text: #eceef1; --muted: #a3a8b0; --line: #2a2f36; --line-strong: #3a3f47;
-  --chip: #1c2026; --accent: #ff6a2b; --accent-soft: #1d1511; --on-accent: #0e1013; --ok: #5cc98a; --warn: #e3a13a; --bad: #f0675c;
+  --chip: #1c2026; --accent: #ff6a2b; --accent-soft: #1d1511; --on-accent: #0e1013; --ok: #5cc98a; --warn: #e3a13a; --bad: #f25676;
   --s-idee: var(--muted); --s-proto: var(--muted); --s-mvp: var(--muted); --s-online: var(--muted); --s-pause: var(--muted);
   /* Categorical palette (languages): validated for colour blindness, fixed order */
   --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --series-4: #c98500;
   --series-5: #d55181; --series-6: #008300; --series-7: #9085e9; --series-other: #5c5b57;
-  --st-good: #5cc98a; --st-warning: #e3a13a; --st-serious: #f0675c;
+  --st-good: #5cc98a; --st-warning: #e3a13a; --st-serious: #f25676;
   /* One scale for every gap and corner (~/.claude/rules/spacing-shape.md); nothing else in px. */
   --space-0: 2px; --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
   --space-5: 24px; --space-6: 32px; --space-7: 48px; --space-8: 64px;
@@ -25,20 +25,20 @@
 }
 :root[data-theme="light"] {
   --bg: #fafafa; --surface: #ffffff; --text: #16181c; --muted: #5b616b; --line: #e1e4e8; --line-strong: #c9ced5;
-  --chip: #f0f1f3; --accent: #c8420d; --accent-soft: #fdeee6; --on-accent: #ffffff; --ok: #1d8f4e; --warn: #a35f00; --bad: #c3352b;
+  --chip: #f0f1f3; --accent: #c8420d; --accent-soft: #fdeee6; --on-accent: #ffffff; --ok: #1d8f4e; --warn: #a35f00; --bad: #b8203f;
   --series-1: #2a78d6; --series-2: #eb6834; --series-3: #1baf7a; --series-4: #eda100;
   --series-5: #e87ba4; --series-6: #008300; --series-7: #6250d6; --series-other: #b3b1aa;
-  --st-good: #1d8f4e; --st-warning: #b86e00; --st-serious: #c3352b;
+  --st-good: #1d8f4e; --st-warning: #b86e00; --st-serious: #b8203f;
   color-scheme: light;
 }
 /* No forced theme: follow the system. */
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
     --bg: #fafafa; --surface: #ffffff; --text: #16181c; --muted: #5b616b; --line: #e1e4e8; --line-strong: #c9ced5;
-    --chip: #f0f1f3; --accent: #c8420d; --accent-soft: #fdeee6; --on-accent: #ffffff; --ok: #1d8f4e; --warn: #a35f00; --bad: #c3352b;
+    --chip: #f0f1f3; --accent: #c8420d; --accent-soft: #fdeee6; --on-accent: #ffffff; --ok: #1d8f4e; --warn: #a35f00; --bad: #b8203f;
     --series-1: #2a78d6; --series-2: #eb6834; --series-3: #1baf7a; --series-4: #eda100;
     --series-5: #e87ba4; --series-6: #008300; --series-7: #6250d6; --series-other: #b3b1aa;
-    --st-good: #1d8f4e; --st-warning: #b86e00; --st-serious: #c3352b;
+    --st-good: #1d8f4e; --st-warning: #b86e00; --st-serious: #b8203f;
     color-scheme: light;
   }
 }

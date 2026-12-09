@@ -25,7 +25,11 @@ export function isUp(p) {
   return s.managed ? !s.stale && (!p.port || !!s.portOpen) : !!s.portOpen && !portTaken(p);
 }
 export const lastCommitTime = p => (p.git?.lastCommit ? new Date(p.git.lastCommit.date).getTime() : 0);
-export const daysSince = p => (lastCommitTime(p) ? (Date.now() - lastCommitTime(p)) / DAY : null);
+// Last real work: docs passes left out (see src/git.js), the last commit when git did not say.
+export const lastWorkTime = p => (p.git?.lastWork ? new Date(p.git.lastWork).getTime() : lastCommitTime(p));
+// The commit to show beside a project: the newest that is not a docs pass.
+export const workCommit = p => p.git?.workCommit ?? p.git?.lastCommit ?? null;
+export const daysSince = p => (lastWorkTime(p) ? (Date.now() - lastWorkTime(p)) / DAY : null);
 
 export function heat(p) {
   const d = daysSince(p);

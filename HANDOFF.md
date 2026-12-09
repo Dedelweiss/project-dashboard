@@ -4,10 +4,10 @@
 Dashboard local de tous les projets perso (http://localhost:4321/) : lancer, suivre, documenter, sauvegarder. Va avec la skill globale `/pickup`. Chantier du 09/12 : passe de design Impeccable (faite), puis la page « Avant / après » (faite).
 
 ## État actuel
-- Passe Impeccable commitée et poussée (`51ca8ee`).
-- Page « Avant / après » codée, vérifiée dans le navigateur, commitée mais **pas poussée** (à demander à Lucas).
-- 77 tests passent, stylelint-scales sans écart, aucun débordement horizontal à 390 et 1440.
-- Site freelance : passe Impeccable commitée sur la branche `try/design-skills` (`1f85b53`), pas fusionnée dans `master`.
+- Dépôt GitHub **public** depuis le 09/12, licence MIT, tuto `docs/install.md` (Windows, macOS, Linux) pour un ami sous Windows. Commits signés avec l'adresse GitHub masquée (`git config --local`) ; les 24 anciens gardent l'adresse pro (historique non réécrit, choix assumé).
+- Page « Avant / après » faite et poussée.
+- Correctifs de la seconde critique faits le 09/12 au soir (commités, pas encore poussés) : dates par le dernier vrai travail (`git.workCommit`, `lastWorkTime` et `workCommit` dans `model.js`), touche `c` à presser deux fois (`shortcuts.js`), rouge plus froid et légende des formes dans `?`.
+- 77 tests passent, stylelint-scales sans écart.
 
 ## Fichiers clés
 - Avant / après : `src/before-after.js` (lecture de `docs/before-after/<date>-<sujet>/{before,after}/`, appariement par nom), route `/api/before-after` dans `src/routes.js`, page `public/before-after.html`, `public/js/before-after-page.js` (rendu), `public/js/before-after-compare.js` (curseur), `public/before-after.css`. Les images passent par `/api/projects/:id/file`.
@@ -24,7 +24,8 @@ Dashboard local de tous les projets perso (http://localhost:4321/) : lancer, sui
 - Rappels : routes qui agissent testées avec un id inconnu ou sans en-tête ; pas de Haiku pour `doc-projet`.
 
 ## Prochaines étapes
-1. Pousser le dashboard (accord de Lucas).
-2. Site freelance : décider de fusionner `try/design-skills` dans `master` ; y ajouter `notes.md` et la capture téléphone à `docs/before-after/2026-12-08-impeccable/`.
-3. « Ce qui reste » de la seconde critique (`docs/before-after/2026-12-09-impeccable/notes.md`) : dater par `lastWork` partout, confirmation de la touche `c`, rouge plus froid en clair, en-tête de 160 px au téléphone.
-4. Ensuite : finir les six pages standard des projets suivis.
+1. Pousser les correctifs (accord de Lucas).
+2. Retour de l'ami après installation sous Windows : corriger `docs/install.md` (démarrage automatique non testé).
+3. Reste de la critique (P2, P3) dans `docs/before-after/2026-12-09-impeccable/notes.md` : ⌘K et rescan sur Docs et Journal, « Tout arrêter » parmi les filtres, en-tête de 160 px au téléphone, états vides.
+4. Proposés à Lucas, en attente : adresse masquée pour tout `~/Documents/Perso/` (includeIf), règle git Lunatech mal écrite (`~/Users/...`).
+5. Ensuite : finir les six pages standard des projets suivis.

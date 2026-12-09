@@ -2,7 +2,7 @@
 
 import { $, esc, ago } from './util.js';
 import { state } from './state.js';
-import { stageOf } from './model.js';
+import { stageOf, workCommit } from './model.js';
 import { pickupList } from './focus.js';
 import { mainActions, toolsMenu, badges, sheetUrl } from './actions.js';
 import { icon } from './icons.js';
@@ -10,7 +10,7 @@ import { icon } from './icons.js';
 // Where the project was left: the resume note, or failing that the last commit message.
 function leftAt(p) {
   if (p.note) return `<p class="left">Note du ${ago(p.note.at)} : ${esc(p.note.text)}</p>`;
-  const c = p.git?.lastCommit;
+  const c = workCommit(p);
   return c ? `<p class="left">Dernier commit ${ago(c.date)} : « ${esc(c.message)} »</p>` : '';
 }
 

@@ -3,7 +3,7 @@
 
 import { norm, esc } from './util.js';
 import { state } from './state.js';
-import { isArchived, IN_PROGRESS, needsBackup, lastCommitTime } from './model.js';
+import { isArchived, IN_PROGRESS, needsBackup, lastWorkTime } from './model.js';
 
 const DEPLOY_GRACE = 15 * 60_000; // time for the host to build a pushed commit
 
@@ -39,8 +39,6 @@ export function attention(p) {
 
 const current = () => state.projects.filter(p => !isArchived(p));
 const DAY = 864e5;
-// Last real work (docs passes left out, see src/git.js); the last commit when git did not say.
-const lastWorkTime = p => (p.git?.lastWork ? new Date(p.git.lastWork).getTime() : lastCommitTime(p));
 const workDays = p => (lastWorkTime(p) ? (Date.now() - lastWorkTime(p)) / DAY : null);
 
 const active = p => workDays(p) != null && workDays(p) < 7;

@@ -6,7 +6,7 @@
 
 import { $, esc, ago, shortDate, weekStart, safeUrl } from './util.js';
 import { state } from './state.js';
-import { isArchived, lastCommitTime, isRunning } from './model.js';
+import { isArchived, lastWorkTime, workCommit, isRunning } from './model.js';
 import { ridgePaths, RIDGE_WIDTH } from './ridge-path.js';
 import { mainActions, sheetUrl } from './actions.js';
 import { pickupList } from './focus.js';
@@ -17,7 +17,7 @@ const COARSE = matchMedia('(max-width: 720px), (pointer: coarse)');
 const rowPx = () => (COARSE.matches ? 24 : 14);
 let hover = null; // id of the project under the mouse
 
-const projects = () => state.projects.filter(p => !isArchived(p)).sort((a, b) => lastCommitTime(b) - lastCommitTime(a));
+const projects = () => state.projects.filter(p => !isArchived(p)).sort((a, b) => lastWorkTime(b) - lastWorkTime(a));
 const weeksOf = p => state.stats[p.id]?.activity?.weeks ?? [];
 const isOnline = p => !!(safeUrl(p.online) && state.status[p.id]?.online?.up);
 const tone = p => (isRunning(p) ? 'run' : isOnline(p) ? 'web' : '');
@@ -48,7 +48,7 @@ function summary(p) {
   return `<div class="ridge-summary" data-id="${p.id}">
     ${where(p)}
     <a class="serif name" href="${sheetUrl(p)}">${esc(p.name)}</a>
-    <span class="mono muted">${total} commit${total > 1 ? 's' : ''} en 12 semaines${p.git?.lastCommit ? `, dernier ${ago(p.git.lastCommit.date)}` : ''}</span>
+    <span class="mono muted">${total} commit${total > 1 ? 's' : ''} en 12 semaines${workCommit(p) ? `, dernier ${ago(workCommit(p).date)}` : ''}</span>
     ${p.next[0] ? `<span>Suite : ${esc(p.next[0])}</span>` : ''}
     <div class="actions">${mainActions(p, false).join('')}</div>
   </div>`;

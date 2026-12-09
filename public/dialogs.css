@@ -73,3 +73,9 @@
 .chip.stop-all .ico { fill: currentColor; width: 11px; height: 11px; }
 .pick:focus-visible, tr[data-id]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 #groups > summary { width: auto; padding: 0 var(--space-3); font-size: 13px; }
+/* Shapes legend of the help dialog: the same marks as on the page. */
+.keys-legend { margin: 0; padding: 0 var(--space-4); font-size: 13px; }
+.legend-mark { display: inline-block; width: 8px; height: 8px; vertical-align: middle; }
+.legend-mark.run { border-radius: 50%; background: var(--accent); }
+.legend-mark.online { width: 6px; height: 6px; border: 1px solid var(--text); border-radius: 50%; }
+.legend-mark.problem { width: 7px; height: 7px; border-radius: var(--radius-1); background: var(--st-serious); transform: rotate(45deg); }

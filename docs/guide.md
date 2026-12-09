@@ -19,7 +19,7 @@ Un en-tête commun à la page principale et à la page Docs donne : **Aujourd'hu
 - **À côté** : les autres projets, rangés par stade, et le bloc « À mettre à l'abri », qui ouvre le [guide de sauvegarde](#guide-de-sauvegarde).
 
 ### Tous les projets
-Un tableau, une ligne par projet. Colonnes : projet, stade, 12 semaines, dernier commit, non sauvegardé, suite prévue, actions. Les chiffres tiennent sur une ligne, en mono. Le menu **⋯** de chaque ligne contient : Claude, Note, Fiche et docs, Logs, Catégorie, Réglages, déploiement, Éditeur et Repo. Les graphiques (activité, langages, stacks) sont repliés sous « Statistiques ».
+Un tableau, une ligne par projet. Colonnes : projet, stade, 12 semaines, dernier commit (le plus récent qui n'est pas une passe `Docs:`), non sauvegardé, suite prévue, actions. Les chiffres tiennent sur une ligne, en mono. Le menu **⋯** de chaque ligne contient : Claude, Note, Fiche et docs, Logs, Catégorie, Réglages, déploiement, Éditeur et Repo. Les graphiques (activité, langages, stacks) sont repliés sous « Statistiques ».
 
 Note, logs, réglages et catégorie s'ouvrent sur la page principale par `/?p=<id>&open=note|logs|sheet|category` : c'est ce qu'utilise la fiche projet.
 
@@ -103,7 +103,7 @@ Dans la vue « Tous les projets », la section repliée « Statistiques » affic
 - **Les langages** : répartition en lignes de code, avec la même couleur pour un langage partout, et le nombre de projets qui l'utilisent. Un clic sur un langage déplie ses projets, du plus gros au plus petit, avec la part du langage dans le code du projet (%) et son nombre de lignes. La ligne « Autre » précise les petits langages de chaque projet (Shell, Swift…). Les langages dépliés restent ouverts à chaque rafraîchissement automatique de la page.
 - **Les stacks** : chaque techno avec son nombre de projets. Un clic filtre les projets.
 
-Sur chaque projet : stack, mini-graphique des 12 dernières semaines, commits sur 30 jours et un indicateur d'activité (**Actif** < 7 j, **Ralenti** < 30 j, **Dormant** au-delà). Les projets en pause ou abandonnés n'ont pas d'indicateur. Le tableau est triable (par exemple par dernier commit).
+Sur chaque projet : stack, mini-graphique des 12 dernières semaines, commits sur 30 jours et un indicateur d'activité (**Actif** < 7 j, **Ralenti** < 30 j, **Dormant** au-delà), compté depuis le dernier vrai travail : les commits `Docs:` et les modifications de `.md`, `project.yaml` et `docs/` ne comptent pas. Les projets en pause ou abandonnés n'ont pas d'indicateur. Le tableau est triable (par exemple par dernier commit).
 
 Comment c'est calculé :
 - **Stack** : lue dans `package.json` (Next, React, Expo, Phaser, Supabase, Tailwind…), et via la présence de `Cargo.toml`, `build.sbt`, `pubspec.yaml`, `requirements.txt`, `Dockerfile`, `vercel.json`, etc. Le dashboard regarde la racine du projet et ses sous-dossiers directs, donc un `frontend/` + `backend/` est couvert. Le champ `stack:` du `project.yaml` permet d'ajouter ce qui ne se détecte pas.
@@ -117,7 +117,7 @@ Comment c'est calculé :
 - **Git** : branche, date et message du dernier commit, nombre de fichiers modifiés, lien vers le repo (déduit du remote `origin`).
 - **En ligne** : l'URL `online` est vérifiée toutes les minutes. Un code de réponse inférieur à 500 compte comme « en ligne », y compris un 401 dû à la protection Vercel.
 - **Local** : le port est testé toutes les 2 secondes. Un projet lancé depuis votre terminal est donc détecté aussi.
-- **Tri** : les projets sont classés du plus récemment actif au moins actif, d'après le dernier commit.
+- **Tri** : les projets sont classés du plus récemment actif au moins actif, d'après le dernier vrai travail (hors passes `Docs:`). Une passe de doc faite sur tous les projets à la fois ne les fait donc pas tous remonter.
 
 ## Dernier déploiement (Netlify, Vercel)
 

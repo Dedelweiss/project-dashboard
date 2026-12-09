@@ -33,13 +33,17 @@ async function changeTime(dir, list, pick = Math.min) {
 const DOCS_COMMIT = '^Docs:';
 const DOC_FILE = /(\.md$|(^|\/)project\.ya?ml$|^docs\/)/;
 
-// Last real work: newest commit that is not a docs commit (any branch), or newest edited code file.
-async function lastWork(dir, changedFiles) {
-  const [commit, edit] = await Promise.all([
-    git(dir, ['log', '-1', '--all', '--format=%cI', '--invert-grep', `--grep=${DOCS_COMMIT}`]),
-    changeTime(dir, changedFiles.filter(f => !DOC_FILE.test(f)), Math.max),
-  ]);
-  const times = [commit, edit].filter(Boolean).map(d => new Date(d).getTime());
+// Newest commit that is not a docs commit, on any branch: { date, message } or null.
+async function workCommit(dir) {
+  const out = await git(dir, ['log', '-1', '--all', '--format=%cI%x1f%s', '--invert-grep', `--grep=${DOCS_COMMIT}`]);
+  const [date, message] = (out ?? '').split('\x1f');
+  return date ? { date, message } : null;
+}
+
+// Last real work: the newest real commit, or the newest edited code file.
+async function lastWork(commit, dir, changedFiles) {
+  const edit = await changeTime(dir, changedFiles.filter(f => !DOC_FILE.test(f)), Math.max);
+  const times = [commit?.date, edit].filter(Boolean).map(d => new Date(d).getTime());
   return times.length ? new Date(Math.max(...times)).toISOString() : null;
 }
 
@@ -62,6 +66,7 @@ async function readGitInfo(dir) {
   const changedFiles = (changed ?? '').split('\0').filter(f => f && !(ignoreManifest && MANIFEST.test(f)));
   const [date, message] = (log ?? '').split('\x1f');
   const hasRemote = !!remotes;
+  const real = await workCommit(dir);
   // Commits on no remote branch, across all local branches (no fetch).
   const unpushed = hasRemote ? Number(await git(dir, ['rev-list', '--count', '--branches', '--not', '--remotes'])) || 0 : null;
   return {
@@ -69,7 +74,8 @@ async function readGitInfo(dir) {
     lastCommit: date ? { date, message } : null,
     dirty: changes.length,
     remote: remote ? toWebUrl(remote) : null,
-    lastWork: await lastWork(dir, changedFiles),
+    workCommit: real,
+    lastWork: await lastWork(real, dir, changedFiles),
     sync: { hasRemote, unpushed, dirtySince: await changeTime(dir, changedFiles) },
   };
 }

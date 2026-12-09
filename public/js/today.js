@@ -3,7 +3,7 @@
 
 import { $, esc, ago, DAY } from './util.js';
 import { state } from './state.js';
-import { isArchived, isRunning, stageOf, lastCommitTime, syncState, needsBackup } from './model.js';
+import { isArchived, isRunning, stageOf, workCommit, syncState, needsBackup } from './model.js';
 import { pickupList } from './focus.js';
 import { sheetUrl } from './actions.js';
 
@@ -21,9 +21,9 @@ export function commitDay(t, now = Date.now()) {
 
 function sentence(current) {
   const running = current.filter(isRunning).length, risky = current.filter(needsBackup).length;
-  const latest = [...current].sort((a, b) => lastCommitTime(b) - lastCommitTime(a))[0];
+  const latest = [...current].filter(workCommit).sort((a, b) => new Date(workCommit(b).date) - new Date(workCommit(a).date))[0];
   const parts = [running ? `${plural(running, 'projet tourne', 'projets tournent')}.` : 'Aucun projet ne tourne.'];
-  if (latest && lastCommitTime(latest)) parts.push(`Le dernier commit date ${commitDay(lastCommitTime(latest))}, sur ${esc(latest.name)}.`);
+  if (latest) parts.push(`Le dernier commit date ${commitDay(new Date(workCommit(latest).date).getTime())}, sur ${esc(latest.name)}.`);
   if (risky) parts.push(`${plural(risky, 'projet a', 'projets ont')} du travail qui n’est que sur ce Mac.`);
   return parts.join(' ');
 }
