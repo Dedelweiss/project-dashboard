@@ -1,6 +1,6 @@
 ---
 type: Technique
-maj: 2026-12-08
+maj: 2026-12-09
 ---
 # Guide d'utilisation du dashboard
 
@@ -13,9 +13,9 @@ Pour installer et lancer le dashboard, voir le [README](../README.md).
 Un en-tête commun à la page principale et à la page Docs donne : **Aujourd'hui**, **Tous les projets**, **Docs**, « Aller à un projet ⌘K », le bouton pour rescanner et le thème. La vue choisie est mémorisée ; `/#aujourdhui` et `/#tous` ouvrent l'une ou l'autre directement.
 
 ### Aujourd'hui
-- **Bandeau de crêtes** : une crête par projet, tracée d'après ses commits des 12 dernières semaines. Un clic sur un nom sélectionne le projet : sa crête passe en orange et un résumé s'affiche.
 - **La date et une phrase de résumé.**
-- **Reprendre là où j'en étais** : les projets touchés récemment, avec « Reprendre avec Claude », ouvrir, lancer ou arrêter, la note et un menu ⋯.
+- **Reprendre là où j'en étais** : les projets touchés récemment. Un seul bouton plein, « Reprendre avec Claude », sur le premier projet ; les autres actions (ouvrir, lancer, note, menu ⋯) sont secondaires. « Arrêter » reste dans la rangée, un peu écarté des boutons d'ouverture, et le message qui suit propose « Projet arrêté. Relancer ». Les étapes prévues se déplient sous « N autres étapes ».
+- **Activité des 12 dernières semaines** (en haut de la page ; au téléphone, sous « Reprendre ») : une crête par projet, tracée d'après ses commits. Les noms se parcourent avec les flèches haut et bas (un seul arrêt de tabulation). Les crêtes orange sont les projets lancés, celles en couleur de texte (avec un petit cercle après le nom) les sites en ligne. Le résumé à droite suit la souris ; un clic le garde sur un projet ; sinon il montre le premier projet à reprendre.
 - **À côté** : les autres projets, rangés par stade, et le bloc « À mettre à l'abri », qui ouvre le [guide de sauvegarde](#guide-de-sauvegarde).
 
 ### Tous les projets
@@ -212,10 +212,13 @@ Le Markdown est rendu par [marked](https://github.com/markedjs/marked), nettoyé
 ## Palette ⌘K
 
 **⌘K** (ou Ctrl+K) ouvre une recherche rapide des projets. Tapez quelques lettres (`bour`), puis :
-- **↵** lance l'action principale : ouvrir en local si le projet tourne, sinon le lancer, sinon ouvrir la version en ligne ;
+- **↵** ouvre seulement : le site local s'il tourne, sinon la version en ligne, sinon la fiche du projet ;
+- **⌥↵** ouvre Claude dans le dossier du projet ;
+- **⌃↵** lance le projet ;
 - **⇧↵** ouvre la version en ligne ;
-- **⌥↵** ouvre le projet dans l'éditeur ;
-- **⌘↵** ouvre la note de reprise.
+- **⌘↵** ouvre la note de reprise (l'éditeur de code reste dans le menu ⋯ de la ligne).
+
+Les correspondances en début de mot passent d'abord. La palette suit le motif ARIA « combobox » (lecteurs d'écran).
 
 ## Sauvegarde
 
@@ -248,7 +251,9 @@ Dans la vue « Aujourd'hui », ouvrez « À mettre à l'abri » (ou la tuile « 
 
 ## Raccourcis clavier
 
-`a` Aujourd'hui · `t` Tous les projets · `/` passer au tableau et chercher · `⌘K` aller à un projet · `r` rescanner · `j` / `k` projet suivant / précédent de la vue · `n` note · `d` fiche et docs · `Échap` effacer les filtres · `?` aide.
+`a` Aujourd'hui · `t` Tous les projets (aussi sur Docs et Journal, avec le même bouton de thème) · `c` Reprendre avec Claude · lien d'évitement « Aller au contenu » au premier Tab · `/` passer au tableau et chercher · `⌘K` aller à un projet · `r` rescanner · `j` / `k` projet suivant / précédent de la vue · `n` note · `d` fiche et docs · `Échap` effacer les filtres · `?` aide.
+
+Au téléphone (moins de 720 px), le tableau « Tous les projets » devient une ligne empilée par projet, avec un menu « Trier par » ; les cibles font 44 px au doigt.
 
 ## Si le dashboard tombe en panne
 

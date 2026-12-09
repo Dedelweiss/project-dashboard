@@ -1,5 +1,6 @@
 // Journal page: posts and git activity of every project, day by day, with a project filter.
 
+import { initPageHeader } from './page-header.js';
 import { $, esc } from './util.js';
 import { loadJournal, journalItems, lastSeen, markSeen, isNew, dayTitle, postHtml, entryHtml } from './journal-feed.js';
 import { renderInto } from './markdown.js';
@@ -65,3 +66,5 @@ async function start() {
 }
 
 start();
+
+initPageHeader();

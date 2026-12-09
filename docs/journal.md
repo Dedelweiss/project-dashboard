@@ -1,10 +1,14 @@
 ---
 type: Suivi
-maj: 2026-12-08
+maj: 2026-12-09
 ---
 # Journal
 
 > Les nouveautés du dashboard, la plus récente en haut. Il les affiche lui-même dans son Journal et dans « Quoi de neuf ».
+
+## 2026-12-09 Passe Impeccable : Aujourd'hui, palette et téléphone
+
+Sur « Aujourd'hui », « Activité des 12 dernières semaines » reste en tête et compacte : les crêtes des projets lancés sont orange, celles des sites en ligne claires avec un petit cercle après le nom, et le résumé à droite suit la souris (au téléphone, le graphique passe sous « Reprendre là où j'en étais ») ; le premier projet à reprendre est affiché d'office et la touche `c` lance « Reprendre avec Claude », le seul bouton plein de l'écran. L'orange ne signale plus que ce qui tourne ; les problèmes de sauvegarde passent en rouge avec un losange. Dans la palette ⌘K, Entrée ouvre seulement ; ⌥↵ lance Claude, ⌃↵ le projet, ⇧↵ la version en ligne, ⌘↵ la note. Docs et Journal ont le même bouton de thème et les touches `a` et `t` que la page principale, et le tableau « Tous les projets » devient une ligne empilée par projet sous 720 px. Comparaison en images dans `docs/before-after/2026-12-09-impeccable/`.
 
 ## 2026-12-08 Tri au clavier et « Quoi de neuf » regroupé
 

@@ -8,7 +8,8 @@
 .dlayout { max-width: 1320px; margin: 0 auto; padding: var(--space-6) var(--space-6) var(--space-8); display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: var(--space-7); align-items: start; }
 
 /* ---------- Side panel ---------- */
-.dside { position: sticky; top: 20px; max-height: calc(100vh - 96px); overflow: auto; display: flex; flex-direction: column; gap: var(--space-3); }
+/* Fits the screen once scrolled; a visible thin scrollbar says when the list goes on. */
+.dside { position: sticky; top: 20px; max-height: calc(100vh - 40px); overflow: auto; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; display: flex; flex-direction: column; gap: var(--space-3); }
 .dside > summary { display: none; }
 .dside .search { width: 100%; margin-bottom: var(--space-3); }
 .dtypes { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-bottom: var(--space-3); }
@@ -146,7 +147,7 @@ a.pcard:hover { border-color: var(--muted); }
 /* ---------- Print and PDF: the article alone, light, on A4 ---------- */
 @page { size: A4; margin: 16mm 15mm; }
 @media print {
-  :root { --bg: #ffffff; --surface: #ffffff; --text: #16181c; --muted: #5b616b; --line: #e1e4e8; --line-strong: #c9ced5; --chip: #f0f1f3; --accent: #d9480f; color-scheme: light; }
+  :root { --bg: #ffffff; --surface: #ffffff; --text: #16181c; --muted: #5b616b; --line: #e1e4e8; --line-strong: #c9ced5; --chip: #f0f1f3; --accent: #c8420d; color-scheme: light; }
   body { background: #fff; }
   header, .dside, .no-print, #toast { display: none !important; }
   .dlayout { display: block; padding: 0; max-width: none; }

@@ -1,35 +1,34 @@
 # Passation
 
 ## Objectif
-Dashboard local de tous les projets perso (http://localhost:4321/) : lancer, suivre, documenter, sauvegarder. Va avec la skill globale `/pickup` (`~/.claude/skills/pickup/`), qui conseille quel projet reprendre.
+Dashboard local de tous les projets perso (http://localhost:4321/) : lancer, suivre, documenter, sauvegarder. Va avec la skill globale `/pickup`. Chantier en cours : passe de design Impeccable (09/12), puis une vue « Avant / après » qui regroupe les captures de tous les sites.
 
 ## État actuel
-- Tout est sur `main`, poussé sur le dépôt privé https://github.com/Dedelweiss/project-dashboard (créé le 08/12). Dernier commit de code `e55d882`, 72 tests passent, aucune autre branche.
-- Journal : `/journal.html` (fil par jour sur 60 jours, billets de `docs/journal.md`) et bloc « Quoi de neuf » sur « Aujourd'hui ».
-- Guide de sauvegarde : un clic sur la commande la copie ; « Lancer dans Terminal » pour `git push --all -u origin` ou `gh repo create <dossier> --private --source . --push`. Le serveur choisit la commande (`POST /api/projects/<id>/backup`, en-tête `X-Dashboard`), le navigateur n'envoie que l'id. Les commits passent par « Ouvrir dans Claude ».
-- « À reprendre », « Actifs cette semaine » et « Dormants » : datés par `git.lastWork` (dernier commit non `Docs:` sur toutes les branches, ou dernier fichier de code modifié). Même règle que `/pickup`. Le tri, les crêtes et la colonne « Dernier commit » gardent le dernier commit.
-- « Quoi de neuf » : une ligne par projet et par jour, menée par le billet du jour s'il existe, « (et N autres) ».
-- Tableau « Tous les projets » : tri au clavier (un `<button>` dans chaque en-tête, Entrée ou Espace), sans débordement (mesuré à 390, 1150, 1280, 1440, 1920 px). Contour orange au clavier seulement (`:focus-visible`).
-- stylelint-scales passé sur `public/**/*.css` le 08/12 : aucun écart.
+- `main` à `8d7351e` (poussé). **Passe Impeccable faite mais NON commitée** : 30 fichiers modifiés, plus `public/js/page-header.js` et `docs/before-after/`. 74 tests passent, stylelint-scales sans écart, détecteur sans alerte en dehors des polices de la signature et du faux positif `#zoom-img`.
+- Critique « avant » : 27/40, 26 constats, tous traités. Rapport : `.impeccable/critique/2026-12-09T12-15-38Z__public-index-html.md`.
+- Seconde critique (agent neuf) : 27/40. `doc-projet` passé (README, PRESENTATION, docs/), relu et corrigé.
+- Captures : `docs/before-after/2026-12-09-impeccable/{before,after}/{desktop-full,phone-full}.jpeg` (thème clair, 1440 et 390), avec `notes.md` (notes, changements, ce qui reste).
+- Serveur redémarré avec `launchctl kickstart -k gui/$(id -u)/local.project-dashboard` (nécessaire après une modification de `src/`).
 
 ## Fichiers clés
-- Sauvegarde : `public/js/backup-commands.js` (partagé front/serveur), `public/js/backup-guide.js`, `src/terminal.js`, `src/routes.js` (`backupTerminal`).
-- Activité : `src/git.js` (`lastWork`, `changeTime`, `DOCS_COMMIT`, `DOC_FILE`), `public/js/focus.js` (`workDays`, `lastTouched`, `pickupList`).
-- Journal : `src/journal*.js`, `public/js/journal-feed.js` (`groupByProjectDay`), `journal-page.js`, `today-news.js`.
-- Tableau : `public/widgets.css`, `public/js/table.js`.
-- Hors projet : `~/.claude/skills/pickup/` (`gather.py`, `SKILL.md`), `~/.claude/agents/doc-projet.md` (Sonnet), `~/.claude/rules/best-practices.md`.
+- Démarrage avant affichage : `public/js/boot.js` (thème et vue, remplace `theme-boot.js`), `render.js` (`applyView`).
+- « Aujourd'hui » : `index.html` (`#ridges` en premier ; ordre téléphone dans `today.css`), `ridges.js` (`initRidges`, flèches), `pickup.js`, `today.css`.
+- Palette : `palette.js` (↵ ouvre, ⌥↵ Claude, ⌃↵ lancer, ⇧↵ en ligne, ⌘↵ note). Raccourcis : `shortcuts.js` (`c`). Docs/Journal : `page-header.js`.
+- Couleurs : `styles.css` (accent clair `#c8420d`, `--st-serious` rouge), `controls.css` (survol en `:where`, losange des problèmes).
+- Avant/après d'un site : règle dans `~/.claude/rules/best-practices.md` (« Garder les avant/après »). Freelance : `freelance-site/docs/before-after/2026-12-08-impeccable/` (non commité).
 
 ## Derniers changements
-- 08/12 : Journal ; guide de sauvegarde qui lance dans Terminal ; contour au clavier ; tableau qui tient dans l'écran ; « À reprendre » sur le vrai travail ; fusion dans `main` et création du dépôt GitHub.
-- 08/12 (`e55d882`) : tri au clavier, « Quoi de neuf » regroupé, tuiles « Actifs » et « Dormants » sur `lastWork`.
-- Hors projet : skill `/pickup` inscrite dans l'atelier ; `HANDOFF.md` écrits pour Portfolio et Jarvis (non commités dans ces projets).
+- 09/12 : crêtes en haut, compactes (14 px souris, 24 px doigt), orange = tourne, texte + cercle = en ligne, résumé à droite au survol (clic = épingler, défaut = premier à reprendre). Au téléphone sous « Reprendre » (`display: contents` + `order`). Page avant/après publiée : https://claude.ai/artifact/4hTZxP2PLiZWUnxCmi9fAQ (sources dans `docs/before-after/2026-12-09-impeccable/page/`). Un seul bouton plein. Étapes dépliables. « Arrêter » avec annulation dans le toast. Lien d'évitement. Tableau empilé sous 720 px, cibles de 44 px au doigt. Libellés clairs. Passe de docs regroupée dans « Quoi de neuf ». Commentaire YAML retiré du stade (`src/journal.js`). En-tête commun sur Docs et Journal.
 
 ## Tentatives ratées et pistes écartées
-- Un test de la route `backup` avec l'en-tête valide a vraiment poussé les 3 commits d'ArtRachl (Lucas prévenu, pas annulé). Ces routes se testent avec un id inconnu (404) ou sans en-tête (403).
-- Pré-remplir la commande dans Terminal sans l'exécuter : demande la permission Accessibility (System Events), écarté. Lancer les commits depuis le guide : écarté (message, risque `.env`).
-- Haiku pour `doc-projet` : déconseillé (texte lu par Lucas, règles anti-IA).
-- git-cliff / conventional-changelog pour le Journal : écartés, `git log` suffit.
+- Retirer l'orange des crêtes et les agrandir (24 px) au bureau : Lucas préfère la version compacte et colorée. Le dashboard est pour lui seul : beau, informatif, utile avant tout.
+- `:not([aria-pressed])` dans la règle `button:hover` : la spécificité écrasait `.primary:hover` (texte illisible). Corrigé par `:where()`, vu grâce à `impeccable detect`.
+- `docsOnly` testait `kind === 'git'` : les éléments du journal ont `kind: 'entry'`.
+- Une navigation Playwright qui ne change que le hash ne recharge pas la page : faire `location.reload()`.
+- Rappels d'avant : les routes qui agissent (backup) se testent avec un id inconnu ou sans en-tête ; pas de Haiku pour `doc-projet`.
 
 ## Prochaines étapes
-1. Les champs « à vérifier » des `project.yaml` sont réglés (08/12, réponses de Lucas : tout exact, Portfolio en « prototype », Fonte gardé). README de Jarvis : pas à pas du bot Telegram ajouté, secret du webhook en `openssl rand -hex 32`. Ces fichiers ne sont pas commités dans leurs projets.
-2. Finir les six pages standard (modèles de `templates/`) des projets suivis.
+1. Seconde critique faite : 27/40 encore, constats différents, listés dans `docs/before-after/2026-12-09-impeccable/notes.md` (« Ce qui reste » : dates faussées par les commits `Docs:`, touche `c` sans confirmation, rouge trop proche de l'accent en clair). `doc-projet` passé. Commiter avec l'accord de Lucas, puis traiter ce qui reste s'il le veut.
+2. Commiter les captures du site freelance dans ce projet-là (avec accord).
+3. Coder la vue « Avant / après » du dashboard (chantier séparé) : lire `docs/before-after/*/` de chaque projet, comparaison par curseur.
+4. Ensuite : finir les six pages standard des projets suivis.

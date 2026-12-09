@@ -1,6 +1,6 @@
 ---
 type: Présentation
-maj: 2026-12-08
+maj: 2026-12-09
 ---
 # Dashboard projets
 
@@ -20,7 +20,7 @@ Quand on mène beaucoup de projets personnels en parallèle, on perd vite le fil
 - **État git** : branche, dernier commit, fichiers modifiés, lien vers le dépôt.
 - **Sauvegarde** : signale les projets sans git, sans dépôt distant, avec des commits non poussés ou des modifications anciennes non commitées.
 - **En ligne et déploiements** : vérifie l'adresse en ligne chaque minute et affiche le dernier déploiement en production sur Netlify ou Vercel.
-- **Aujourd'hui** : un bandeau de crêtes (une par projet, tracée d'après les commits des 12 semaines), la date, « Reprendre là où j'en étais » (Claude, ouvrir, lancer ou arrêter, note), les autres projets par stade et ce qu'il faut mettre à l'abri.
+- **Aujourd'hui** : la date, « Reprendre là où j'en étais » (Claude, ouvrir, lancer, note), l'activité des 12 dernières semaines (une crête par projet), les autres projets par stade et ce qu'il faut mettre à l'abri.
 - **Tous les projets** : un tableau triable (stade, 12 semaines, dernier commit, non sauvegardé, suite prévue, actions), avec les statistiques (activité, langages dépliables par projet, stacks) repliées dessous.
 - **Aperçus** : capture d'écran de chaque projet, faite avec le Chrome installé, visible dans la fenêtre d'aperçu.
 - **Catégories** devinées ou choisies, et tableau groupé par catégorie.
@@ -48,12 +48,13 @@ flowchart LR
 - Stade : **MVP**, version 0.4.0. L'outil est utilisé au quotidien (il tourne sur `http://localhost:4321/`).
 - L'historique git commence le 6 novembre 2026 (version 0.4.0 déjà avancée, puis modules, déploiements Netlify et Vercel, catégories, bouton Claude Code, page Docs). Un mois de travail en plus est livré le 7 décembre 2026 : fiches projet et recherche dans la page Docs, formulaire d'écriture du `project.yaml`, auto-contrôle avec page de panne et redémarrage, groupes et « Tout arrêter », notification système, notes de reprise et « À reprendre », guide de sauvegarde, projets non suivis, thème clair ou sombre, modèles de docs (`templates/`).
 - Refonte de l'interface livrée (7 décembre 2026) : deux vues avec un en-tête commun, tableau à la place des cartes, fiche projet avec barre d'actions, page Docs en lignes, un seul accent orange, polices Instrument Serif, Geist et Geist Mono embarquées. La vue cartes, les aperçus sur les cartes, le ciel de constellations (clé `constellation`) et les animations d'arrivée sont supprimés.
-- Des tests automatiques existent (`npm test`, 62 tests pour le journal seul à ajouter aux précédents, à relancer pour le total).
+- Des tests automatiques existent (`npm test`, 74 tests au 9 décembre 2026).
 - Certaines fonctions sont limitées à un système : « Arrêter » sur macOS et Linux, bouton Claude Code sur macOS ; les aperçus demandent Node 22.
 - Amélioration du 8 décembre 2026 : la vue d'ensemble et le tableau ne sont redessinés que si leur contenu change, et le focus clavier reste sur le même projet (avant, l'actualisation toutes les 2 secondes le faisait perdre). Correctifs au téléphone : plus de défilement horizontal de la page, lignes du panneau Langages plus grandes au doigt, espacement de la vue d'ensemble.
 - « À reprendre » classe désormais les projets par leur dernier vrai travail (8 décembre 2026) : les commits `Docs:` et les modifications de docs ne comptent plus. Le dépôt est sauvegardé sur GitHub (dépôt privé `Dedelweiss/project-dashboard`).
 - Finitions du 8 décembre 2026 : le tableau « Tous les projets » se trie au clavier (bouton dans chaque en-tête, Entrée ou Espace) ; les tuiles « Actifs cette semaine » et « Dormants » datent un projet par son dernier vrai travail, comme « À reprendre ».
 - Journal livré le 8 décembre 2026 : page Journal (60 jours, filtre par projet, « Billets seulement », marque « nouveau » depuis la dernière visite), bloc « Quoi de neuf » sur « Aujourd'hui » et compteur dans l'en-tête.
+- Passe Impeccable du 9 décembre 2026 (critique 27/40, 26 constats traités) : crêtes compactes en tête (orange = tourne, cercle = en ligne, résumé au survol), un seul bouton plein, palette ⌘K où Entrée ouvre seulement, lien d'évitement, vue enregistrée appliquée avant l'affichage, Docs et Journal alignés sur l'en-tête principal, tableau empilé au téléphone. Avant/après dans `docs/before-after/`. 74 tests.
 
 ## Prochaines étapes
 - Finir les six pages standard des projets suivis (modèles dans `templates/`).

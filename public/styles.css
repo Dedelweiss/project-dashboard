@@ -5,7 +5,7 @@
 @font-face { font-family: 'Instrument Serif'; font-weight: 400; font-display: swap; src: url(/vendor/fonts/instrument-serif.woff2) format('woff2'); }
 @font-face { font-family: 'Instrument Serif'; font-style: italic; font-weight: 400; font-display: swap; src: url(/vendor/fonts/instrument-serif-italic.woff2) format('woff2'); }
 
-/* One accent (orange) for the selected project and what is running; every other colour states a problem. */
+/* One accent (orange): the selected ridge and what is running; every other colour states a problem. */
 :root {
   --bg: #0e1013; --surface: #14171b; --text: #eceef1; --muted: #a3a8b0; --line: #2a2f36; --line-strong: #3a3f47;
   --chip: #1c2026; --accent: #ff6a2b; --accent-soft: #1d1511; --on-accent: #0e1013; --ok: #5cc98a; --warn: #e3a13a; --bad: #f0675c;
@@ -13,7 +13,7 @@
   /* Categorical palette (languages): validated for colour blindness, fixed order */
   --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --series-4: #c98500;
   --series-5: #d55181; --series-6: #008300; --series-7: #9085e9; --series-other: #5c5b57;
-  --st-good: #5cc98a; --st-warning: #e3a13a; --st-serious: #ec835a;
+  --st-good: #5cc98a; --st-warning: #e3a13a; --st-serious: #f0675c;
   /* One scale for every gap and corner (~/.claude/rules/spacing-shape.md); nothing else in px. */
   --space-0: 2px; --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
   --space-5: 24px; --space-6: 32px; --space-7: 48px; --space-8: 64px;
@@ -25,25 +25,28 @@
 }
 :root[data-theme="light"] {
   --bg: #fafafa; --surface: #ffffff; --text: #16181c; --muted: #5b616b; --line: #e1e4e8; --line-strong: #c9ced5;
-  --chip: #f0f1f3; --accent: #d9480f; --accent-soft: #fdeee6; --on-accent: #ffffff; --ok: #1d8f4e; --warn: #a35f00; --bad: #c3352b;
+  --chip: #f0f1f3; --accent: #c8420d; --accent-soft: #fdeee6; --on-accent: #ffffff; --ok: #1d8f4e; --warn: #a35f00; --bad: #c3352b;
   --series-1: #2a78d6; --series-2: #eb6834; --series-3: #1baf7a; --series-4: #eda100;
   --series-5: #e87ba4; --series-6: #008300; --series-7: #6250d6; --series-other: #b3b1aa;
-  --st-good: #1d8f4e; --st-warning: #b86e00; --st-serious: #c4511f;
+  --st-good: #1d8f4e; --st-warning: #b86e00; --st-serious: #c3352b;
   color-scheme: light;
 }
 /* No forced theme: follow the system. */
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
     --bg: #fafafa; --surface: #ffffff; --text: #16181c; --muted: #5b616b; --line: #e1e4e8; --line-strong: #c9ced5;
-    --chip: #f0f1f3; --accent: #d9480f; --accent-soft: #fdeee6; --on-accent: #ffffff; --ok: #1d8f4e; --warn: #a35f00; --bad: #c3352b;
+    --chip: #f0f1f3; --accent: #c8420d; --accent-soft: #fdeee6; --on-accent: #ffffff; --ok: #1d8f4e; --warn: #a35f00; --bad: #c3352b;
     --series-1: #2a78d6; --series-2: #eb6834; --series-3: #1baf7a; --series-4: #eda100;
     --series-5: #e87ba4; --series-6: #008300; --series-7: #6250d6; --series-other: #b3b1aa;
-    --st-good: #1d8f4e; --st-warning: #b86e00; --st-serious: #c4511f;
+    --st-good: #1d8f4e; --st-warning: #b86e00; --st-serious: #c3352b;
     color-scheme: light;
   }
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.45; }
+/* Browser surfaces from the palette: placeholders (themed, 4.5:1 or more), text selection. */
+::placeholder { color: var(--muted); opacity: 1; }
+::selection { background: var(--accent-soft); color: var(--text); }
 .mono { font-family: var(--mono); font-size: 12px; }
 .muted { color: var(--muted); }
 a { color: inherit; }
@@ -52,6 +55,11 @@ a:hover { color: var(--accent); }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c, var(--muted)); flex: none; }
 
 /* ---------- Header ---------- */
+/* Skip link: hidden until reached with Tab, then the first thing on screen. */
+.skip { position: absolute; left: var(--space-4); top: var(--space-2); z-index: 30; padding: var(--space-2) var(--space-3); background: var(--text); color: var(--bg); border-radius: var(--radius-3); transform: translateY(-200%); }
+.skip:focus { transform: none; }
+.skip:hover { color: var(--bg); }
+main:focus { outline: none; }
 header { border-bottom: 1px solid var(--line); background: var(--bg); }
 .bar { max-width: 1320px; margin: 0 auto; padding: var(--space-4) var(--space-6); display: flex; gap: var(--space-2) var(--space-3); align-items: center; flex-wrap: wrap; }
 .views { display: flex; gap: var(--space-1); flex-wrap: wrap; margin-right: auto; }
@@ -81,7 +89,9 @@ main > div:empty, main > section:empty { display: none; }
 .chip .n { opacity: .65; font-family: var(--mono); font-size: 12px; }
 .chips .sep { width: 1px; align-self: stretch; margin: var(--space-0) var(--space-2); background: var(--line); }
 .toolbar { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); align-items: center; }
-.toolbar .figures { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-right: auto; }
+.toolbar .figures { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-right: auto; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
+/* Relative times ("il y a 16 h") read as words: text font, tabular figures; mono stays for raw data. */
+.time { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .search { border: 1px solid var(--line-strong); background: none; color: var(--text); border-radius: var(--radius-3); height: 38px; padding: 0 var(--space-3); min-width: 240px; font: inherit; }
 .sort { display: inline-flex; align-items: center; gap: var(--space-1); font-size: 13px; color: var(--muted); }
 .sort select { font: inherit; font-size: 13px; color: var(--text); background: var(--bg); border: 1px solid var(--line-strong); border-radius: var(--radius-3); padding: var(--space-2) var(--space-2); }

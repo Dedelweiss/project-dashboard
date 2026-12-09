@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard projets, avant et après</title>
+<meta name="claude:search" content="Comparaison avant et après d'un tableau de bord personnel de projets, retouché avec la skill de design Impeccable. Chaque scène se compare en faisant glisser un curseur sur la capture, au bureau et au téléphone. Fond presque noir, titres en serif, un seul accent orange.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;600&family=Geist+Mono&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a precise workshop note, calm, owner's own signature (Altitude).
+   IDEA: a before/after viewer, like an optician's split lens: one frame, two states, a handle in between.
+   PICTURE: each scene is the real capture, full width, with a draggable divider.
+   COLOUR and TYPE: near-black ground, ink, one orange beacon (the divider handle); Instrument Serif / Geist / Geist Mono.
+   LAYOUT: one column up to 1240px; phone scenes side by side; a short list of what changed beside each scene. */
+:root{color-scheme:dark;--bg:#0e1013;--panel:#16191e;--ink:#eceef1;--muted:#a3a8b0;--rule:#2a2f36;--rule2:#3a3f47;--accent:#ff6a2b}
+:root[data-theme=light]{color-scheme:light;--bg:#fafafa;--panel:#eef0f2;--ink:#14171b;--muted:#565c66;--rule:#dde0e4;--rule2:#c5c9cf}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Geist',system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.wrap{width:min(1240px,100%);margin-inline:auto;padding-inline:max(4vw,16px)}
+h1,h2{font-family:'Instrument Serif',serif;font-weight:400;letter-spacing:-0.02em;line-height:1.02;text-wrap:balance;margin:0}
+h1{font-size:clamp(40px,6vw,72px)}
+h2{font-size:clamp(28px,3.4vw,40px)}
+p{margin:0;text-wrap:pretty}
+.mono{font:12px/1.4 'Geist Mono',monospace;color:var(--muted)}
+header{padding-block:48px 32px;display:grid;gap:24px;border-bottom:1px solid var(--rule)}
+.lead{color:var(--muted);max-width:62ch;font-size:17px}
+.score{display:grid;grid-template-columns:repeat(3,minmax(0,max-content));gap:8px 48px;align-items:end}
+.score div{display:grid;gap:4px}
+.score b{font:400 clamp(32px,4vw,48px)/1 'Instrument Serif',serif;white-space:nowrap}
+.score b span{color:var(--muted)}
+.scene{padding-block:48px;border-bottom:1px solid var(--rule);display:grid;gap:24px}
+.scene-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px 48px;align-items:start}
+.scene-head ul{margin:0;padding-left:18px;color:var(--muted);display:grid;gap:4px}
+.cmp{position:relative;border:1px solid var(--rule2);border-radius:10px;overflow:hidden;background:var(--panel);touch-action:pan-y;user-select:none}
+.cmp img{display:block;width:100%;height:auto}
+.cmp .after{position:absolute;inset:0;clip-path:inset(0 0 0 var(--x,50%))}
+.cmp .bar{position:absolute;top:0;bottom:0;left:var(--x,50%);width:2px;margin-left:-1px;background:var(--accent);pointer-events:none}
+.cmp .knob{position:absolute;top:50%;left:var(--x,50%);width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:var(--accent);display:grid;place-items:center;pointer-events:none}
+.cmp .knob svg{width:20px;height:20px;color:#0e1013}
+.cmp input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+.cmp input:focus-visible~.knob{outline:2px solid var(--ink);outline-offset:3px}
+.tag{position:absolute;top:12px;padding:4px 8px;border-radius:4px;background:rgba(14,16,19,.82);color:#eceef1;font:12px/1.4 'Geist Mono',monospace;pointer-events:none}
+.tag.l{left:12px}.tag.r{right:12px}
+.phones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.phones figure{margin:0;display:grid;gap:8px;align-content:start}
+.phones .cmp{max-width:390px}
+footer{padding-block:32px 48px;display:grid;gap:8px}
+footer ul{margin:0;padding-left:18px;color:var(--muted);display:grid;gap:4px;max-width:80ch}
+@media(max-width:760px){.scene-head{grid-template-columns:minmax(0,1fr)}.phones{grid-template-columns:minmax(0,1fr)}.phones .cmp{max-width:none}.score{grid-template-columns:minmax(0,1fr);gap:16px}}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <h1>Le dashboard projets, <em>avant et après</em></h1>
+  <p class="lead">Même navigateur, mêmes écrans, mêmes largeurs. Faites glisser le curseur orange : à gauche la version d’avant (commit <span class="mono">8d7351e</span>), à droite la passe faite avec la skill Impeccable le 9 décembre, pas encore commitée.</p>
+  <div class="score">
+    <div><span class="mono">constats de la critique traités</span><b>26 <span>/</span> 26</b></div>
+    <div><span class="mono">tabulations jusqu’à « Reprendre »</span><b>28 <span>→</span> 6</b></div>
+    <div><span class="mono">premier « Reprendre » au téléphone</span><b>1338 <span>→</span> 690 px</b></div>
+  </div>
+  <p class="mono">Captures du 09/12/2026, Chrome sans fenêtre, 1440 × 900 et 390 × 844. Note Impeccable : 27/40 avant comme après, mais donnée par deux relecteurs différents qui n’ont pas relevé les mêmes défauts.</p>
+</header>
+
+<main id="scenes"></main>
+
+<footer class="wrap">
+  <p class="mono">Ce que la seconde critique relève encore :</p>
+  <ul>
+    <li>Les dates « il y a 16 h » viennent des commits de documentation, pas du vrai travail.</li>
+    <li>La touche <span class="mono">c</span> ouvre Claude sans confirmation.</li>
+    <li>En thème clair, le rouge des problèmes est trop proche de l’orange.</li>
+  </ul>
+</footer>
+
+<script>
+{
+  const SCENES = [
+    { id: 'today', title: 'Aujourd’hui, au premier écran', img: 'today', w: 1440, h: 900,
+      notes: ['Graphique toujours compact et en tête : les projets lancés en orange, les sites en ligne en clair avec un petit cercle, le reste en gris.', 'Le résumé à droite suit la souris ; un clic le garde sur un projet ; sinon il montre le premier projet à reprendre.', 'Une légende dit ce que veut dire chaque couleur ; les noms se parcourent aux flèches.', 'Place réservée pendant le chargement : la page ne saute plus.'] },
+    { id: 'palette', title: 'La palette ⌘K', img: 'palette', w: 1440, h: 900,
+      notes: ['Entrée ouvre seulement le projet : plus de lancement par erreur.', 'Claude, lancer, en ligne et note passent sur ⌥, ⌃, ⇧ et ⌘ + Entrée.', 'Les noms qui commencent par la frappe passent devant.', 'Le point « tourne » est orange, comme partout ailleurs.'] },
+    { id: 'journal', title: 'Le journal', img: 'journal', w: 1440, h: 900,
+      notes: ['Même en-tête que la page principale : bouton de thème, touches a et t.', 'Colonne de lecture alignée sur l’en-tête, texte à 68 caractères par ligne.', 'Les passes de documentation d’un même jour sont regroupées en une ligne dans « Quoi de neuf ».'] },
+  ];
+  const PHONES = [
+    { img: 'phone-today', label: 'Aujourd’hui, thème clair' },
+    { img: 'phone-table', label: 'Tous les projets, thème sombre' },
+  ];
+  const arrows = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5l-4 5 4 5M13 5l4 5-4 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const viewer = (img, w, h, label) => `<div class="cmp" style="--x:50%">
+      <img src="img/before-${img}.jpeg" alt="Avant : ${label}" width="${w}" height="${h}" loading="lazy">
+      <img class="after" src="img/after-${img}.jpeg" alt="Après : ${label}" width="${w}" height="${h}" loading="lazy">
+      <span class="tag l">avant</span><span class="tag r">après</span>
+      <span class="bar"></span>
+      <input type="range" min="0" max="100" value="50" aria-label="Partage avant / après : ${label}">
+      <span class="knob">${arrows}</span>
+    </div>`;
+  const scenes = SCENES.map(s => `<section class="wrap scene" id="${s.id}" aria-labelledby="${s.id}-t">
+      <div class="scene-head"><h2 id="${s.id}-t">${s.title}</h2><ul>${s.notes.map(n => `<li>${n}</li>`).join('')}</ul></div>
+      ${viewer(s.img, s.w, s.h, s.title)}
+    </section>`).join('');
+  const phones = `<section class="wrap scene" id="phone" aria-labelledby="phone-t">
+      <div class="scene-head"><h2 id="phone-t">Au téléphone</h2><ul><li>« Reprendre » passe avant le graphique : le premier bouton Claude tient dans le premier écran. Au doigt, les lignes du graphique font 24 px.</li><li>Un seul bouton plein par page.</li><li>Le tableau devient une liste empilée, cibles de 44 px au doigt.</li></ul></div>
+      <div class="phones">${PHONES.map(p => `<figure>${viewer(p.img, 390, 844, p.label)}<figcaption class="mono">${p.label}</figcaption></figure>`).join('')}</div>
+    </section>`;
+  document.getElementById('scenes').innerHTML = scenes + phones;
+  for (const box of document.querySelectorAll('.cmp')) {
+    const input = box.querySelector('input');
+    input.addEventListener('input', () => box.style.setProperty('--x', `${input.value}%`));
+  }
+}
+</script>
+</body>
+</html>

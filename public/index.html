@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mes projets</title>
 <link rel="icon" id="favicon" type="image/svg+xml" href="/favicon.svg">
-<script src="/js/theme-boot.js"></script>
+<script src="/js/boot.js"></script>
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/controls.css">
 <link rel="stylesheet" href="/today.css">
@@ -16,6 +16,7 @@
 <script type="module" src="/js/main.js"></script>
 </head>
 <body>
+<a class="skip" href="#main">Aller au contenu</a>
 <header>
   <div class="bar">
     <nav class="views" aria-label="Vues">
@@ -24,12 +25,12 @@
       <a href="/docs.html">Docs</a>
       <a href="/journal.html" id="journal-link">Journal<span class="n"></span></a>
     </nav>
-    <button id="open-palette" class="jump" title="Lancer ou ouvrir un projet au clavier (? pour tous les raccourcis)">Aller à un projet <span class="kbd">⌘K</span></button>
+    <button id="open-palette" class="jump" title="Ouvrir un projet au clavier (? pour tous les raccourcis)">Aller à un projet <span class="kbd">⌘K</span></button>
     <button id="rescan" class="icon-btn" title="Rescanner : relire les project.yaml et recalculer les stats (r)" aria-label="Rescanner"></button>
     <button id="theme" class="icon-btn"></button>
   </div>
 </header>
-<main>
+<main id="main" tabindex="-1">
   <div id="server-state"></div>
   <div id="health"></div>
   <div id="untracked"></div>
@@ -37,7 +38,9 @@
     <section id="ridges" aria-label="Activité des 12 dernières semaines"></section>
     <section id="today-head"></section>
     <div class="today-cols">
-      <section id="pickup" aria-labelledby="pickup-title"></section>
+      <div class="today-main">
+        <section id="pickup" aria-labelledby="pickup-title"><p class="loading">Chargement des projets…</p></section>
+      </div>
       <aside class="today-side"><section id="news" aria-label="Quoi de neuf"></section><section id="by-stage" aria-label="Les autres projets"></section><section id="backup-box" aria-label="À mettre à l’abri"></section></aside>
     </div>
   </div>
@@ -54,7 +57,7 @@
       </label>
       <button id="group" aria-pressed="false" title="Ranger les projets par catégorie">Par catégorie</button>
     </div>
-    <section id="list"></section>
+    <section id="list"><p class="loading">Chargement des projets…</p></section>
     <details class="stats-fold"><summary>Statistiques : activité, langages, stacks</summary><section id="overview" aria-label="Statistiques"></section></details>
   </div>
 </main>
@@ -103,12 +106,12 @@
   <div id="backup-body" class="bk-list"></div>
 </dialog>
 <dialog id="palette" aria-label="Aller à un projet">
-  <input id="pal-input" placeholder="Projet à lancer ou ouvrir…" autocomplete="off" spellcheck="false">
-  <ul id="pal-list" role="listbox"></ul>
-  <div class="foot"><span><span class="kbd">↵</span> action principale</span><span><span class="kbd">⇧↵</span> en ligne</span><span><span class="kbd">⌥↵</span> éditeur</span><span><span class="kbd">⌘↵</span> note</span><span><span class="kbd">esc</span> fermer</span></div>
+  <input id="pal-input" placeholder="Projet à ouvrir…" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="pal-list" aria-autocomplete="list" aria-label="Chercher un projet">
+  <ul id="pal-list" role="listbox" aria-label="Projets"></ul>
+  <div class="foot"><span><span class="kbd">↵</span> ouvrir</span><span><span class="kbd">⌥↵</span> Claude</span><span><span class="kbd">⌃↵</span> lancer</span><span><span class="kbd">⇧↵</span> en ligne</span><span><span class="kbd">⌘↵</span> note</span><span><span class="kbd">esc</span> fermer</span></div>
 </dialog>
 <div id="tip" hidden></div>
-<div id="toast"></div>
+<div id="toast" role="status" aria-live="polite"></div>
 
 </body>
 </html>

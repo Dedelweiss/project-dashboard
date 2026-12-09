@@ -1,6 +1,6 @@
 ---
 type: Technique
-maj: 2026-12-08
+maj: 2026-12-09
 ---
 # Dashboard projets
 
@@ -44,8 +44,8 @@ Si le dashboard tourne déjà, un second `npm start` s'arrête proprement au lie
 1. Indiquez dans `dashboard.config.json` les dossiers où sont vos projets (`roots`).
 2. Ajoutez un `project.yaml` dans chaque projet (nom, stade, commande `start`, `port`, adresse `online`, étapes `next`). Le fichier `project.example.yaml` est un modèle commenté.
 3. Ouvrez http://localhost:4321. La page a deux vues, choisies dans l'en-tête, et une page **Journal** s'ouvre depuis le lien du même nom (la dernière est mémorisée ; `/#aujourdhui` et `/#tous` ouvrent l'une ou l'autre directement) :
-   - **Aujourd'hui** : un bandeau de crêtes (une par projet, tracée d'après les commits des 12 semaines), la date, « Reprendre là où j'en étais » (classé par dernier vrai travail : les commits `Docs:` et les modifications de `.md`, `project.yaml` et `docs/` ne comptent pas) avec Claude, ouvrir, lancer ou arrêter et note, les autres projets par stade et « À mettre à l'abri » ;
-   - **Tous les projets** : un tableau (projet, stade, 12 semaines, dernier commit, non sauvegardé, suite prévue, actions) ; le menu ⋯ de chaque ligne donne Claude, Note, Fiche et docs, Logs, Catégorie, Réglages, déploiement, Éditeur et Repo. Les statistiques sont repliées sous « Statistiques » ; dans « Langages », un clic sur un langage déplie les projets qui l'utilisent (part et lignes).
+   - **Aujourd'hui** : la date, « Reprendre là où j'en étais » (classé par dernier vrai travail : les commits `Docs:` et les modifications de `.md`, `project.yaml` et `docs/` ne comptent pas ; un seul bouton plein, « Reprendre avec Claude », touche `c`), « Activité des 12 dernières semaines » (une crête par projet d'après les commits, flèches haut/bas entre les noms), les autres projets par stade et « À mettre à l'abri » ;
+   - **Tous les projets** : un tableau (projet, stade, 12 semaines, dernier commit, non sauvegardé, suite prévue, actions) ; le menu ⋯ de chaque ligne donne Claude, Note, Fiche et docs, Logs, Catégorie, Réglages, déploiement, Éditeur et Repo. Sous 720 px, chaque projet est une ligne empilée. Les statistiques sont repliées sous « Statistiques » ; dans « Langages », un clic sur un langage déplie les projets qui l'utilisent (part et lignes).
 4. **Journal** (`/journal.html`) : les nouveautés des 60 derniers jours, jour par jour, lues dans git : commits par projet, docs créées ou modifiées, changements de `stage:` dans `project.yaml`, nouveaux projets (`HANDOFF.md` et `REVUE.md` exclus). Un filtre par projet et « Billets seulement » ; les nouveautés depuis votre dernière visite sont marquées « nouveau » (mémorisé dans le navigateur, clé `journalSeen`). Sur « Aujourd'hui », le bloc « Quoi de neuf » reprend les 5 dernières (une ligne par projet et par jour : titre du billet du jour, sinon résumé des commits, suivi de « (et N autres) »), et un compteur s'affiche à côté de « Journal » dans l'en-tête.
 5. **Billets** : un projet qui a un `docs/journal.md` (sections `## AAAA-MM-JJ Titre`, modèle `templates/journal.template.md`) voit ses billets passer en tête de leur journée.
 
@@ -59,6 +59,7 @@ Le détail de chaque fonction est dans le [guide d'utilisation](docs/guide.md) :
 - groupes, tout arrêter, notifications, raccourcis clavier, panne du dashboard.
 
 ### Bon à savoir
+- La palette ⌘K : Entrée ouvre, ⌥↵ Claude, ⌃↵ lancer, ⇧↵ en ligne, ⌘↵ note. Docs et Journal ont le même bouton de thème et les touches `a`/`t`.
 - Quand vous arrêtez le dashboard (Ctrl+C), il arrête aussi les projets qu'il a lancés.
 - Les logs affichent les 400 dernières lignes de sortie de chaque projet lancé depuis le dashboard.
 
@@ -76,6 +77,7 @@ src/               un module par sujet : config, manifest (lecture de project.ya
 public/index.html  structure de la page ; styles rangés par sujet (styles.css la base, controls.css, today.css,
                    widgets.css, overview.css, dialogs.css, docs.css, journal.css) ; journal.html est la page Journal
 public/js/         modules JavaScript natifs, un par écran ou responsabilité (main.js est l'entrée ;
+                   boot.js applique la vue et le thème avant le premier affichage, page-header.js est l'en-tête commun de Docs et Journal ;
                    paint.js ne redessine une vue que si son HTML change et garde le focus clavier)
 public/vendor/     marked, DOMPurify, Mermaid et les polices (fonts/) embarqués (voir public/vendor/README.md)
 tools/agent.js     démarrage automatique (launchd sous macOS, systemd sous Linux)

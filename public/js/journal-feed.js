@@ -117,3 +117,18 @@ export function entryHtml(e, fresh) {
     ${commitList(e)}
   </div>`;
 }
+
+// A docs pass made on every project at once ("Docs: …" commits only) would fill "Quoi de neuf" with the
+// same line: the groups of one day that are only that become one line { pass, day, at, ids, names }.
+const docsOnly = g => g.kind !== 'post' && !g.stage && !g.isNew && !g.more.length && g.commits.length && g.commits.every(c => /^Docs:/.test(c.subject));
+export function collapseDocPasses(groups) {
+  const out = [], passes = new Map();
+  for (const g of groups) {
+    if (!docsOnly(g)) { out.push(g); continue; }
+    const p = passes.get(g.day);
+    if (p) { p.ids.push(g.id); p.names.push(g.name); continue; }
+    const pass = { pass: true, day: g.day, at: g.at, ids: [g.id], names: [g.name], solo: g };
+    passes.set(g.day, pass); out.push(pass);
+  }
+  return out.map(x => (x.pass && x.ids.length === 1 ? x.solo : x));
+}

@@ -8,7 +8,7 @@ import { openNote } from './notes.js';
 
 const KEYS = [
   ['/', 'Rechercher un projet'], ['⌘K', 'Aller à un projet'], ['a', 'Aujourd’hui'], ['t', 'Tous les projets'], ['r', 'Rescanner'],
-  ['j  →', 'Projet suivant'], ['k  ←', 'Projet précédent'], ['n', 'Note du projet actif'], ['d', 'Fiche et docs du projet actif'],
+  ['j  →', 'Projet suivant'], ['k  ←', 'Projet précédent'], ['c', 'Reprendre avec Claude (projet actif, sinon le premier à reprendre)'], ['n', 'Note du projet actif'], ['d', 'Fiche et docs du projet actif'],
   ['Échap', 'Effacer la recherche et les filtres'], ['?', 'Cette aide'],
 ];
 
@@ -53,6 +53,7 @@ const ACTIONS = {
   r: () => $('#rescan').click(),
   j: () => moveCard(1), ArrowRight: () => moveCard(1),
   k: () => moveCard(-1), ArrowLeft: () => moveCard(-1),
+  c: () => (activeCard() ?? document.querySelector('.pick[data-id]'))?.querySelector('[data-act="claude"]')?.click(),
   n: () => { const c = activeCard(); if (c) openNote(c.dataset.id); },
   d: () => { const c = activeCard(); if (c) location.href = `/docs.html?p=${c.dataset.id}`; },
   Escape: clearFilters,

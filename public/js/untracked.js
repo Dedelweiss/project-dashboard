@@ -17,7 +17,7 @@ function hide(id) {
 }
 
 const folderButton = f =>
-  `<span class="ut-item"><button data-ut-add="${f.id}" title="${esc(f.shown)}">＋ ${esc(f.folder)}</button>` +
+  `<span class="ut-item"><button data-ut-add="${f.id}" title="${esc(f.shown)}">Ajouter « ${esc(f.folder)} »</button>` +
   `<button class="ghost" data-ut-hide="${f.id}" aria-label="Ne plus proposer ${esc(f.folder)}" title="Ne plus proposer">✕</button></span>`;
 
 function draw() {

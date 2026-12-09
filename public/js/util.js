@@ -21,9 +21,19 @@ export const weekStart = i => new Date(Date.now() - (12 - i) * 7 * DAY);
 export const shortDate = d => d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
 export const weekLabel = i => (i === 11 ? '7 derniers jours' : `Semaine du ${shortDate(weekStart(i))}`);
 
-export function toast(msg) {
-  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
-  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 3500);
+// Short message at the bottom. `action` ({ label, run }) adds one button, e.g. undo, and keeps it up longer.
+export function toast(msg, action) {
+  const t = $('#toast');
+  t.textContent = msg;
+  if (action) {
+    const b = document.createElement('button');
+    b.textContent = action.label;
+    b.addEventListener('click', () => { t.classList.remove('show'); action.run(); });
+    t.append(b);
+  }
+  t.classList.toggle('actionable', !!action);
+  t.classList.add('show');
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), action ? 6000 : 3500);
 }
 
 // JSON of a GET; throws on an error answer, so that an error body is never taken for data.

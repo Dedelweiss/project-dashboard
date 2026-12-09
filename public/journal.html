@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Journal, mes projets</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<script src="/js/theme-boot.js"></script>
+<script src="/js/boot.js"></script>
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/controls.css">
 <link rel="stylesheet" href="/widgets.css">
@@ -22,6 +22,7 @@
       <a href="/docs.html">Docs</a>
       <a href="/journal.html" aria-current="page">Journal</a>
     </nav>
+    <button id="theme" class="icon-btn"></button>
   </div>
 </header>
 <main class="j-main">
@@ -33,6 +34,6 @@
   </div>
   <div id="j-feed"></div>
 </main>
-<div id="toast"></div>
+<div id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>

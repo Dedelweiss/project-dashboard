@@ -1,24 +1,44 @@
-/* "Aujourd'hui": the ridges, the date and its summary, the projects to pick up, and the side column. */
+/* "Aujourd'hui": the ridges, the date and its summary, the projects to pick up, and the side column.
+   On a phone the ridges move under the projects to pick up, so that the main action stays on the first screen. */
 
 #today-view { display: flex; flex-direction: column; gap: var(--space-6); }
 
 /* ---------- Ridges ---------- */
+/* Compact rows (14 px) with a mouse, 24 px targets on a phone or touch screen: --row is set by ridges.js. */
 #ridges { display: flex; flex-wrap: wrap; gap: var(--space-5) var(--space-7); padding-bottom: var(--space-5); border-bottom: 1px solid var(--line); }
+#ridges:empty { display: none; }
+.ridge-head { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2) var(--space-5); }
+.ridge-legend { display: flex; gap: var(--space-4); margin: 0; font-size: 11px; color: var(--muted); }
+.ridge-legend span::before { content: ""; display: inline-block; width: 14px; height: 0; margin-right: var(--space-1); vertical-align: middle; border-top: 1px solid var(--line-strong); }
+.ridge-legend .run::before { border-top: 2px solid var(--accent); }
+.ridge-legend .web::before { border-top-color: var(--text); }
 .ridge-chart { --row: 14px; --amp: 66px; flex: 999 1 640px; min-width: 0; display: flex; gap: var(--space-4); }
 .ridge-names { width: 150px; flex: none; display: flex; flex-direction: column; padding-top: calc(var(--amp) - var(--row)); }
 .ridge-names button { display: block; height: var(--row); padding: 0; border: 0; border-radius: var(--radius-1); background: none; text-align: right;
-  font-family: var(--mono); font-size: 10.5px; line-height: var(--row); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ridge-names button:hover { color: var(--text); }
-.ridge-names button[aria-pressed="true"] { color: var(--accent); }
-.ridge-plot { flex: 1; min-width: 0; }
+  font-family: var(--mono); font-size: 11px; line-height: var(--row); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ridge-wait { min-height: calc(var(--amp, 66px) + (var(--rows) - 1) * var(--row, 14px) + 28px); }
+.ridge-names button:hover, .ridge-names button.on { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+.ridge-names button.web { color: var(--text); }
+/* Online: a ring after the name (no second accent colour on the page). */
+.ridge-names button.web::after { content: ""; display: inline-block; width: 5px; height: 5px; margin-left: var(--space-1); border: 1px solid currentColor; border-radius: 50%; vertical-align: 1px; }
+.ridge-names button.run { color: var(--accent); }
+.ridge-plot { flex: 1; min-width: 0; cursor: pointer; }
 .ridge-stack { position: relative; height: calc(var(--amp) + (var(--rows) - 1) * var(--row)); }
 .ridge { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .ridge .fill { fill: var(--bg); }
 .ridge .line { fill: none; stroke: var(--line-strong); stroke-width: 1; }
-.ridge.on .fill { fill: var(--accent-soft); }
-.ridge.on .line { stroke: var(--accent); stroke-width: 2; }
+/* Orange = running on this Mac (same meaning as the dot in the lists); ink = online. */
+.ridge.web .line { stroke: var(--muted); }
+.ridge.run .line { stroke: var(--accent); stroke-width: 1.5; }
+/* The project shown in the summary (under the mouse, pinned, or first to pick up). */
+.ridge.on .fill { fill: var(--chip); }
+.ridge.on .line { stroke: var(--text); stroke-width: 2; }
+.ridge.run.on .fill { fill: var(--accent-soft); }
+.ridge.run.on .line { stroke: var(--accent); }
 .ridge-axis { display: flex; justify-content: space-between; margin-top: var(--space-2); font-size: 11px; color: var(--muted); }
-.ridge-summary { flex: 1 1 280px; align-self: end; display: flex; flex-direction: column; gap: var(--space-2); padding-bottom: var(--space-4); }
+#ridges > [aria-live] { flex: 1 1 280px; align-self: end; }
+.ridge-summary { display: flex; flex-direction: column; gap: var(--space-2); padding-bottom: var(--space-4); }
+.ridge-summary .where { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); }
 .ridge-summary .name { font-size: 34px; line-height: 1; text-decoration: none; }
 .accent { color: var(--accent); }
 
@@ -28,7 +48,7 @@
 
 /* ---------- Projects to pick up, side column ---------- */
 .today-cols { display: flex; flex-wrap: wrap; gap: var(--space-7) var(--space-8); }
-#pickup { flex: 999 1 600px; min-width: 0; }
+.today-main { flex: 999 1 600px; min-width: 0; }
 #pickup > .label { margin-bottom: var(--space-2); }
 .pick { border-top: 1px solid var(--line-strong); padding: var(--space-5) 0 var(--space-5); display: flex; flex-direction: column; gap: var(--space-2); outline-offset: 4px; }
 .pick-top { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); }
@@ -36,6 +56,10 @@
 .pick h3 a { text-decoration: none; }
 .pick .then { margin: 0; font-size: 17px; line-height: 1.45; }
 .pick .left { margin: 0; color: var(--muted); line-height: 1.5; }
+.then-more { margin-top: calc(-1 * var(--space-1)); color: var(--muted); }
+.then-more summary { cursor: pointer; width: fit-content; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; padding: var(--space-1) 0; }
+.then-more ul { margin: var(--space-1) 0 0; padding-left: var(--space-5); color: var(--text); line-height: 1.5; }
+.claude-btn .ico { color: var(--muted); }
 .pick .actions { margin-top: var(--space-2); }
 .today-side { flex: 1 1 300px; display: flex; flex-direction: column; gap: var(--space-6); }
 .stage-group { border-top: 1px solid var(--line); padding: var(--space-3) 0; }
@@ -47,9 +71,14 @@
 #backup-box h2 { margin: 0 0 var(--space-1); font-size: 26px; }
 #backup-box p { margin: 0 0 var(--space-3); line-height: 1.5; }
 #backup-box li { border-bottom: 1px solid var(--line); padding: var(--space-1) 0; }
+#backup-box li a { white-space: nowrap; }
+#backup-box li span { text-align: right; }
 #backup-box button { margin-top: var(--space-4); }
 
 @media (max-width: 720px) {
+  /* Ridges after the projects to pick up: the columns dissolve so that the blocks can be reordered. */
+  .today-cols, .today-main { display: contents; }
+  #today-head { order: 1; } #pickup { order: 2; } #ridges { order: 3; padding: var(--space-5) 0 0; border-bottom: 0; border-top: 1px solid var(--line); } .today-side { order: 4; }
   .ridge-names { width: 96px; }
   .pick h3 { font-size: 30px; }
 }

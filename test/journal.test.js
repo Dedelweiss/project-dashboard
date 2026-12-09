@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseLog, parseStages, buildEntries } from '../src/journal.js';
 import { parsePosts } from '../src/journal-posts.js';
-import { groupByProjectDay } from '../public/js/journal-feed.js';
+import { groupByProjectDay, collapseDocPasses } from '../public/js/journal-feed.js';
 
 const RS = '\x1e', US = '\x1f';
 const p = { id: 'abc', name: 'Demo' };
@@ -20,6 +20,17 @@ test('parseStages keeps only a real change of stage', () => {
   const out = `${RS}2026-12-08T10:00:00+01:00\n\ndiff --git a/project.yaml b/project.yaml\n--- a/project.yaml\n+++ b/project.yaml\n@@ -3 +3 @@\n-stage: prototype\n+stage: "mvp"\n`
     + `${RS}2026-12-01T10:00:00+01:00\n\n@@ -0,0 +1 @@\n+stage: idée\n`;
   assert.deepEqual(parseStages(out), [{ date: '2026-12-08T10:00:00+01:00', from: 'prototype', to: 'mvp' }]);
+});
+
+test('parseStages drops a trailing YAML comment', () => {
+  const out = `${RS}2026-12-08T10:00:00+01:00\n\n@@ -3 +3 @@\n-stage: en ligne # à vérifier\n+stage: prototype\n`;
+  assert.deepEqual(parseStages(out), [{ date: '2026-12-08T10:00:00+01:00', from: 'en ligne', to: 'prototype' }]);
+});
+
+test('collapseDocPasses folds the same docs pass across projects into one line', () => {
+  const g = (id, subject, day = '2026-12-08') => ({ kind: 'entry', id, name: id, day, at: `${day}T10:00:00Z`, commits: [{ subject }], docs: [], more: [] });
+  const out = collapseDocPasses([g('a', 'Real work'), g('b', 'Docs: project.yaml'), g('c', 'Docs: project.yaml'), g('d', 'Docs: other', '2026-12-07')]);
+  assert.deepEqual(out.map(x => x.pass ? `pass:${x.ids.join(',')}` : x.id), ['a', 'pass:b,c', 'd']);
 });
 
 test('buildEntries groups by day, names new docs and skips working notes', () => {

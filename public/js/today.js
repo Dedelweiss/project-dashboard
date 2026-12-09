@@ -42,7 +42,7 @@ function byStage(rest) {
   if (!sorted.length) return '';
   return `<h2 class="label">Les autres, par stade</h2>${sorted.map(([stage, ps]) => `<div class="stage-group">
     <h3 class="serif">${esc(stageOf(stage).label)}</h3>
-    <ul>${ps.map(p => `<li><a href="${sheetUrl(p)}">${esc(p.name)}</a><span class="mono muted">${p.git?.lastCommit ? ago(p.git.lastCommit.date) : '—'}</span></li>`).join('')}</ul>
+    <ul>${ps.map(p => `<li><a href="${sheetUrl(p)}">${esc(p.name)}</a><span class="time">${p.git?.lastCommit ? ago(p.git.lastCommit.date) : '—'}</span></li>`).join('')}</ul>
   </div>`).join('')}`;
 }
 
@@ -51,7 +51,7 @@ function backupBox(current) {
   if (!list.length) return '';
   return `<h2 class="serif">À mettre à l’abri</h2>
     <p class="muted">${plural(list.length, 'projet a', 'projets ont')} du travail qui n’existe que sur ce Mac.</p>
-    <ul>${list.slice(0, 6).map(p => `<li><a href="${sheetUrl(p)}">${esc(p.name)}</a><span class="mono">${esc(syncState(p).l)}</span></li>`).join('')}</ul>
+    <ul>${list.slice(0, 6).map(p => `<li><a href="${sheetUrl(p)}">${esc(p.name)}</a><span class="muted">${esc(syncState(p).l)}</span></li>`).join('')}</ul>
     <button data-backup-guide>Ouvrir le guide de sauvegarde</button>`;
 }
 

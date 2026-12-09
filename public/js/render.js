@@ -22,11 +22,18 @@ export function render() {
   if (menuOf) document.querySelector(`[data-id="${menuOf}"] details.more`)?.setAttribute('open', '');
 }
 
-function draw() {
+// Shows the current view and marks its button; called before any data arrives, then on each render.
+export function applyView() {
   const today = state.view === 'today';
   for (const b of document.querySelectorAll('[data-view]')) b.setAttribute('aria-pressed', b.dataset.view === state.view);
   $('#today-view').hidden = !today;
   $('#table-view').hidden = today;
+  delete document.documentElement.dataset.bootView;
+  return today;
+}
+
+function draw() {
+  const today = applyView();
   renderChips(); // also the tab icon and the project count
   if (today) return drawToday();
   renderOverview();
@@ -53,7 +60,8 @@ function renderFigures() {
   const current = state.projects.filter(p => !isArchived(p)).map(p => state.stats[p.id] ?? {});
   const commits = current.reduce((a, s) => a + (s.activity?.last30 ?? 0), 0), loc = current.reduce((a, s) => a + (s.loc ?? 0), 0);
   const langs = new Set(current.flatMap(s => Object.keys(s.languages ?? {}))).size;
-  $('#figures').textContent = state.statsLoaded ? `${whole.format(commits)} commits sur 30 j   ${compact.format(loc)} lignes   ${langs} langages` : '';
+  const figures = [`${whole.format(commits)} commits sur 30 j`, `${compact.format(loc)} lignes de code`, `${langs} langages`];
+  $('#figures').innerHTML = state.statsLoaded ? figures.map(f => `<span>${f}</span>`).join('') : '';
 }
 
 // Status changes often: "Aujourd'hui" redraws only the blocks whose content changed; the table redraws.

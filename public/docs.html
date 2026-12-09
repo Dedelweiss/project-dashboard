@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Docs, mes projets</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<script src="/js/theme-boot.js"></script>
+<script src="/js/boot.js"></script>
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/overview.css">
 <link rel="stylesheet" href="/controls.css">
@@ -28,6 +28,7 @@
       <button id="dmd" title="Télécharger le fichier Markdown d’origine">Markdown</button>
       <button id="dprint" title="Imprimer, ou enregistrer en PDF depuis la fenêtre d’impression">Imprimer</button>
     </div>
+    <button id="theme" class="icon-btn"></button>
   </div>
 </header>
 <div class="dlayout">
@@ -38,6 +39,6 @@
   </details>
   <main class="dmain" id="dmain"><p class="muted">Chargement…</p></main>
 </div>
-<div id="toast"></div>
+<div id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>

@@ -26,7 +26,7 @@ export function deployBadge(d) {
     case 'canceled': return ['off', `${host} : dernier déploiement annulé`, commitTip(d)];
     case 'none': return ['off', `${host} : aucun déploiement en production`];
     case 'loading': return ['wait', `${host} : vérification…`];
-    case 'no-token': return ['off', `${host} : jeton manquant`,
+    case 'no-token': return ['off', `${host} : jeton à ajouter`,
       `Pour voir le dernier déploiement, ajoutez dans dashboard.config.json :<br><b>"tokens": { "${esc(d.provider)}": "…" }</b><br>Jeton : ${TOKEN_HELP[d.provider] ?? ''}`];
     default: return ['wait', `${host} : état inconnu`, esc(d.error ?? '')];
   }

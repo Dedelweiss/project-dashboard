@@ -2,7 +2,7 @@
 
 import { $, toast, apiError } from './util.js';
 import { state } from './state.js';
-import { render, loadProjects, loadStatus } from './render.js';
+import { render, applyView, loadProjects, loadStatus } from './render.js';
 import { initFavicon } from './favicon.js';
 import { openLogs, initLogs } from './logs.js';
 import { openNote, initNotes } from './notes.js';
@@ -21,6 +21,7 @@ import { initShortcuts } from './shortcuts.js';
 import { icon } from './icons.js';
 import { trackLanguageToggles } from './lang-usage.js';
 import { initNews } from './today-news.js';
+import { initRidges } from './ridges.js';
 
 const EXTERNAL_STOP = 'Ce projet a été lancé en dehors du dashboard (terminal, éditeur…). L’arrêter quand même ?';
 
@@ -65,9 +66,15 @@ async function onProjectAction(b) {
   if (act === 'capture') { b.disabled = true; return capturePreview(id); }
   if (b.dataset.external && !confirm(EXTERNAL_STOP)) return;
   b.disabled = true;
+  await runAction(id, act, !b.dataset.external);
+}
+
+// Start, stop, restart or open Claude. A stop of a project the dashboard launched can be undone from the toast.
+async function runAction(id, act, undoable = false) {
   const r = await fetch(`/api/projects/${id}/${act}`, { method: 'POST', headers: { 'X-Dashboard': '1' } });
   if (!r.ok) toast(await apiError(r));
   else if (act === 'claude') toast('Claude Code ouvert dans Terminal');
+  else if (act === 'stop' && undoable) toast('Projet arrêté.', { label: 'Relancer', run: () => runAction(id, 'start') });
   await loadStatus();
 }
 
@@ -118,11 +125,13 @@ initGroups();
 initBackupGuide();
 initShortcuts();
 initNews();
+initRidges(render);
 initServerState(refresh);
 // #tous opens "Tous les projets" and #aujourdhui "Aujourd'hui" (bookmarkable); otherwise the last view used.
 try { state.view = location.hash === '#tous' ? 'table' : location.hash === '#aujourdhui' ? 'today' : localStorage.getItem('view') === 'table' ? 'table' : 'today'; state.group = !!localStorage.getItem('group'); state.hidePanels = !!localStorage.getItem('hidePanels');
   if (['last', 'name', 'stage', 'last30', 'loc'].includes(localStorage.getItem('sort'))) setSort(localStorage.getItem('sort'));
 } catch { /* defaults */ }
+applyView();
 initFavicon();
 loadProjects().then(openFromUrl);
 loadUntracked();

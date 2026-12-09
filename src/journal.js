@@ -27,7 +27,8 @@ export function parseLog(out) {
 
 // `git log -p -U0 --format=%x1e%cI -- project.yaml` → [{ date, from, to }], one per real change of `stage:`.
 export function parseStages(out) {
-  const value = (rec, sign) => rec.match(new RegExp(`^\\${sign}stage:\\s*(.+)$`, 'm'))?.[1].trim().replace(/^["']|["']$/g, '');
+  // The value without a trailing YAML comment ("en ligne # à vérifier") or quotes.
+  const value = (rec, sign) => rec.match(new RegExp(`^\\${sign}stage:\\s*(.+)$`, 'm'))?.[1].replace(/\s+#.*$/, '').trim().replace(/^["']|["']$/g, '');
   return (out ?? '').split(RS).filter(r => r.trim()).map(rec => {
     const date = rec.split('\n')[0].trim();
     return { date, from: value(rec, '-'), to: value(rec, '+') };

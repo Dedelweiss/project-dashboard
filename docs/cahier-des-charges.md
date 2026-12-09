@@ -1,6 +1,6 @@
 ---
 type: Cahier des charges
-maj: 2026-12-08
+maj: 2026-12-09
 ---
 # Cahier des charges
 
@@ -27,7 +27,7 @@ Un développeur qui mène de nombreux projets personnels perd le fil : quel proj
 | État git | Branche, dernier commit, fichiers modifiés, lien vers le dépôt. | indispensable | fait |
 | Sauvegarde et guide de sauvegarde | Alertes « Pas de git », « Aucun remote », commits non poussés, modifications de plus de 7 jours ; commande à copier d'un clic pour chaque cas ; « Lancer dans Terminal » pour les cas sans décision (push, création du dépôt distant). | indispensable | fait |
 | En ligne et déploiements | Adresse en ligne vérifiée chaque minute (404/410 = « Introuvable ») ; dernier déploiement en production Netlify ou Vercel. | utile | fait |
-| Vue « Aujourd'hui » | Bandeau de crêtes (une par projet, d'après les commits des 12 semaines), date et phrase de résumé, « Reprendre là où j'en étais », autres projets par stade, « À mettre à l'abri ». | indispensable | fait |
+| Vue « Aujourd'hui » | Date et phrase de résumé, « Reprendre là où j'en étais », crêtes d'activité des 12 dernières semaines sous ce bloc, autres projets par stade, « À mettre à l'abri ». | indispensable | fait |
 | Vue « Tous les projets » | Tableau triable (projet, stade, 12 semaines, dernier commit, non sauvegardé, suite prévue, actions) avec menu ⋯ ; vue mémorisée, `/#tous` et `/#aujourdhui`. | indispensable | fait |
 | Statistiques | Projets actifs, dormants, à sauvegarder, à vérifier ; activité sur 12 semaines ; langages (projets qui les utilisent, dépliables avec part et lignes) et stacks ; repliées sous « Statistiques ». | utile | fait |
 | Aperçus | Capture d'écran de chaque projet avec le Chrome installé (Node 22), visible dans la fenêtre d'aperçu. | utile | fait |

@@ -1,6 +1,10 @@
 /* Journal page and the "Quoi de neuf" block of "Aujourd'hui". */
 
-.j-main { max-width: 820px; margin: 0 auto; padding: var(--space-6) var(--space-5) var(--space-8); display: flex; flex-direction: column; gap: var(--space-4); }
+/* Same left edge as the header (1320 px wide, 32 px in); the text itself keeps a readable measure. */
+.j-main { max-width: 1320px; margin: 0 auto; padding: var(--space-6) var(--space-6) var(--space-8); display: flex; flex-direction: column; gap: var(--space-4); }
+.j-main > * { max-width: 720px; }
+.j-post .prose, .j-facts { max-width: 68ch; }
+@media (max-width: 720px) { .j-main { padding: var(--space-5) var(--space-4) var(--space-7); } }
 .j-main .page-title { margin: 0; }
 .j-intro { margin: 0; font-size: 17px; line-height: 1.5; }
 .j-main .toolbar { gap: var(--space-4); }

@@ -48,11 +48,11 @@ export function syncState(p) {
   const g = p.git;
   if (!g) return { k: 'serious', l: 'Pas de git', tip: 'Rien n’est versionné : aucun historique, aucune sauvegarde.' };
   const localOnly = !g.sync?.hasRemote && p.backup === 'local';
-  if (!g.sync?.hasRemote && !localOnly) return { k: 'serious', l: 'Aucun remote', tip: NO_REMOTE_TIP };
+  if (!g.sync?.hasRemote && !localOnly) return { k: 'serious', l: 'Pas de dépôt distant', tip: NO_REMOTE_TIP };
   const unpushed = g.sync?.unpushed ?? 0, days = dirtyDays(g);
-  const toPush = `${unpushed} à pousser`;
+  const toPush = `${unpushed} commit${unpushed > 1 ? 's' : ''} à pousser`;
   if (unpushed > 0 && (daysSince(p) ?? 0) >= STALE_DAYS) return { k: 'warning', l: toPush, tip: `Commits présents sur aucune branche distante, et plus rien depuis ${Math.floor(daysSince(p))} j (état au dernier fetch).` };
-  if (days >= STALE_DAYS) return { k: 'warning', dirty: true, l: `Modifs depuis ${Math.floor(days)} j`, tip: `${g.dirty} fichier${g.dirty > 1 ? 's' : ''} modifié${g.dirty > 1 ? 's' : ''} hors de tout commit.` };
+  if (days >= STALE_DAYS) return { k: 'warning', dirty: true, l: `Fichiers modifiés depuis ${Math.floor(days)} j`, tip: `${g.dirty} fichier${g.dirty > 1 ? 's' : ''} modifié${g.dirty > 1 ? 's' : ''} hors de tout commit.` };
   if (unpushed > 0) return { k: 'note', l: toPush, tip: 'Commits récents, présents sur aucune branche distante (état au dernier fetch).' };
   if (localOnly) return { k: 'note', l: 'Local uniquement', tip: 'Projet déclaré sans dépôt distant (Réglages › Sauvegarde).' };
   return { k: 'ok' };

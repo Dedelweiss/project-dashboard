@@ -1,5 +1,6 @@
 // Docs page: home (every project), project sheet (?p=), document (?p=&f=), search and type filter.
 
+import { initPageHeader } from './page-header.js';
 import { $, esc, toast, apiError } from './util.js';
 import { loadAll, project, docsOf, fetchDoc, searchDocs, createPage } from './docs-data.js';
 import { navHtml } from './docs-nav.js';
@@ -128,3 +129,5 @@ loadAll()
     document.body.dataset.ready = 'error';
     $('#dmain').innerHTML = `<p class="error">${esc(err.message || 'Erreur')}</p><p><a href="/">Retour aux projets</a></p>`;
   });
+
+initPageHeader();

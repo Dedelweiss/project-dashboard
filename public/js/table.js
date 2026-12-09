@@ -19,7 +19,7 @@ function th(key, label, cls = '') {
 function lastCommit(p) {
   const c = p.git?.lastCommit;
   if (!c) return '<span class="muted">—</span>';
-  return `<div class="mono">${ago(c.date)} ${heatHtml(heat(p)?.k === 'serious' ? heat(p) : null)}</div><div class="muted clip" title="${esc(c.message)}">${esc(c.message)}</div>`;
+  return `<div><span class="time">${ago(c.date)}</span> ${heatHtml(heat(p)?.k === 'serious' ? heat(p) : null)}</div><div class="muted clip" title="${esc(c.message)}">${esc(c.message)}</div>`;
 }
 
 // Uncommitted files and the backup state (unpushed commits, no remote…).
@@ -37,7 +37,7 @@ function row(p, last) {
       <td><span class="stage">${esc(stageOf(p.stage).label)}</span></td>
       <td>${spark(s.activity?.weeks) || '<span class="muted">—</span>'}</td>
       <td class="wrap">${lastCommit(p)}</td>
-      <td class="mono">${unsaved(p)}</td>
+      <td class="unsaved">${unsaved(p)}</td>
       <td class="wrap next">${p.next[0] ? esc(p.next[0]) : '<span class="muted">—</span>'}</td>
       <td class="act"><div class="actions">${mainActions(p, false).join('')}${toolsMenu(p, last)}</div></td>
     </tr>`;

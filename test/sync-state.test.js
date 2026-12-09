@@ -22,7 +22,7 @@ test('unpushed commits are a note while the work is recent, an alert once it sta
   const sync = { hasRemote: true, unpushed: 3 };
   assert.equal(kind(project({ sync })), 'note');
   assert.equal(kind(project({ sync, lastCommit: { date: iso(8) } })), 'warning');
-  assert.equal(syncState(project({ sync })).l, '3 à pousser');
+  assert.equal(syncState(project({ sync })).l, '3 commits à pousser');
 });
 
 test('old uncommitted changes are an alert, even on a local or recently pushed project', () => {
