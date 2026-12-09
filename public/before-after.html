@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Avant / après, mes projets</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<script src="/js/boot.js"></script>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/controls.css">
+<link rel="stylesheet" href="/widgets.css">
+<link rel="stylesheet" href="/docs.css">
+<link rel="stylesheet" href="/before-after.css">
+<script type="module" src="/js/before-after-page.js"></script>
+</head>
+<body class="before-after">
+<header>
+  <div class="bar">
+    <nav class="views" aria-label="Vues">
+      <a href="/#aujourdhui">Aujourd’hui</a>
+      <a href="/#tous">Tous les projets</a>
+      <a href="/docs.html">Docs</a>
+      <a href="/journal.html">Journal</a>
+      <a href="/before-after.html" aria-current="page">Avant / après</a>
+    </nav>
+    <button id="theme" class="icon-btn"></button>
+  </div>
+</header>
+<main class="ba-main">
+  <h1 class="serif page-title">Avant / après</h1>
+  <p class="ba-intro muted" id="ba-intro">Chargement…</p>
+  <div class="toolbar">
+    <label class="sort">Projet <select id="ba-project"><option value="">Tous</option></select></label>
+    <fieldset class="ba-mode">
+      <legend class="sr">Affichage</legend>
+      <label><input type="radio" name="ba-mode" value="slider" checked> Curseur</label>
+      <label><input type="radio" name="ba-mode" value="side"> Côte à côte</label>
+    </fieldset>
+  </div>
+  <div id="ba-list"></div>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

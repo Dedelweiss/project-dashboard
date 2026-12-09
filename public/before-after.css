@@ -1,0 +1,38 @@
+/* "Avant / après" page: design passes of every project, compared with a slider or side by side. */
+
+.ba-main { max-width: 1320px; margin: 0 auto; padding: var(--space-6) var(--space-6) var(--space-8); display: flex; flex-direction: column; gap: var(--space-4); }
+@media (max-width: 720px) { .ba-main { padding: var(--space-5) var(--space-4) var(--space-7); } }
+.ba-intro { margin: 0; max-width: 68ch; font-size: 17px; line-height: 1.5; }
+.ba-main .toolbar { gap: var(--space-4); flex-wrap: wrap; }
+.ba-mode { display: flex; gap: var(--space-3); margin: 0; padding: 0; border: 0; position: relative; }
+.ba-mode label { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 44px; cursor: pointer; }
+.ba-mode input { margin: 0; }
+
+.ba-pass { border-top: 1px solid var(--line-strong); padding-top: var(--space-4); margin-top: var(--space-4); display: flex; flex-direction: column; gap: var(--space-5); }
+.ba-title { display: flex; flex-direction: column; gap: var(--space-1); }
+.ba-title h2 { margin: 0; font-size: 34px; line-height: 1.05; }
+.ba-meta { margin: 0; display: flex; align-items: baseline; gap: var(--space-2); font-weight: 500; }
+.ba-meta a { text-decoration: none; }
+
+.ba-pair { margin: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.ba-pair.phone .ba-compare, .ba-pair.phone .ba-head { max-width: 390px; }
+/* The slider stays in view while scrolling down a full-page capture. */
+.ba-head { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-2) var(--space-4); padding: var(--space-2) 0; background: var(--bg); }
+.ba-head .mono { font-size: 12px; color: var(--muted); }
+.ba-range { display: inline-flex; align-items: center; gap: var(--space-2); font-size: 13px; color: var(--muted); }
+.ba-range input { width: min(240px, 40vw); min-height: 44px; margin: 0; accent-color: var(--text); }
+
+.ba-compare { position: relative; display: grid; border: 1px solid var(--line); border-radius: var(--radius-2); overflow: hidden; cursor: ew-resize; touch-action: pan-y; user-select: none; }
+.ba-compare img { grid-area: 1 / 1; display: block; width: 100%; height: auto; pointer-events: none; }
+.ba-compare img.after { clip-path: inset(0 0 0 var(--pos)); background: var(--bg); }
+.ba-line { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 2px; margin-left: -1px; background: var(--text); /* stylelint-disable-line scales/space -- centres the 2 px rule on the cut */ pointer-events: none; }
+
+.ba-side { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); align-items: start; }
+.ba-pair.phone .ba-side { grid-template-columns: repeat(2, minmax(0, 390px)); }
+.ba-side > div { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.ba-side p { margin: 0; font-size: 13px; }
+.ba-side img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--radius-2); }
+
+.ba-notes summary { cursor: pointer; color: var(--muted); width: fit-content; min-height: 44px; display: flex; align-items: center; }
+.ba-notes .prose { max-width: 68ch; font-size: 15px; line-height: 1.6; }
+.ba-notes .prose > :first-child { margin-top: 0; }

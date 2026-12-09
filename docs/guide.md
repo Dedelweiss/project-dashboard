@@ -23,6 +23,16 @@ Un tableau, une ligne par projet. Colonnes : projet, stade, 12 semaines, dernier
 
 Note, logs, réglages et catégorie s'ouvrent sur la page principale par `/?p=<id>&open=note|logs|sheet|category` : c'est ce qu'utilise la fiche projet.
 
+## Avant / après
+
+La page `/before-after.html` (lien « Avant / après » de l'en-tête) montre les captures des passes de design de tous vos projets suivis.
+
+- Rangez les captures d'une passe dans `docs/before-after/<AAAA-MM-JJ>-<sujet>/before/` et `after/`, avec les mêmes noms de fichiers des deux côtés (PNG, JPEG ou WebP). Une passe sans image commune n'apparaît pas.
+- Un `notes.md` facultatif dans le dossier de la passe : sa première ligne `# Titre` devient le titre affiché, le texte se déplie sous les images. Sans notes, le titre est le sujet du dossier.
+- Les images sont rangées bureau d'abord, puis téléphone (noms contenant `phone`, `mobile` ou `390`).
+- Deux modes : **curseur** (glisser, ou flèches du clavier sur le réglage ; le réglage reste collé en haut pendant le défilement) et **côte à côte**. Le dernier choix est gardé dans le navigateur.
+- Un filtre par projet est proposé quand plusieurs projets ont des passes.
+
 ## Indiquer où sont vos projets
 
 Le fichier `dashboard.config.json` ressemble à ceci :

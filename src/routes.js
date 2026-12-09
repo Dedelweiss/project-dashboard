@@ -24,6 +24,7 @@ import { getManifest, saveManifest } from './manifest-routes.js';
 import { health, restart } from './health-routes.js';
 import { listGroups, startGroup, stopAll } from './group-routes.js';
 import { journal } from './journal-routes.js';
+import { projectPasses } from './before-after.js';
 
 const ID = '([a-f0-9]{10})';
 const IMAGE_TYPES = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif' };
@@ -61,6 +62,7 @@ const ROUTES = [
   ['GET', /^\/api\/docs$/, async (ctx, req, res) => allDocs(res, await knownProjects(ctx))],
   ['GET', /^\/api\/docs\/search$/, async (ctx, req, res) => docSearch(req, res, await knownProjects(ctx))],
   ['GET', /^\/api\/journal$/, async (ctx, req, res) => journal(res, await knownProjects(ctx))],
+  ['GET', /^\/api\/before-after$/, async (ctx, req, res) => beforeAfter(res, await knownProjects(ctx))],
   ['POST', new RegExp(`^/api/projects/${ID}/category$`), projectCategory],
   [null, new RegExp(`^/api/projects/${ID}/notes$`), notes],
   ['GET', new RegExp(`^/api/projects/${ID}/manifest$`), (ctx, req, res, id) => withProject(ctx, res, id, p => getManifest(res, p))],
@@ -83,6 +85,12 @@ async function route(ctx, req, res, pathname) {
     return true;
   }
   return false;
+}
+
+// Design passes of every project, newest first.
+async function beforeAfter(res, projects) {
+  const all = (await Promise.all(projects.map(projectPasses))).flat();
+  send(res, 200, all.sort((a, b) => b.date.localeCompare(a.date) || a.name.localeCompare(b.name, 'fr')));
 }
 
 async function findProject(ctx, id) {
