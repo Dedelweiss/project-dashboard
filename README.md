@@ -24,6 +24,8 @@ maj: 2026-12-09
 - Git, pour l'état des projets.
 
 ### Installation
+Pour l'installer sur un autre ordinateur (Windows, macOS ou Linux) : [Installer le dashboard chez soi](docs/install.md).
+
 Aucune dépendance : pas besoin de `npm install`.
 
 ```bash
@@ -130,6 +132,7 @@ Détails (PATH, logs, accès à `~/Documents` sous macOS) dans le [guide](docs/g
 |---|---|
 | [PRESENTATION.md](PRESENTATION.md) | Le projet en une page : problème, public, fonctions, état. |
 | [docs/guide.md](docs/guide.md) | Guide d'utilisation détaillé : configuration, `project.yaml`, chaque fonction du dashboard. |
+| [docs/install.md](docs/install.md) | Installer le dashboard sur un autre ordinateur : Windows, macOS ou Linux, démarrage automatique, ce qui marche selon le système. |
 | [docs/cahier-des-charges.md](docs/cahier-des-charges.md) | Cahier des charges : utilisateurs, fonctions et leur état, règles métier, contraintes. |
 | [docs/design.md](docs/design.md) | Design : couleurs, polices, écrans et règles d'interface relevés dans le CSS. |
 | [docs/feuille-de-route.md](docs/feuille-de-route.md) | Feuille de route : jalons, prochaines étapes, décisions prises. |
