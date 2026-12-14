@@ -3,5 +3,6 @@ description: "Réunit tous les projets sur une page pour les lancer, les suivre 
 stage: mvp
 tags: [outil]
 next:
+  - Commiter la page Formations, puis vérifier les faits « à vérifier » des nouvelles formations
+  - Pousser les commits sur GitHub
   - Compléter les `project.yaml` des projets suivis (champs « à vérifier »)
-  - Finir les six pages standard (modèles de templates/) des projets suivis

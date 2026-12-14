@@ -1,0 +1,58 @@
+/* Diplomas: small in "Obtenu" (the portfolio list), large once in the reward dialog.
+   A certification has a double frame, a badge a dashed inner frame, a finished course a single frame. */
+.learn-shelf { display: grid; gap: var(--space-3); }
+.learn-shelf[hidden] { display: none; }
+.shelf { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: var(--space-3); }
+.shelf li { border-radius: var(--radius-4); }
+.shelf li.is-new { animation: dip-new 2400ms ease-out both; }
+@keyframes dip-new { from { box-shadow: 0 0 0 2px var(--ok); } to { box-shadow: 0 0 0 2px transparent; } }
+
+.diploma { position: relative; display: grid; gap: var(--space-1); align-content: start; height: 100%;
+  padding: var(--space-5) var(--space-4); border: 1px solid var(--line-strong); border-radius: var(--radius-4); background: var(--surface); }
+.diploma p, .diploma h3 { margin: 0; }
+/* Inner frame, 4px inside: concentric radius 10 - 4 = 6. */
+.dip-cert::before, .dip-badge::before { content: ''; position: absolute; inset: var(--space-1); border: 1px solid var(--line); border-radius: var(--radius-3); pointer-events: none; }
+.dip-badge::before { border-style: dashed; }
+.dip-cert { border-color: var(--text); }
+.dip-kind { font-size: 12px; color: var(--muted); }
+.dip-title { font-size: 26px; line-height: 1.05; overflow-wrap: anywhere; }
+.dip-rule { display: block; width: 40px; height: 1px; margin: var(--space-2) 0; background: var(--line-strong); }
+.dip-by { font-size: 13px; }
+.dip-date { font-size: 18px; color: var(--muted); }
+.dip-link { position: relative; font-size: 13px; margin-top: var(--space-1) !important; }
+
+/* ---------- The reward ---------- */
+dialog.reward { width: min(720px, 94vw); padding: var(--space-5); background: var(--bg); color: var(--text); }
+dialog.reward::backdrop { background: rgb(0 0 0 / .7); }
+.reward-body { display: grid; gap: var(--space-4); }
+.reward .diploma { justify-items: center; text-align: center; padding: var(--space-7) var(--space-6); }
+.reward .dip-cert::before, .reward .dip-badge::before { inset: var(--space-2); border-radius: var(--radius-1); } /* 8px inside: 10 - 8 = 2 */
+.reward .dip-kind { font-size: 14px; }
+.reward .dip-title { font-size: 56px; max-width: 22ch; }
+.reward .dip-rule { width: 96px; margin: var(--space-3) 0; background: var(--accent); }
+.reward .dip-by { font-size: 15px; }
+.reward .dip-date { font-size: 24px; }
+.reward-line { margin: 0; text-align: center; font-size: 13px; }
+.reward-actions { display: flex; justify-content: center; margin-top: var(--space-4); }
+.reward-actions button { min-width: 120px; min-height: 38px; justify-content: center; text-align: center; }
+@media (max-width: 560px) {
+  dialog.reward { padding: var(--space-3); }
+  .reward .diploma { padding: var(--space-6) var(--space-4); }
+  .reward .dip-title { font-size: 36px; }
+}
+
+/* Played once (skipped with reduced motion): the frame settles, the lines are set one after the other,
+   the rule under the title is drawn. About one second in all. */
+.reward.is-playing .diploma { animation: dip-frame 420ms cubic-bezier(.2, .7, .2, 1) both; }
+.reward.is-playing .diploma::before { animation: dip-fade 300ms 250ms ease-out both; }
+.reward.is-playing .diploma > * { animation: dip-line 260ms ease-out both; }
+.reward.is-playing .dip-kind { animation-delay: 300ms; }
+.reward.is-playing .dip-title { animation-delay: 420ms; }
+.reward.is-playing .dip-rule { animation: dip-draw 420ms 640ms cubic-bezier(.3, .6, .2, 1) both; }
+.reward.is-playing .dip-by { animation-delay: 820ms; }
+.reward.is-playing .dip-date { animation-delay: 900ms; }
+.reward.is-playing .dip-link { animation-delay: 980ms; }
+@keyframes dip-frame { from { opacity: 0; transform: scale(.96); } }
+@keyframes dip-fade { from { opacity: 0; } }
+@keyframes dip-line { from { opacity: 0; transform: translateY(6px); } }
+@keyframes dip-draw { from { transform: scaleX(0); } }

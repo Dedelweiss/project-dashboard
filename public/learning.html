@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formations, mes projets</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<script src="/js/boot.js"></script>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/controls.css">
+<link rel="stylesheet" href="/widgets.css">
+<link rel="stylesheet" href="/docs.css">
+<link rel="stylesheet" href="/learning.css">
+<link rel="stylesheet" href="/learning-diploma.css">
+<script type="module" src="/js/learning-page.js"></script>
+</head>
+<body class="learning">
+<header>
+  <div class="bar">
+    <nav class="views" aria-label="Vues">
+      <a href="/#aujourdhui">Aujourd’hui</a>
+      <a href="/#tous">Tous les projets</a>
+      <a href="/docs.html">Docs</a>
+      <a href="/journal.html">Journal</a>
+      <a href="/before-after.html">Avant / après</a>
+      <a href="/learning.html" aria-current="page">Formations</a>
+    </nav>
+    <button id="theme" class="icon-btn"></button>
+  </div>
+</header>
+<main class="learn-main" id="main">
+  <div class="learn-top">
+    <h1 class="serif page-title">Formations</h1>
+    <div id="learn-overview" class="learn-overview"><p class="muted">Chargement…</p></div>
+  </div>
+  <section id="learn-next" class="learn-next" aria-labelledby="next-title"></section>
+  <div id="learn-register" class="learn-register"></div>
+  <section id="learn-shelf" class="learn-shelf" aria-labelledby="shelf-title" hidden></section>
+  <p class="learn-keys muted">Clavier : <kbd>j</kbd> et <kbd>k</kbd> pour changer de formation, <kbd>Entrée</kbd> pour la déplier,
+    <kbd>x</kbd> pour cocher l’étape suivante, <kbd>o</kbd> pour ouvrir le cours. Enregistré dans <code>learning.json</code>, lu aussi par Jarvis.</p>
+</main>
+<dialog id="obtain" aria-labelledby="obtain-head">
+  <form id="obtain-form" class="obtain-body">
+    <p id="obtain-head"><strong>Certification obtenue</strong><span class="muted" id="obtain-title"></span></p>
+    <label>Date d’obtention<input type="date" id="obtain-date" required></label>
+    <label>Lien du badge (Credly), facultatif<input type="url" id="obtain-badge" placeholder="https://www.credly.com/badges/…"></label>
+    <div class="obtain-actions"><button type="button" id="obtain-cancel">Annuler</button><button class="primary">Enregistrer</button></div>
+  </form>
+</dialog>
+<dialog id="diploma" class="reward" aria-label="Obtenu">
+  <div class="reward-body"></div>
+  <div class="reward-actions"><button type="button" class="primary" data-close>Fermer</button></div>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

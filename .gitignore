@@ -11,3 +11,6 @@ categories.json
 # Secrets
 .env*
 !.env.example
+# Personal course progress (created from learning.example.json)
+learning.json
+learning.json.tmp

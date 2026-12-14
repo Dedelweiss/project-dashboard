@@ -1,10 +1,14 @@
 ---
 type: Suivi
-maj: 2026-12-09
+maj: 2026-12-14
 ---
 # Journal
 
 > Les nouveautés du dashboard, la plus récente en haut. Il les affiche lui-même dans son Journal et dans « Quoi de neuf ».
+
+## 2026-12-14 Page « Formations »
+
+Une nouvelle page, `/learning.html`, suit vos cours et certifications : un registre par catégorie, une ligne par formation, étapes dépliables. Le bloc « Ensuite » (seul en orange) reprend la formation travaillée le plus récemment ; au clavier, `x` coche l'étape suivante et `o` ouvre le cours. Une formation obtenue rejoint la liste « Obtenu », présentée en diplômes. Les données sont dans `learning.json` (modèle `learning.example.json`), lu aussi par Jarvis.
 
 ## 2026-12-09 Page « Avant / après »
 

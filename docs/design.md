@@ -1,6 +1,6 @@
 ---
 type: Design
-maj: 2026-12-09
+maj: 2026-12-14
 ---
 # Design
 
@@ -36,6 +36,7 @@ Icônes : petites icônes SVG en ligne tirées de [Lucide](https://lucide.dev) (
 | Fenêtres (logs, note, catégorie, réglages, guide de sauvegarde, aide clavier, aperçu) | Actions sur un projet sans quitter la page, ouvertes aussi par `/?p=<id>&open=note\|logs\|sheet\|category`. | fait |
 | Palette ⌘K | Recherche rapide d'un projet au clavier (combobox ARIA) ; ↵ ouvre, ⌥↵ Claude, ⌃↵ lancer, ⇧↵ en ligne, ⌘↵ note. | fait |
 | Page Journal (`public/journal.html`) | Fil par jour des commits, docs, changements de stade et billets ; filtre par projet, « Billets seulement », marque « nouveau » ; compteur dans l'en-tête. | fait |
+| Page Formations (`public/learning.html`) | Registre par catégorie, une ligne par formation, étapes dépliables ; bilan et bloc « Ensuite » ; liste « Obtenu » en diplômes et récompense en plein écran ; clavier `j`/`k`, Entrée, `x`, `o`. Orange = seulement « Ensuite ». Formes : carré plein = certification, carré creux = badge de fin de cours, point = cours sans badge. Styles `learning.css`, `learning-diploma.css`. | fait |
 | Page Docs (`public/docs.html`) | Les projets en lignes par catégorie, texte « 6/6 pages, N annexes », recherche plein texte, filtres par type. | fait |
 | Fiche projet (`docs.html?p=`) | Barre d'actions (site local, en ligne, Claude, note, logs, éditeur, repo, réglages, catégorie), documents rendus, export PDF et Markdown. | fait |
 | Page de panne (`src/broken-page.js`) | Message et bouton « Redémarrer » quand le serveur ne peut plus lire ses fichiers. | fait |

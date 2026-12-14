@@ -1,0 +1,427 @@
+{
+  "note": "Courses and certifications followed on the Formations page. Steps are ticked from the page; this file is also read by other tools (Jarvis).",
+  "tracks": [
+    {
+      "id": "ibm-ai-fluency",
+      "title": "AI Fluency Pathway (4 microcredentials)",
+      "provider": "IBM SkillsBuild",
+      "kind": "badge",
+      "url": "https://skills.yourlearning.ibm.com/",
+      "facts": [
+        "23 activités obligatoires",
+        "4 badges"
+      ],
+      "steps": [
+        {
+          "id": "warmup",
+          "title": "Warm-up Content (facultatif)"
+        },
+        {
+          "id": "g1",
+          "title": "Get Ready, activité 1 sur 4"
+        },
+        {
+          "id": "g2",
+          "title": "Get Ready, activité 2 sur 4"
+        },
+        {
+          "id": "g3",
+          "title": "Get Ready, activité 3 sur 4"
+        },
+        {
+          "id": "g4",
+          "title": "Get Ready, activité 4 sur 4"
+        },
+        {
+          "id": "mc1-a1",
+          "title": "Microcredential 1 (Responsible AI and Risk Management), activité 1 sur 5"
+        },
+        {
+          "id": "mc1-a2",
+          "title": "Microcredential 1 (Responsible AI and Risk Management), activité 2 sur 5"
+        },
+        {
+          "id": "mc1-a3",
+          "title": "Microcredential 1 (Responsible AI and Risk Management), activité 3 sur 5"
+        },
+        {
+          "id": "mc1-a4",
+          "title": "Microcredential 1 (Responsible AI and Risk Management), activité 4 sur 5"
+        },
+        {
+          "id": "mc1-a5",
+          "title": "Microcredential 1 (Responsible AI and Risk Management), activité 5 sur 5"
+        },
+        {
+          "id": "mc1-badge",
+          "title": "Badge Microcredential 1 reçu"
+        },
+        {
+          "id": "mc2-a1",
+          "title": "Microcredential 2 (AI Efficiencies and Governance), activité 1 sur 4"
+        },
+        {
+          "id": "mc2-a2",
+          "title": "Microcredential 2 (AI Efficiencies and Governance), activité 2 sur 4"
+        },
+        {
+          "id": "mc2-a3",
+          "title": "Microcredential 2 (AI Efficiencies and Governance), activité 3 sur 4"
+        },
+        {
+          "id": "mc2-a4",
+          "title": "Microcredential 2 (AI Efficiencies and Governance), activité 4 sur 4"
+        },
+        {
+          "id": "mc2-badge",
+          "title": "Badge Microcredential 2 reçu"
+        },
+        {
+          "id": "mc3-a1",
+          "title": "Microcredential 3 (Human-AI Collaborative Planning), activité 1 sur 4"
+        },
+        {
+          "id": "mc3-a2",
+          "title": "Microcredential 3 (Human-AI Collaborative Planning), activité 2 sur 4"
+        },
+        {
+          "id": "mc3-a3",
+          "title": "Microcredential 3 (Human-AI Collaborative Planning), activité 3 sur 4"
+        },
+        {
+          "id": "mc3-a4",
+          "title": "Microcredential 3 (Human-AI Collaborative Planning), activité 4 sur 4"
+        },
+        {
+          "id": "mc3-badge",
+          "title": "Badge Microcredential 3 reçu"
+        },
+        {
+          "id": "mc4-a1",
+          "title": "Microcredential 4 (Enterprise AI Business Solutions), activité 1 sur 5"
+        },
+        {
+          "id": "mc4-a2",
+          "title": "Microcredential 4 (Enterprise AI Business Solutions), activité 2 sur 5"
+        },
+        {
+          "id": "mc4-a3",
+          "title": "Microcredential 4 (Enterprise AI Business Solutions), activité 3 sur 5"
+        },
+        {
+          "id": "mc4-a4",
+          "title": "Microcredential 4 (Enterprise AI Business Solutions), activité 4 sur 5"
+        },
+        {
+          "id": "mc4-a5",
+          "title": "Microcredential 4 (Enterprise AI Business Solutions), activité 5 sur 5"
+        },
+        {
+          "id": "mc4-badge",
+          "title": "Badge Microcredential 4 reçu"
+        },
+        {
+          "id": "live",
+          "title": "Live PDF contents and Recording"
+        }
+      ],
+      "category": "IA"
+    },
+    {
+      "id": "anthropic-ai-fluency",
+      "title": "AI Fluency: Framework and foundations",
+      "provider": "Anthropic Academy",
+      "kind": "badge",
+      "url": "https://academy.claude.com/courses/ai-fluency-framework-foundations",
+      "facts": [
+        "4 h",
+        "14 leçons",
+        "gratuit"
+      ],
+      "steps": [
+        {
+          "id": "intro",
+          "title": "Introduction et le cadre des 4D"
+        },
+        {
+          "id": "genai",
+          "title": "Ce qu'est l'IA générative : capacités et limites"
+        },
+        {
+          "id": "delegation",
+          "title": "Delegation"
+        },
+        {
+          "id": "description",
+          "title": "Description et techniques de prompt"
+        },
+        {
+          "id": "discernment",
+          "title": "Discernment et la boucle Description-Discernment"
+        },
+        {
+          "id": "diligence",
+          "title": "Diligence"
+        },
+        {
+          "id": "quiz",
+          "title": "Quiz final et badge"
+        }
+      ],
+      "category": "IA"
+    },
+    {
+      "id": "anthropic-claude-code",
+      "title": "Claude Code in action",
+      "provider": "Anthropic Academy",
+      "kind": "badge",
+      "url": "https://academy.claude.com/courses/claude-code-in-action",
+      "facts": [
+        "1 h",
+        "9 leçons",
+        "gratuit"
+      ],
+      "steps": [
+        {
+          "id": "steer",
+          "title": "Piloter les longues sessions"
+        },
+        {
+          "id": "configure",
+          "title": "Configurer : CLAUDE.md, skills de vérification, permissions, hooks"
+        },
+        {
+          "id": "automate",
+          "title": "Automatiser : tâches planifiées, mode sans interface, GitHub Actions"
+        },
+        {
+          "id": "verify",
+          "title": "Vérifier les exécutions sans surveillance, plugins"
+        },
+        {
+          "id": "quiz",
+          "title": "Quiz final et badge"
+        }
+      ],
+      "category": "IA"
+    },
+    {
+      "id": "anthropic-mcp",
+      "title": "Introduction to Model Context Protocol",
+      "provider": "Anthropic Academy",
+      "kind": "badge",
+      "url": "https://academy.claude.com/courses/introduction-to-model-context-protocol",
+      "facts": [
+        "1 h",
+        "10 leçons",
+        "gratuit"
+      ],
+      "steps": [
+        {
+          "id": "intro",
+          "title": "Introduction : MCP et ses clients"
+        },
+        {
+          "id": "servers",
+          "title": "Serveurs : définir des outils, l'inspecteur"
+        },
+        {
+          "id": "clients",
+          "title": "Clients : ressources et prompts"
+        },
+        {
+          "id": "quiz",
+          "title": "Évaluation finale et badge"
+        }
+      ],
+      "category": "IA"
+    },
+    {
+      "id": "anthropic-api",
+      "title": "Building with the Claude API",
+      "provider": "Anthropic Academy",
+      "kind": "badge",
+      "url": "https://academy.claude.com/courses/building-with-the-claude-api",
+      "facts": [
+        "9 h",
+        "67 leçons",
+        "gratuit"
+      ],
+      "steps": [
+        {
+          "id": "access",
+          "title": "Accéder à Claude par l'API"
+        },
+        {
+          "id": "evals",
+          "title": "Évaluer ses prompts"
+        },
+        {
+          "id": "prompting",
+          "title": "Techniques de prompt"
+        },
+        {
+          "id": "tools",
+          "title": "Utilisation d'outils"
+        },
+        {
+          "id": "rag",
+          "title": "RAG et recherche agentique"
+        },
+        {
+          "id": "features",
+          "title": "Fonctions de Claude : réflexion, images, PDF, cache"
+        },
+        {
+          "id": "mcp",
+          "title": "Model Context Protocol"
+        },
+        {
+          "id": "apps",
+          "title": "Claude Code et computer use"
+        },
+        {
+          "id": "agents",
+          "title": "Agents et workflows"
+        },
+        {
+          "id": "final",
+          "title": "Évaluation finale et badge"
+        }
+      ],
+      "category": "IA"
+    },
+    {
+      "id": "aws-aif-c01",
+      "title": "AWS Certified AI Practitioner",
+      "provider": "AWS",
+      "kind": "certification",
+      "code": "AIF-C01",
+      "url": "https://aws.amazon.com/certification/certified-ai-practitioner/",
+      "facts": [
+        "100 $",
+        "90 min",
+        "65 questions",
+        "réussite 700/1000"
+      ],
+      "steps": [
+        {
+          "id": "plan",
+          "title": "Plan de préparation gratuit (AWS Skill Builder)",
+          "url": "https://skillbuilder.aws/category/exam-prep/ai-practitioner-AIF-C01"
+        },
+        {
+          "id": "d1",
+          "title": "Bases de l'IA et de l'apprentissage automatique",
+          "weight": 20
+        },
+        {
+          "id": "d2",
+          "title": "Bases de l'IA générative",
+          "weight": 24
+        },
+        {
+          "id": "d3",
+          "title": "Applications des modèles de fondation",
+          "weight": 28
+        },
+        {
+          "id": "d4",
+          "title": "IA responsable",
+          "weight": 14
+        },
+        {
+          "id": "d5",
+          "title": "Sécurité, conformité et gouvernance",
+          "weight": 14
+        },
+        {
+          "id": "book",
+          "title": "Réserver l'examen",
+          "url": "https://cp.certmetrics.com/amazon/en/schedule/schedule-exam"
+        }
+      ],
+      "category": "IA"
+    },
+    {
+      "id": "claude-developer",
+      "title": "Claude Certified Developer",
+      "provider": "Anthropic",
+      "kind": "certification",
+      "url": "https://claude.com/partners",
+      "facts": [
+        "à vérifier"
+      ],
+      "note": "Prix et conditions d'accès non confirmés par une page officielle : l'examen semble réservé aux entreprises du Claude Partner Network.",
+      "steps": [
+        {
+          "id": "access",
+          "title": "Vérifier qui peut passer l'examen",
+          "url": "https://anthropic-partners.skilljar.com/page/partner-certifications"
+        },
+        {
+          "id": "courses",
+          "title": "Finir les cours Claude Code, MCP et API ci-dessus"
+        },
+        {
+          "id": "book",
+          "title": "Réserver l'examen"
+        }
+      ],
+      "category": "IA"
+    },
+    {
+      "id": "aws-aip-c01",
+      "title": "AWS Certified Generative AI Developer, Professional",
+      "provider": "AWS",
+      "kind": "certification",
+      "code": "AIP-C01",
+      "url": "https://aws.amazon.com/certification/certified-generative-ai-developer-professional/",
+      "facts": [
+        "300 $",
+        "180 min",
+        "75 questions",
+        "réussite 750/1000"
+      ],
+      "note": "AWS recommande d'avoir d'abord l'AI Practitioner, et un an de pratique de l'IA générative.",
+      "steps": [
+        {
+          "id": "plan",
+          "title": "Plan de préparation gratuit (AWS Skill Builder)",
+          "url": "https://skillbuilder.aws/category/exam-prep/generative-ai-developer-professional-AIP-C01"
+        },
+        {
+          "id": "d1",
+          "title": "Intégration des modèles, données et conformité",
+          "weight": 31
+        },
+        {
+          "id": "d2",
+          "title": "Mise en œuvre et intégration",
+          "weight": 26
+        },
+        {
+          "id": "d3",
+          "title": "Sûreté, sécurité et gouvernance de l'IA",
+          "weight": 20
+        },
+        {
+          "id": "d4",
+          "title": "Efficacité et optimisation",
+          "weight": 12
+        },
+        {
+          "id": "d5",
+          "title": "Tests, validation et dépannage",
+          "weight": 11
+        },
+        {
+          "id": "book",
+          "title": "Réserver l'examen",
+          "url": "https://cp.certmetrics.com/amazon/en/schedule/schedule-exam"
+        }
+      ],
+      "category": "IA"
+    }
+  ]
+}
